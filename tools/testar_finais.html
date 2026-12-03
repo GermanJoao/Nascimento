@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testar finais</title>
+<!-- usa o mesmo visual do jogo -->
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  /* o style.css do jogo trava a página inteira; aqui a página rola normal */
+  html, body { overflow: auto !important; height: auto !important; }
+  body { margin: 0; background: #14111a; color: #e6dcc8; font: 14px/1.4 system-ui, sans-serif; padding: 16px; display: block !important; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-family: system-ui, sans-serif; }
+  h2 { font-size: 16px; margin: 28px 0 8px; font-family: system-ui, sans-serif; }
+  h3 { font-size: 14px; margin: 0 0 6px; font-family: system-ui, sans-serif; color: #e6dcc8; }
+  .sub { color: #a89c88; margin: 0 0 12px; max-width: 980px; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  button { background: #2c2636; color: #e6dcc8; border: 1px solid #3a3346; border-radius: 4px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  button:hover { border-color: #a89c88; }
+  .finais { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; max-width: 1280px; }
+  .final { background: #1e1a26; border: 1px solid #3a3346; border-radius: 6px; padding: 12px; }
+  .final .como { color: #a89c88; margin: 0 0 8px; }
+  .final ul { margin: 0 0 8px; padding-left: 18px; color: #cfc4b4; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #3a2a2a; color: #e0a090; margin-left: 6px; vertical-align: middle; }
+  /* calculadora */
+  .calc { display: flex; flex-wrap: wrap; gap: 18px; background: #1e1a26; padding: 12px; border-radius: 6px; max-width: 1250px; }
+  .calc fieldset { border: 1px solid #3a3346; border-radius: 4px; padding: 8px 10px; margin: 0; }
+  .calc legend { color: #a89c88; padding: 0 4px; }
+  .calc label { display: block; margin: 3px 0; color: #cfc4b4; }
+  .calc select, .calc input[type=number] { background: #2c2636; color: #e6dcc8; border: 1px solid #3a3346; border-radius: 3px; font: inherit; }
+  #veredito { flex: 1 1 320px; white-space: pre-line; color: #e6dcc8; background: #14111a; border-radius: 4px; padding: 10px; min-height: 120px; }
+  #veredito b { color: #e0a090; }
+  /* jogo e prévia do texto */
+  #jogo { width: 960px; max-width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; display: block; }
+  #ultimo { color: #c8b070; font-family: monospace; margin: 6px 0; min-height: 1.4em; }
+  #previa { width: 960px; max-width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; container-type: size; position: relative; }
+  #previa .linhas { font-family: 'IM Fell English', serif; font-size: 3.4cqh; text-align: center; font-style: italic; color: #cfc4b4; max-width: 70cqw; }
+  #previa .linhas p { opacity: 0; transition: opacity 1.4s ease; margin: .6em 0; }
+  #previa .linhas p.show { opacity: 1; }
+  #previa .nome { font-family: 'Special Elite', monospace; color: #a8483a; letter-spacing: .2em; text-transform: lowercase; margin-top: 2em; opacity: 0; transition: opacity 1.4s; }
+  #previa .nome.show { opacity: 1; }
+  #previa .aviso { position: absolute; bottom: 10px; color: #5a5060; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Testar finais</h1>
+<p class="sub">Os três finais do jogo: o que leva a cada um, uma calculadora para ver qual final uma partida daria, botões que
+põem o jogo direto no ponto decisivo de cada final, e a prévia do texto da tela preta. As condições vêm de
+<b>js/data/puzzles.js</b> (parte "finais") e os textos de <b>js/data/textos/finais.js</b>: mude lá, salve e recarregue (F5).</p>
+
+<h2>1. Os finais</h2>
+<div class="finais" id="finais"></div>
+
+<h2>2. Qual final dá? (calculadora)</h2>
+<p class="sub">Marque o que o jogador fez durante a partida. A resposta diz o que acontece na Noite 3 (a última chance).</p>
+<div class="calc">
+  <fieldset>
+    <legend>Conversas com a Clara</legend>
+    <label>Dia 2: <select id="c_d2"></select></label>
+    <label>Dia 3: <select id="c_d3"></select></label>
+    <label><input type="checkbox" id="c_foto"> Dia 3: montou a foto rasgada com a Clara no quarto (+1, antes da conversa)</label>
+    <label>Pego de noite <input id="c_pego" type="number" min="0" max="3" value="0" style="width:3em"> vez(es)</label>
+  </fieldset>
+  <fieldset>
+    <legend>Falou com a Mãe</legend>
+    <label><input type="checkbox" id="m_d1"> Dia 1</label>
+    <label><input type="checkbox" id="m_d2"> Dia 2</label>
+    <label><input type="checkbox" id="m_d3"> Dia 3</label>
+  </fieldset>
+  <fieldset>
+    <legend>Tem na Noite 3</legend>
+    <label><input type="checkbox" id="i_grampo" checked> grampo (abrir a porta)</label>
+    <label><input type="checkbox" id="i_vara" checked> vara (abrir o alçapão)</label>
+    <label><input type="checkbox" id="i_fosforos" checked> fósforos (enxergar no sótão)</label>
+    <label><input type="checkbox" id="i_pe" checked> pé de cabra (claraboia)</label>
+    <label><input type="checkbox" id="i_lencois" checked> lençóis (descer do telhado)</label>
+  </fieldset>
+  <div id="veredito"></div>
+</div>
+
+<h2>3. Jogar o final</h2>
+<p class="sub">Os botões ficam em cada final, lá em cima. Depois de clicar, clique em cima do jogo (para ele receber o teclado).
+Quando um final aparecer, o nome dele fica registrado logo abaixo do jogo.</p>
+<iframe id="jogo" src="../index.html?leve=1"></iframe>
+<p id="ultimo">Nenhum final mostrado ainda.</p>
+
+<h2>4. Prévia do texto</h2>
+<p class="sub">Só o texto da tela preta, do jeito que aparece no jogo (sem precisar jogar até lá).
+<label style="color:#a89c88"><input type="checkbox" id="rapido"> rápido</label></p>
+<div class="botoes" id="botoesPrevia"></div>
+<div id="previa"><div class="linhas"></div><p class="nome"></p><span class="aviso">escolha um final acima</span></div>
+
+<script type="module">
+import { PUZZLES } from '../js/data/puzzles.js';
+import { TEXTOS_FINAIS, TEXTOS_DIA2, TEXTOS_DIA3, TEXTOS_NOITE3 } from '../js/data/textos.js';
+
+const F = PUZZLES.finais;
+const $ = (id) => document.getElementById(id);
+const jogo = $('jogo');
+
+// ---------------------------------------------------------------------------
+// Onde cada botão põe o jogo.
+//   cap      capítulo (ver js/data/capitulos.js)
+//   extras   confiança da Clara / falou com a Mãe todo dia
+//   lugar    (opcional) começar num ponto do capítulo, já com tudo arrumado
+// ---------------------------------------------------------------------------
+const PONTOS = {
+  verdadeiro_d4: { cap: 'd4' },
+  verdadeiro_vigilia: { cap: 'vigilia' },
+  verdadeiro_porta: {
+    cap: 'vigilia',
+    lugar: {
+      room: 'livingroom', spawn: { x: 1790, y: 560, face: 1 },
+      ajustar: (s) => { s.set('intro_vigilia'); s.set('vigilia_acabou'); s.set('sem_barulho'); },
+    },
+  },
+  fuga_n3: { cap: 'n3', extras: { clara: 0 } },
+  fuga_sotao: {
+    cap: 'n3', extras: { clara: 0 },
+    lugar: {
+      room: 'attic', spawn: { x: 1040, y: 600, face: 1 },
+      ajustar: (s) => { s.set('intro_n3'); s.set('alcapao_aberto'); s.set('porta_quarto_aberta'); },
+    },
+  },
+  fuga_mae: {
+    cap: 'n3', extras: { clara: 0, mae: true },
+    lugar: {
+      room: 'attic', spawn: { x: 1000, y: 600, face: 1 },
+      ajustar: (s) => { s.set('intro_n3'); s.set('alcapao_aberto'); s.set('porta_quarto_aberta'); s.set('mae_no_sotao'); },
+    },
+  },
+  clara_n3: { cap: 'n3', extras: { clara: 5 } },
+  clara_d3: { cap: 'd3', extras: { clara: 1 } },
+};
+
+// --------------------------------------------------------------- 1. finais
+const CARTOES = [
+  {
+    id: 'verdadeiro', tag: 'padrão',
+    como: 'Acontece se o Arthur não fugir: ele dorme na Noite 3, passa o Dia 4 e vai para a vigília.',
+    passos: [
+      'Dia 4: sentar à mesa da cozinha (ou fazer bastante coisa) → jantar.',
+      'Vigília: cena sem controle (cultistas, o Leo, a tela preta).',
+      'Ele acorda sozinho: subir pelo porão e sair pela porta da frente.',
+    ],
+    botoes: [['Dia 4 do começo', 'verdadeiro_d4'], ['Vigília inteira', 'verdadeiro_vigilia'], ['Já acordado, na porta da frente', 'verdadeiro_porta']],
+    previas: [['O Nascimento', 'verdadeiro', 'linhas']],
+  },
+  {
+    id: 'fuga',
+    como: 'Na Noite 3, pelo sótão, sozinho.',
+    passos: [
+      'Abrir a porta do quarto com o grampo (puzzle do grampo).',
+      'Puxar o alçapão do corredor com a vara (puzzle da cordinha).',
+      'No sótão (com fósforos), arrancar os pregos da claraboia com o pé de cabra (puzzle dos pregos) e descer pelos lençóis (puzzle de descer; se cair, tenta de novo).',
+      `Easter egg: se falou com a Mãe em ${F.diasFalandoComAMae.join(', ')}, ela está pendurada no sótão (e ele não volta mais pra cama).`,
+    ],
+    botoes: [['Noite 3 do começo', 'fuga_n3'], ['No sótão, com tudo', 'fuga_sotao'], ['No sótão, com a Mãe (easter egg)', 'fuga_mae']],
+    previas: [['Fuga', 'fuga', 'linhas'], ['Fuga (com a Mãe)', 'fuga', 'comAMae']],
+  },
+  {
+    id: 'clara',
+    como: `Se a confiança da Clara chegar a ${F.confiancaDaClara}, na Noite 3 ela abre a porta e chama ele. Responder "${TEXTOS_NOITE3.clara.opcoes[0]}" leva ao final.`,
+    passos: [
+      'A confiança sobe e desce com as respostas para a Clara no Dia 2 e no Dia 3.',
+      'Montar a foto rasgada na escrivaninha dela (Dia 3) com ela no quarto dá +1. Precisa ser antes da conversa do Dia 3.',
+      'Cada vez que ele é pego de noite, perde 1.',
+      'No fim da conversa do Dia 3 ela avisa ("Se eu abrir a porta essa noite…").',
+      'Se recusar, ela deixa a porta aberta e a noite continua (dá para fugir pelo sótão).',
+    ],
+    botoes: [['Noite 3 (ela abre a porta)', 'clara_n3'], ['Dia 3 com confiança 1 (falta a conversa)', 'clara_d3']],
+    previas: [['Clara', 'clara', 'linhas']],
+  },
+];
+
+const finaisEl = $('finais');
+const botoesPrevia = $('botoesPrevia');
+for (const c of CARTOES) {
+  const nome = TEXTOS_FINAIS[c.id]?.nome || c.id;
+  const el = document.createElement('div');
+  el.className = 'final';
+  el.innerHTML = `<h3>${nome}${c.tag ? `<span class="tag">${c.tag}</span>` : ''}</h3>
+    <p class="como">${c.como}</p><ul>${c.passos.map((p) => `<li>${p}</li>`).join('')}</ul>
+    <div class="botoes">${c.botoes.map(([t, k]) => `<button data-ponto="${k}">▶ ${t}</button>`).join('')}</div>`;
+  finaisEl.appendChild(el);
+  for (const [t, id, variante] of c.previas) {
+    const b = document.createElement('button');
+    b.textContent = t;
+    b.onclick = () => previa(id, variante);
+    botoesPrevia.appendChild(b);
+  }
+}
+
+// ------------------------------------------------------- 3. jogar o final
+for (const b of document.querySelectorAll('[data-ponto]')) {
+  b.addEventListener('click', () => {
+    const w = jogo.contentWindow;
+    const g = w.__apocrifo;
+    if (!g?.game || !w.__irParaCapitulo) { alert('O jogo ainda está carregando. Espere um pouquinho.'); return; }
+    const p = PONTOS[b.dataset.ponto];
+    // tira a tela inicial / o cartão de fim e fecha o que estiver aberto
+    for (const id of ['title', 'ending']) w.document.getElementById(id).classList.remove('visible');
+    w.document.body.classList.remove('screen-open');
+    g.ui.screenOpen = false;
+    g.ui.closePause();
+    g.game.scene.stop('TitleScene');
+    g.game.scene.stop('RoomScene');
+    w.__irParaCapitulo(p.cap, p.extras || {}, p.lugar || null);
+    jogo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    jogo.focus();
+    w.focus();
+  });
+}
+// registra o final que apareceu no jogo
+setInterval(() => {
+  const d = jogo.contentWindow?.document;
+  const card = d?.getElementById('ending-card');
+  if (!card || card.classList.contains('hidden') || !d.getElementById('ending').classList.contains('visible')) return;
+  const nome = d.getElementById('ending-name').textContent || '(sem nome)';
+  const txt = `Último final mostrado: ${nome}  (${new Date().toLocaleTimeString()})`;
+  if (!$('ultimo').textContent.startsWith(`Último final mostrado: ${nome} `)) $('ultimo').textContent = txt;
+}, 1000);
+
+// --------------------------------------------------------- 2. calculadora
+// opções das conversas: o texto da opção e quanto de confiança ela dá
+function encherSelect(sel, conversa) {
+  conversa.opcoes.forEach((o, i) => {
+    const op = document.createElement('option');
+    op.value = conversa.confianca[i];
+    op.textContent = `"${o}" (${conversa.confianca[i] > 0 ? '+' : ''}${conversa.confianca[i]})`;
+    sel.appendChild(op);
+  });
+  const nao = document.createElement('option');
+  nao.value = 0;
+  nao.textContent = 'não conversou (0)';
+  sel.appendChild(nao);
+}
+encherSelect($('c_d2'), TEXTOS_DIA2.conversaClara);
+encherSelect($('c_d3'), TEXTOS_DIA3.conversaClara);
+
+function calcular() {
+  const conf = Number($('c_d2').value) + Number($('c_d3').value) + ($('c_foto').checked ? 1 : 0) - Number($('c_pego').value);
+  const falouDia3 = $('c_d3').selectedIndex < TEXTOS_DIA3.conversaClara.opcoes.length;
+  const clara = falouDia3 && conf >= F.confiancaDaClara;
+  const tem = (id) => $(id).checked;
+  const fuga = tem('i_grampo') || clara; // se a Clara recusada abre a porta, nem precisa do grampo
+  const sotao = tem('i_vara');
+  const enxerga = tem('i_fosforos');
+  const sai = tem('i_pe') && tem('i_lencois');
+  const mae = sai && F.diasFalandoComAMae.every((d) => tem(`m_${d}`));
+  const linhas = [`Confiança da Clara: <b>${conf}</b> (precisa de ${F.confiancaDaClara}${falouDia3 ? '' : ', e ter a conversa do Dia 3'})`, ''];
+  if (clara) linhas.push(`• A Clara abre a porta na Noite 3. Respondendo "${TEXTOS_NOITE3.clara.opcoes[0]}" → <b>final Clara</b>.`, '  Recusando, ela deixa a porta aberta e a noite continua:');
+  else linhas.push('• A Clara não aparece na Noite 3.');
+  if (!fuga) linhas.push('• Sem grampo, a porta do quarto não abre (o criado-mudo tem um grampo de reserva).');
+  else if (!sotao) linhas.push('• Sem a vara, não dá para abrir o alçapão.');
+  else if (!sai) linhas.push(`• No sótão a claraboia não dá: falta ${[!tem('i_pe') && 'pé de cabra', !tem('i_lencois') && 'lençóis'].filter(Boolean).join(' e ')}.`);
+  else {
+    linhas.push(`• Pelo sótão: claraboia + lençóis → <b>final Fuga</b>${mae ? ' <b>com a Mãe no sótão</b> (easter egg)' : ''}.`);
+    if (!enxerga) linhas.push('  (sem fósforos o sótão fica no escuro e só a saída aparece; há uma caixa de reserva no fogão de noite)');
+  }
+  linhas.push('', '• Deitando na cama em vez de fugir → Dia 4 → vigília → <b>final O Nascimento</b> (sempre possível).');
+  $('veredito').innerHTML = linhas.join('\n');
+}
+for (const el of document.querySelectorAll('.calc select, .calc input')) el.addEventListener('input', calcular);
+calcular();
+
+// ---------------------------------------------------------- 4. prévia
+let previaId = 0;
+async function previa(id, variante) {
+  const meu = ++previaId;
+  const T = TEXTOS_FINAIS[id];
+  const linhas = T[variante] || T.linhas;
+  const box = document.querySelector('#previa .linhas');
+  const nome = document.querySelector('#previa .nome');
+  document.querySelector('#previa .aviso').textContent = '';
+  box.innerHTML = '';
+  nome.classList.remove('show');
+  nome.textContent = T.nome;
+  const ms = $('rapido').checked ? 700 : 3200; // no jogo: 3,2 s por linha
+  for (const t of linhas) {
+    const p = document.createElement('p');
+    p.textContent = t;
+    box.appendChild(p);
+    await new Promise((r) => setTimeout(r, 60));
+    if (meu !== previaId) return;
+    p.classList.add('show');
+    await new Promise((r) => setTimeout(r, ms));
+    if (meu !== previaId) return;
+  }
+  nome.classList.add('show');
+}
+</script>
+</body>
+</html>

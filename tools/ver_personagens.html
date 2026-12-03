@@ -30,7 +30,7 @@
 </head>
 <body>
 <h1>Personagens: tamanho, wiggle e piscada</h1>
-<p class="sub">Usa o mesmo código do jogo (js/entities/Personagem.js) e os números de js/data/personagens.js.
+<p class="sub">Inclui os personagens novos do jogo completo (Leo e cultista, ainda provisórios). Usa o mesmo código do jogo (js/entities/Personagem.js) e os números de js/data/personagens.js.
 Mude os números lá, salve e aperte R aqui. Em cima: todos parados lado a lado, com as linhas das categorias de tamanho.
 Embaixo: todos andando, com o micro wiggle. A linha vermelha é o chão.</p>
 
@@ -53,6 +53,10 @@ Embaixo: todos andando, com o micro wiggle. A linha vermelha é o chão.</p>
 
 <h2>Desenhos de cada personagem</h2>
 <div class="row" id="frames"></div>
+<h2>Aparições e figuras que não andam</h2>
+<p class="sub">Não estão em personagens.js: aparecem só em cenas (o Adão de relance, a Mãe no sótão, o vulto da paranoia).
+Os caminhos ficam em js/assets.js.</p>
+<div class="row" id="aparicoes"></div>
 <h2>Retratos da caixa de diálogo</h2>
 <div class="row" id="portraits"></div>
 
@@ -94,33 +98,39 @@ class Viewer extends Phaser.Scene {
     this.labels = [];
     this._drawBg();
 
-    // --- em cima: parados, lado a lado
-    const passo = 220;
-    const x0 = W / 2 - ((ids.length - 1) * passo) / 2 + 150;
-    this.parados = ids.map((id, i) => {
-      const p = new Personagem(this, id, x0 + i * passo, CHAO_PARADOS, -1);
-      p.perspectivaY = MEIO_DO_CHAO;
-      this.add.text(p.x, CHAO_PARADOS + 8, `${PERSONAGENS[id].nome}\n${PERSONAGENS[id].tamanho}`, { fontSize: '13px', color: '#a89c88', align: 'center' }).setOrigin(0.5, 0);
-      return p;
-    });
-    // poses extras (ex.: Arthur amarrado), à esquerda dos parados
-    let xp = x0 - passo;
+    // --- em cima: parados, lado a lado (poses extras primeiro, ex.: Arthur amarrado)
+    // o espaço entre eles diminui sozinho para caber todo mundo na tela
+    const poses = [];
     for (const id of ids) {
       for (const qual of Object.keys(PERSONAGENS[id].desenhos)) {
-        if (!qual.endsWith('OlhoAberto')) continue;
-        const pose = qual.slice(0, -'OlhoAberto'.length);
-        const p = new Personagem(this, id, xp, CHAO_PARADOS, -1);
-        p.perspectivaY = MEIO_DO_CHAO;
-        p.setPose(pose);
-        this.parados.push(p);
-        this.add.text(xp, CHAO_PARADOS + 8, `${PERSONAGENS[id].nome}\n${pose}`, { fontSize: '13px', color: '#a89c88', align: 'center' }).setOrigin(0.5, 0);
-        xp -= passo * 0.8;
+        if (qual.endsWith('OlhoAberto')) poses.push([id, qual.slice(0, -'OlhoAberto'.length)]);
       }
+    }
+    const vagas = poses.length + ids.length;
+    const passo = Math.min(220, (W - 400) / Math.max(1, vagas - 1));
+    let x = 190;
+    const rotulo = (id, linha2) => this.add.text(x, CHAO_PARADOS + 8, `${PERSONAGENS[id].nome || id}\n${linha2}`, { fontSize: '13px', color: '#a89c88', align: 'center' }).setOrigin(0.5, 0);
+    this.parados = [];
+    for (const [id, pose] of poses) {
+      const p = new Personagem(this, id, x, CHAO_PARADOS, -1);
+      p.perspectivaY = MEIO_DO_CHAO;
+      p.setPose(pose);
+      this.parados.push(p);
+      rotulo(id, pose);
+      x += passo;
+    }
+    for (const id of ids) {
+      const p = new Personagem(this, id, x, CHAO_PARADOS, -1);
+      p.perspectivaY = MEIO_DO_CHAO;
+      this.parados.push(p);
+      rotulo(id, PERSONAGENS[id].tamanho);
+      x += passo;
     }
 
     // --- embaixo: andando de um lado para o outro
+    const espaco = (W - 240) / Math.max(1, ids.length - 1);
     this.andando = ids.map((id, i) => {
-      const p = new Personagem(this, id, 120 + i * 300, CHAO_ANDANDO, 1);
+      const p = new Personagem(this, id, 120 + i * espaco, CHAO_ANDANDO, 1);
       p.perspectivaY = MEIO_DO_CHAO;
       p.dir = i % 2 ? -1 : 1;
       return p;
@@ -179,8 +189,20 @@ const frames = document.getElementById('frames');
 for (const [id, p] of Object.entries(PERSONAGENS)) {
   for (const [qual, arquivo] of Object.entries(p.desenhos)) {
     frames.insertAdjacentHTML('beforeend',
-      `<div class="box"><div class="frame"><img src="${url(arquivo)}"></div><small>${p.nome} · ${qual}<br>${arquivo.split('/').pop()}</small></div>`);
+      `<div class="box"><div class="frame"><img src="${url(arquivo)}"></div><small>${p.nome || id} · ${qual}<br>${arquivo.split('/').pop()}</small></div>`);
   }
+}
+// aparições (caminhos iguais aos de js/assets.js)
+const APARICOES = [
+  ['Adão — aparição (quadro de tela cheia)', 'assets/efeitos/adao_aparicao.jpg', 'wide'],
+  ['Adão — cabeça', 'assets/characters/adao/adao_cabeca.png'],
+  ['Mãe no sótão (easter egg)', 'assets/objects/mae_pendurada.png'],
+  ['Vulto (paranoia)', 'assets/objects/vulto.png'],
+];
+const aparicoes = document.getElementById('aparicoes');
+for (const [nome, src, wide] of APARICOES) {
+  aparicoes.insertAdjacentHTML('beforeend',
+    `<div class="box"><div class="frame" style="${wide ? 'width:320px;height:180px;' : 'height:220px;'}background:#0c0a10"><img src="${url(src)}" onerror="this.parentNode.innerHTML='faltando'"></div><small>${nome}<br>${src.split('/').pop()}</small></div>`);
 }
 const portraits = document.getElementById('portraits');
 for (const [k, src] of Object.entries(PORTRAITS)) {

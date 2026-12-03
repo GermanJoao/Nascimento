@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apócrifo — Demo</title>
-  <meta name="description" content="Apócrifo: terror psicológico e exploração. Demo jogável.">
+  <title>Apócrifo</title>
+  <meta name="description" content="Apócrifo: terror psicológico e exploração.">
   <link rel="icon" type="image/png" href="assets/interface/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +33,6 @@
         <div class="title-block">
           <img src="assets/interface/symbol.png" alt="" class="title-symbol">
           <h1>Apócrifo</h1>
-          <p class="subtitle" data-texto="titulo.subtitulo">demo</p>
         </div>
         <nav class="menu" id="title-menu">
           <button data-action="new" data-texto="titulo.comecar">Começar</button>
@@ -90,9 +89,11 @@
         <div id="ending-card" class="hidden">
           <img src="assets/interface/symbol_red.png" alt="" class="title-symbol">
           <h1>Apócrifo</h1>
-          <p class="subtitle" data-texto="final.subtitulo">fim da demo</p>
+          <p class="subtitle" data-texto="final.subtitulo">fim</p>
+          <p class="ending-name" id="ending-name"></p>
           <p class="thanks" data-texto="final.obrigado">Obrigado por jogar.</p>
           <nav class="menu"><button data-action="title" data-texto="final.voltarTitulo">Voltar ao título</button></nav>
+          <p class="creditos" data-texto-html="final.creditos"></p>
         </div>
       </section>
 

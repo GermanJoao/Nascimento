@@ -2,13 +2,15 @@
 // Arthur, a profundidade, as luzes, as interações e os eventos da história.
 import { ROOMS } from '../data/rooms.js';
 import { refScale } from '../assets.js';
-import { DOCS, EVENTS, INTERACTIONS, NPC_TALK, PARANOIA, afterInteraction } from '../data/story.js';
+import { DOCS, EVENTS, INTERACTIONS, NPC_TALK, PARANOIA, afterInteraction, roteiroDoCapitulo } from '../data/story.js';
+import { PUZZLES } from '../data/puzzles.js';
+import { PARANOIA_POR_CAPITULO } from '../data/paranoia.js';
 import { Player } from '../entities/Player.js';
 import { Npc } from '../entities/Npc.js';
 import { TEXTOS } from '../data/textos.js';
 import { services } from '../services.js';
 
-const DEPTH = { bg: -1000, light: 4000, dark: 4500, fg: 5000, vignette: 5500, prompt: 6000 };
+const DEPTH = { bg: -1000, light: 4000, dark: 4500, breu: 4600, fg: 5000, vignette: 5500, flash: 5800, prompt: 6000 };
 const INTERACT_RADIUS = 95;
 // barulho por segundo andando normalmente (Shift = silencioso)
 const NOISE_RATE = { wood: 0.11, tile: 0.15, concrete: 0.08 };
@@ -26,9 +28,14 @@ export class RoomScene extends Phaser.Scene {
   create() {
     const { state, audio, ui } = services;
     const base = ROOMS[this.roomId];
-    this.fase1 = state.flag('fase1');
-    // na Fase 1 a versão "noite" substitui luz, som e NPCs
-    const room = this.fase1 && base.noite ? { ...base, ...base.noite } : base;
+    // noite = furtivo (barra de barulho). fase1 fica como apelido antigo.
+    this.noite = state.noite();
+    this.fase1 = this.noite;
+    // furtivo = barra de barulho ligada (a flag sem_barulho desliga, ex.: depois da vigília)
+    this.furtivo = this.noite && !state.flag('sem_barulho');
+    // de noite a versão "noite" substitui luz, som e NPCs; "porCap" ajusta por capítulo
+    let room = this.noite && base.noite ? { ...base, ...base.noite } : base;
+    if (base.porCap?.[state.cap]) room = { ...room, ...base.porCap[state.cap] };
     this.room = room;
     this.noise = 0;
     this.catching = false;
@@ -37,6 +44,13 @@ export class RoomScene extends Phaser.Scene {
     this.blocks = [];
     this.current = null;
     this.leaving = false;
+    this.escondido = null;
+    this.ronda = null;
+    // a cena é reaproveitada a cada cômodo: limpa o que era do cômodo anterior
+    this.breu = null;
+    this.breuAntes = 0;
+    this.telaPreta = null;
+    this.ropes = null;
 
     // ---------------------------------------------------------- cenário
     this._addBackground(room);
@@ -88,7 +102,7 @@ export class RoomScene extends Phaser.Scene {
     this.bounds = { x1: 60, x2: room.width - 60 };
 
     // --------------------------------------------------------------- NPCs
-    for (const n of this.fase1 ? (room.npcs || []).filter((q) => q.fase1) : room.npcs || []) {
+    for (const n of this.noite ? (room.npcs || []).filter((q) => q.fase1 || q.noite) : (room.npcs || []).filter((q) => !q.noite)) {
       if (!n.when || n.when(state)) this.spawnNpc(n.id, n.key, n.x, n.y, n.face);
     }
 
@@ -120,13 +134,61 @@ export class RoomScene extends Phaser.Scene {
     state.pos = { x: sp.x, y: sp.y, face: sp.face || 1 };
     state.save();
     ui.fade(0, 400);
-    ui.setInventory(state.items, this.fase1 || state.items.length > 0);
-    ui.setNoise(0, this.fase1);
+    ui.setInventory(state.items, this.noite || state.items.length > 0);
+    ui.setNoise(0, this.furtivo);
     this._scheduleParanoia();
+    if (room.escuro) this._criarBreu();
     if (!this.runIntro) ui.toast(room.name, 1800);
 
     this.ctx = this.makeContext();
     if (this.runIntro) this.runScript(EVENTS.intro);
+    else { const ao = roteiroDoCapitulo(state.cap)?.aoEntrar; if (ao) this.runScript((ctx) => ao(ctx, this.roomId)); }
+  }
+
+  // ===================================================================
+  // ESCURIDÃO (sótão): só enxerga em volta do Arthur, com fósforo aceso
+  // ===================================================================
+  _criarBreu() {
+    this.breu = this.add.renderTexture(0, 0, 1280, 720).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.breu);
+    this.carimboLuz = this.make.image({ key: 'glow', add: false });
+    this.fosforoAte = 0;
+    this._acenderFosforo(true);
+  }
+
+  /** Acende um fósforo se tiver (automático ao entrar e quando o anterior apaga). */
+  _acenderFosforo(entrando = false) {
+    const { state, ui, audio } = services;
+    const P = PUZZLES.escuro;
+    if (state.num('fosforos') <= 0) {
+      if (!entrando) ui.toast(TEXTOS.interface.escuro.acabou);
+      this.fosforoAte = 0;
+      return;
+    }
+    state.add('fosforos', -1);
+    audio.play('fosforo');
+    this.fosforoAte = this.time.now + P.segundosPorFosforo * 1000;
+    ui.toast(TEXTOS.interface.escuro.acendeu.replace('{n}', state.num('fosforos')), 1600);
+    if (state.num('fosforos') <= 0) { state.take('fosforos'); ui.setInventory(state.items, true); }
+  }
+
+  _atualizarBreu() {
+    const P = PUZZLES.escuro;
+    // o fósforo não queima enquanto o jogador lê ou conversa
+    const agora = this.time.now;
+    if (this.fosforoAte && services.ui.isBusy()) this.fosforoAte += agora - (this.breuAntes || agora);
+    this.breuAntes = agora;
+    const resta = this.fosforoAte - this.time.now;
+    if (this.fosforoAte && resta <= 0) this._acenderFosforo();
+    const aceso = this.fosforoAte > this.time.now;
+    // o fósforo treme e diminui no fim
+    let raio = aceso ? P.raioComFosforo * (resta < 2500 ? 0.55 + 0.45 * (resta / 2500) : 1) : P.raioNoEscuro;
+    if (aceso) raio *= 0.94 + Math.random() * 0.06;
+    this.lit = aceso;
+    const cam = this.cameras.main;
+    this.breu.clear();
+    this.breu.fill(0x000000, P.escuridao);
+    this.carimboLuz.setScale((raio * 2) / 256);
+    for (let i = 0; i < 3; i++) this.breu.erase(this.carimboLuz, this.player.x - cam.scrollX, this.player.y - cam.scrollY - 140);
   }
 
   /**
@@ -201,7 +263,7 @@ export class RoomScene extends Phaser.Scene {
     const k = this.keys;
 
     let input = { x: 0, y: 0, slow: false };
-    if (!busy) {
+    if (!busy && !this.escondido) {
       input = {
         x: (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0),
         y: (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0),
@@ -210,8 +272,9 @@ export class RoomScene extends Phaser.Scene {
     }
     const blocks = this.blocks.concat(Object.values(this.npcs).map((n) => n.blockRect()));
     this.player.update(dt, input, this.bounds, blocks);
-    if (this.fase1 && !busy) this._updateNoise(dt, input);
+    if (this.furtivo && !busy) this._updateNoise(dt, input);
     for (const n of Object.values(this.npcs)) n.update(dt, this.player);
+    if (this.breu) this._atualizarBreu();
 
     // interação mais próxima
     const target = busy ? null : this._nearest();
@@ -234,11 +297,15 @@ export class RoomScene extends Phaser.Scene {
       const d = Math.hypot(dx, dy) * (item.npc ? 0.7 : 1); // pessoas têm prioridade
       if (d < (item.r || INTERACT_RADIUS) && d < bestD) { best = item; bestD = d; }
     };
+    // escondido: a única coisa possível é sair do esconderijo
+    if (this.escondido) return { ...this.escondido, label: TEXTOS.interface.sairDoEsconderijo };
     for (const it of this.room.interactables) {
+      // no escuro (sem fósforo) só as portas aparecem
+      if (this.breu && !this.lit && !it.door) continue;
       if (this._active(it)) consider(it);
     }
     for (const n of Object.values(this.npcs)) {
-      if (!NPC_TALK[n.id] || n.walking) continue;
+      if (!NPC_TALK[n.id] || n.walking || n.mudo) continue;
       consider({ id: NPC_TALK[n.id], x: n.x, y: n.y, r: 110, label: TEXTOS.interface.falarCom[n.id] || n.id, npc: n });
     }
     return best;
@@ -254,17 +321,27 @@ export class RoomScene extends Phaser.Scene {
     if (strong) this.cameras.main.shake(120, 0.003);
   }
 
-  /** A interação existe nesta fase? */
+  /**
+   * A interação existe agora?
+   *   caps: ['n1','d2']   só nesses capítulos
+   *   fase: 1             só no prólogo (noite do porão)
+   *   fase: 2             só de dia
+   *   fases: [1, 2]       de dia e de noite
+   *   (nada)              de dia; de noite só se for porta
+   */
   _active(it) {
-    if (it.when && !it.when(services.state)) return false;
-    const fase = this.fase1 ? 1 : 2;
-    if (it.fases) return it.fases.includes(fase);
-    if (it.fase) return it.fase === fase;
-    return fase === 2 || !!it.door;
+    const st = services.state;
+    if (it.when && !it.when(st)) return false;
+    if (it.caps) return it.caps.includes(st.cap);
+    if (it.fase === 1) return st.cap === 'prologo';
+    if (it.fase === 2) return !this.noite;
+    if (it.fases) return this.noite ? it.fases.includes(1) : it.fases.includes(2);
+    return !this.noite || !!it.door;
   }
 
   // ------------------------------------------------------------ barulho
   _updateNoise(dt, input) {
+    if (this.escondido) { this.noise = Math.max(0, this.noise - NOISE_DECAY * 2 * dt); services.ui.setNoise(this.noise, true); return; }
     const moving = this.player.moving && !this.player.tied;
     if (moving && !input.slow) this.noise += (NOISE_RATE[this.room.floor] || 0.1) * dt;
     else this.noise = Math.max(0, this.noise - NOISE_DECAY * dt);
@@ -273,7 +350,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   addNoise(v) {
-    if (!services.state.flag('fase1')) return false;
+    if (!services.state.noite() || services.state.flag('sem_barulho')) return false;
     this.noise = Math.max(0, Math.min(1.2, this.noise + v));
     services.ui.setNoise(this.noise, true);
     if (this.noise >= 1 && !this.catching && !this.player.tied) { this.caught(); return true; }
@@ -281,28 +358,76 @@ export class RoomScene extends Phaser.Scene {
   }
 
   caught(by) {
+    if (this.catching) return;
     this.catching = true;
+    if (this.ronda) { this.ronda.timer?.remove(); this.ronda = null; }
     const who = by || this.room.vigia || 'mae';
-    this.runScript((ctx) => EVENTS.caught(ctx, who, this.roomId));
+    const cap = services.state.cap;
+    const pego = roteiroDoCapitulo(cap)?.pego;
+    this.runScript((ctx) => (pego ? pego(ctx, who, this.roomId) : EVENTS.caught(ctx, who, this.roomId)));
+  }
+
+  // ===================================================================
+  // ESCONDER e RONDA
+  // ===================================================================
+  /** Entra ou sai de um esconderijo (interação com esconderijo: true). */
+  alternarEsconderijo(alvo) {
+    const { audio, ui } = services;
+    audio.play('creak');
+    if (this.escondido) {
+      this.escondido = null;
+      this.tweens.add({ targets: this.player.sprite, alpha: 1, duration: 200 });
+      return;
+    }
+    this.escondido = alvo;
+    this.player.stop();
+    this.tweens.add({ targets: this.player.sprite, alpha: 0.18, duration: 200 });
+    ui.toast(TEXTOS.interface.escondido, 1600);
+  }
+
+  /**
+   * Alguém vem vindo. O jogador tem alguns segundos para se esconder.
+   * opcoes: { segundos, aviso, chega(ctx), passou(ctx), achou(ctx) }
+   *   chega   o que acontece quando a pessoa entra (antes de saber se achou)
+   *   passou  ele estava escondido
+   *   achou   não estava escondido
+   */
+  iniciarRonda(opcoes) {
+    const { ui, audio } = services;
+    const seg = opcoes.segundos ?? PUZZLES.ronda.segundosParaEsconder;
+    ui.toast(opcoes.aviso || TEXTOS.interface.alguemVindo, seg * 1000);
+    const passos = this.time.addEvent({ delay: 520, repeat: Math.floor((seg * 1000) / 520) - 1, callback: () => audio.play('step_wood') });
+    this.ronda = { opcoes, passos };
+    this.ronda.timer = this.time.delayedCall(seg * 1000, () => {
+      if (!this.ronda) return;
+      this.ronda = null;
+      this.runScript(async (ctx) => {
+        if (opcoes.chega) await opcoes.chega(ctx);
+        if (this.escondido) await opcoes.passou?.(ctx);
+        else await opcoes.achou?.(ctx);
+      });
+    });
   }
 
   // ----------------------------------------------------------- paranoia
   _scheduleParanoia() {
     const st = services.state;
-    const base = this.fase1 ? 22000 : 70000;
+    // de quanto em quanto tempo: depende do capítulo (js/data/paranoia.js)
+    const cfg = PARANOIA_POR_CAPITULO[st.cap] || PARANOIA_POR_CAPITULO.d1;
+    const base = (this.noite ? cfg.segundosNoite : cfg.segundosDia) * 1000;
     const intensity = Math.min(1, (st.seen.paranoia || 0) / 8);
     const delay = Phaser.Math.Between(base * (1 - intensity * 0.5), base * 1.6 * (1 - intensity * 0.4));
     this.paranoiaTimer = this.time.delayedCall(delay, async () => {
-      if (!services.ui.isBusy() && this.locked === 0 && !this.leaving) {
+      if (!services.ui.isBusy() && this.locked === 0 && !this.leaving && !this.ronda && !this.room.semParanoia) {
         st.touch('paranoia');
-        try { await PARANOIA(this.ctx, this.roomId, this.fase1); } catch (e) { console.error(e); }
+        try { await PARANOIA(this.ctx, this.roomId, this.noite); } catch (e) { console.error(e); }
       }
       this._scheduleParanoia();
     });
   }
 
   _showPrompt(target) {
-    const key = target ? target.id : null;
+    const key = target ? `${target.id}|${target.label}` : null;
     if (key === this.promptKey) {
       if (target && target.npc) this.prompt.setPosition(target.npc.x - 20, target.npc.topY() - 26);
       return;
@@ -328,7 +453,8 @@ export class RoomScene extends Phaser.Scene {
     } else if (Math.abs(target.x - this.player.x) > 10) {
       this.player.faceTo(target.x - this.player.x);
     }
-    const handler = INTERACTIONS[target.id];
+    if (target.esconderijo) { this.alternarEsconderijo(target); return; }
+    const handler = roteiroDoCapitulo(services.state.cap)?.interacoes?.[target.id] || INTERACTIONS[target.id];
     if (handler) {
       await this.runScript(handler);
     } else if (target.door) {
@@ -400,10 +526,56 @@ export class RoomScene extends Phaser.Scene {
       playerX: () => scene.player.x,
       facePlayerTo: (x) => scene.player.faceTo(x - scene.player.x),
       give: (item) => { state.give(item); ui.setInventory(state.items, true); },
-      take: (item) => { state.items = state.items.filter((i) => i !== item); ui.setInventory(state.items, scene.fase1 || state.items.length > 0); },
+      take: (item) => { state.take(item); ui.setInventory(state.items, scene.noite || state.items.length > 0); },
+      cap: () => state.cap,
+      /** Nome do item para o aviso (textos.js → TEXTOS_ITENS). */
+      textoItem: (id) => TEXTOS.itens[id] || id,
+      noite: () => state.noite(),
+      /** Alguém vem vindo: o jogador tem alguns segundos para se esconder (ver iniciarRonda). */
+      ronda: (opcoes) => scene.iniciarRonda(opcoes),
+      escondido: () => !!scene.escondido,
+      sairDoEsconderijo: () => { if (scene.escondido) scene.alternarEsconderijo(); },
+      /** Hora do dia: 0 manhã, 1 tarde (a rotina da casa em js/data/rotina.js). */
+      hora: () => state.num('hora'),
+      /** Quadro de tela cheia por cima de tudo (aparição, sangue). Some sozinho. */
+      flash: (key, { ms = 220, alpha = 1, fundoPreto = false } = {}) => new Promise((r) => {
+        const objs = [];
+        if (fundoPreto) objs.push(scene.add.rectangle(640, 360, 1280, 720, 0x000000).setScrollFactor(0).setDepth(DEPTH.flash));
+        const img = scene.add.image(640, 360, key).setScrollFactor(0).setDepth(DEPTH.flash + 1).setDisplaySize(1280, 720).setAlpha(alpha);
+        objs.push(img);
+        scene.time.delayedCall(ms, () => { objs.forEach((o) => o.destroy()); r(); });
+      }),
+      /** Tela preta por cima de tudo (para cenas no escuro); tela(false) tira. */
+      tela: (ligada, ms = 600) => new Promise((r) => {
+        if (!scene.telaPreta) scene.telaPreta = scene.add.rectangle(640, 360, 1280, 720, 0x000000).setScrollFactor(0).setDepth(DEPTH.flash - 1).setAlpha(0);
+        scene.tweens.add({ targets: scene.telaPreta, alpha: ligada ? 1 : 0, duration: ms, onComplete: r });
+      }),
+      /**
+       * Texto no meio da tela preta, uma linha por vez (sem sair do cômodo).
+       * voltar: true = depois o cômodo reaparece (senão a tela fica preta,
+       * como antes de trocar de capítulo).
+       */
+      cartela: async (linhas, voltar = false) => { await ui.cartela(linhas); if (voltar) await ui.fade(0, 900); },
+      shake: (ms = 300, forca = 0.006) => scene.cameras.main.shake(ms, forca),
+      /**
+       * Põe uma imagem no cenário (ex.: sangue na parede). Devolve o objeto.
+       * tint escurece a imagem (o padrão deixa o sangue seco, quase marrom).
+       */
+      decal: (key, x, y, { scale = 1, alpha = 1, depth = -900, flip = false, tint = 0x6e4a44 } = {}) =>
+        scene.add.image(x, y, key).setScale(scale * refScale(scene, key)).setAlpha(alpha).setDepth(depth).setFlipX(flip).setTint(tint),
+      /** Faz uma imagem aparecer devagar e sumir (alucinação). Apaga ela no fim. */
+      fantasma: (img, { alpha = 0.8, entra = 500, fica = 900, sai = 900 } = {}) => new Promise((r) => {
+        img.setAlpha(0);
+        scene.tweens.add({ targets: img, alpha, duration: entra, hold: fica, yoyo: true, onComplete: () => { img.destroy(); r(); } });
+        if (sai !== entra) scene.time.delayedCall(entra + fica + sai + 50, () => { if (img.active) img.destroy(); r(); });
+      }),
+      spawnNpcMudo: (id, type, x, y, face) => { const n = scene.spawnNpc(id, type, x, y, face); n.mudo = true; return n; },
+      travar: (sim) => { scene.locked += sim ? 1 : -1; },
       noise: (v) => scene.addNoise(v),
       whisper: (text, ms) => ui.whisper(text, ms),
       struggle: (opts) => ui.struggle(opts),
+      // puzzles: 'mira', 'puxar', 'relogio', 'cadeado' (ver js/ui/minigames.js)
+      minigame: (nome, opcoes) => ui.minigames.abrir(nome, opcoes),
       roomId: () => scene.roomId,
       freePlayer: async () => {
         // corte rápido no escuro: as cordas caem e ele aparece de pé ao lado da cadeira
@@ -424,10 +596,12 @@ export class RoomScene extends Phaser.Scene {
         scene.tweens.add({ targets: v, x: x + dir * 260, duration: 520, onComplete: () => { v.destroy(); r(); } });
       }),
       setPhase2: () => {
-        state.set('fase1', false);
-        state.set('fase2');
+        state.setCap('d1');
         ui.setNoise(0, false);
       },
+      setCap: (cap) => { state.setCap(cap); scene.noite = state.noite(); scene.furtivo = scene.noite && !state.flag('sem_barulho'); ui.setNoise(0, scene.furtivo); },
+      /** Liga/desliga a barra de barulho no meio da cena. */
+      furtivo: (sim) => { state.set('sem_barulho', !sim); scene.furtivo = sim && scene.noite; scene.noise = 0; ui.setNoise(0, scene.furtivo); },
       flicker: async (times = 3) => {
         for (let i = 0; i < times; i++) {
           audio.play('flicker');
@@ -454,12 +628,12 @@ export class RoomScene extends Phaser.Scene {
         await ui.fade(1, opts.intro ? 1200 : 450);
         scene.scene.start('RoomScene', { room, spawn, intro: !!opts.intro });
       },
-      ending: async (lines) => {
+      ending: async (lines, nomeDoFinal) => {
         await ui.fade(1, 1800);
         audio.setAmbience(['amb_rain']);
         services.state.constructor.clearSave();
         scene.scene.pause();
-        await ui.ending(lines);
+        await ui.ending(lines, nomeDoFinal);
       },
     };
   }

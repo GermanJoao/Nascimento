@@ -11,14 +11,21 @@
 //    (mesmo id) e o texto do rótulo em textos.js (TEXTOS_LUGARES).
 //  - door: leva a outro cômodo (a story pode bloquear com "check").
 //
-// Fases da demo:
-//  - Fase 1 (noite, furtiva): começa no porão. Só aparecem interações com
-//    fase: 1, fases: [1, 2] ou portas. "noite" substitui luz/som/NPCs do cômodo.
-//    "vigia" = quem acorda e pega o Arthur se ele fizer barulho demais ali.
-//  - Fase 2 (dia): todo o resto. Interações com fase: 1 somem.
+// Capítulos (ver js/data/capitulos.js): prólogo, d1, n1, d2, n2, d3, n3, d4, vigília.
+//  - Noites (prólogo, n1, n2, n3, vigília) são furtivas: barra de barulho.
+//    "noite" substitui luz/som/NPCs do cômodo. "vigia" = quem pega o Arthur
+//    se ele fizer barulho demais ali.
+//  - Quando cada interação aparece:
+//      caps: ['n1', 'd2']  só nesses capítulos
+//      fase: 1             só no prólogo
+//      fases: [1, 2]       de dia e de noite
+//      (nada)              de dia (de noite só se for porta)
 //  - props/interactables podem ter when: (state) => boolean.
+//  - Quem está em cada cômodo (Mãe, Pai, Clara) vem de js/data/rotina.js.
+//  - escuro: true = só se enxerga com fósforo aceso (sótão).
 
 import { TEXTOS_LUGARES } from './textos.js';
+import { npcsDoComodo } from './rotina.js';
 
 export const WALK = { yMin: 512, yMax: 690 };
 
@@ -39,6 +46,8 @@ export const ROOMS = {
       { key: 'cadeira_cativeiro', x: 620, y: 612, scale: 0.72, block: [110, 20], depth: 590 },
       { key: 'cordas_chao', x: 640, y: 640, when: (s) => !s.flag('amarrado') },
       { key: 'escada_porao', x: 1290, y: 700, depth: 520, block: [60, 40] },
+      // Dia 3 em diante: a parede nova foi aberta (passagem para a sala de baixo)
+      { key: 'buraco_parede', x: 975, y: 448, depth: -900, when: (s) => s.flag('parede_aberta') },
     ],
     foreground: [{ key: 'fg_chair', x: 120, y: 820, scroll: 1.3 }],
     lights: [
@@ -57,6 +66,10 @@ export const ROOMS = {
       { id: 'bs_wall', fase: 1, x: 975, y: 560, icon: [975, 160] },
       { id: 'bs_mattress', fase: 1, x: 1150, y: 550, icon: [1150, 400] },
       { id: 'bs_stairs', fase: 1, x: 1190, y: 600, icon: [1300, 330], door: { to: 'kitchen', spawn: { x: 1500, y: 540, face: -1 } } },
+      // jogo completo
+      { id: 'bs_escada', caps: ['d3', 'vigilia'], x: 1190, y: 600, icon: [1300, 330], door: { to: 'kitchen', spawn: { x: 1500, y: 540, face: -1 } } },
+      { id: 'bs_buraco', caps: ['d3', 'vigilia'], x: 975, y: 560, icon: [975, 140], when: (s) => s.flag('parede_aberta'), door: { to: 'sub_basement', spawn: { x: 1280, y: 560, face: -1 } } },
+      { id: 'bs_ferramentas', caps: ['d3'], x: 440, y: 530, icon: [440, 190] },
     ],
     start: { x: 620, y: 640, face: -1 },
   },
@@ -74,6 +87,15 @@ export const ROOMS = {
       { key: 'chair_clothes', x: 1320, y: 604, block: [80, 22] },
     ],
     foreground: [{ key: 'fg_curtain', x: 1640, y: 720, scroll: 1.25 }],
+    noite: {
+      shade: 0.62,
+      ambience: ['amb_rain', 'amb_house'],
+      lights: [
+        { x: 320, y: 215, r: 170, color: 0x6a88ff, alpha: 0.22 },
+        { x: 1440, y: 440, r: 120, color: 0xffd8a0, alpha: 0.18 },
+      ],
+      npcs: [],
+    },
     lights: [
       { x: 420, y: 282, r: 300, color: 0xffb870, alpha: 0.5 },
       { x: 760, y: 150, r: 420, color: 0xffd8a0, alpha: 0.45, flicker: 0.25 },
@@ -88,6 +110,9 @@ export const ROOMS = {
       { id: 'gr_wardrobe', x: 1165, y: 530, icon: [1165, 140] },
       { id: 'gr_chair', x: 1320, y: 640, icon: [1320, 410] },
       { id: 'gr_door', x: 1440, y: 530, icon: [1440, 170], door: { to: 'hallway', spawn: { x: 180, y: 560, face: 1 } } },
+      // noites 1–3: deitar (acaba a noite) e o criado-mudo (grampo reserva)
+      { id: 'gr_dormir', caps: ['n1', 'n2', 'n3'], x: 640, y: 650, icon: [640, 380], r: 140 },
+      { id: 'gr_criado_noite', caps: ['n2', 'n3'], x: 430, y: 530, icon: [420, 228] },
     ],
     start: { x: 720, y: 660, face: 1 },
   },
@@ -111,6 +136,10 @@ export const ROOMS = {
     props: [
       { key: 'clock', x: 1290, y: 498, block: [100, 18] },
       { key: 'phone_table', x: 1760, y: 500, block: [120, 18] },
+      // jogo completo: porta do quarto dos pais e o alçapão do sótão
+      { key: 'porta_pais', x: 345, y: 450, depth: -900 },
+      { key: 'cordinha_alcapao', x: 1215, y: 236, depth: -800, when: (s) => !s.flag('alcapao_aberto') },
+      { key: 'escada_sotao', x: 1215, y: 560, depth: 400, when: (s) => s.flag('alcapao_aberto') },
     ],
     foreground: [
       { key: 'fg_coatrack', x: 640, y: 760, scroll: 1.3 },
@@ -129,7 +158,9 @@ export const ROOMS = {
       { id: 'hw_door_clara', x: 820, y: 530, icon: [820, 170], door: { to: 'clara_room', spawn: { x: 130, y: 560, face: 1 } } },
       { id: 'hw_sampler', fases: [1, 2], x: 1150, y: 530, icon: [1150, 110] },
       { id: 'hw_clock', fases: [1, 2], x: 1290, y: 528, icon: [1290, 130] },
-      { id: 'hw_door_bath', fases: [1, 2], x: 1480, y: 530, icon: [1480, 172] },
+      { id: 'hw_door_bath', fases: [1, 2], x: 1480, y: 530, icon: [1480, 172], door: { to: 'bathroom', spawn: { x: 220, y: 570, face: 1 } } },
+      { id: 'hw_door_pais', fases: [1, 2], x: 345, y: 530, icon: [345, 170], door: { to: 'parents_room', spawn: { x: 220, y: 570, face: 1 } } },
+      { id: 'hw_alcapao', caps: ['n1', 'd2', 'n2', 'd3', 'n3'], x: 1215, y: 540, icon: [1215, 270], door: { to: 'attic', spawn: { x: 260, y: 600, face: 1 } } },
       { id: 'hw_phone', fases: [1, 2], x: 1760, y: 530, icon: [1760, 250] },
       { id: 'hw_arch', x: 2080, y: 530, icon: [2080, 130], door: { to: 'livingroom', spawn: { x: 120, y: 560, face: 1 } } },
     ],
@@ -154,7 +185,13 @@ export const ROOMS = {
       { x: 1340, y: 300, r: 260, color: 0xffd090, alpha: 0.45 },
       { x: 475, y: 210, r: 170, color: 0x6a88ff, alpha: 0.15 },
     ],
-    npcs: [{ id: 'clara', key: 'clara', x: 575, y: 596, face: -1, when: (s) => s.flag('door_unlocked') && !s.flag('ending') }],
+    npcs: npcsDoComodo('clara_room'),
+    noite: {
+      shade: 0.62,
+      ambience: ['amb_rain', 'amb_house'],
+      lights: [{ x: 740, y: 420, r: 200, color: 0xffb060, alpha: 0.3, flicker: 0.5 }],
+      npcs: [],
+    },
     interactables: [
       { id: 'cr_door', x: 120, y: 530, icon: [120, 170], door: { to: 'hallway', spawn: { x: 820, y: 560, face: 1 } } },
       { id: 'cr_bed', x: 330, y: 660, icon: [250, 420], r: 140 },
@@ -189,7 +226,7 @@ export const ROOMS = {
       { x: 2040, y: 155, r: 260, color: 0xffc880, alpha: 0.35, flicker: 0.6 },
       { x: 430, y: 380, r: 160, color: 0x9ad0ff, alpha: 0.25, flicker: 0.9 },
     ],
-    npcs: [{ id: 'pai', key: 'pai', x: 1250, y: 575, face: -1, when: (s) => !s.flag('pai_moved') }],
+    npcs: npcsDoComodo('livingroom'),
     vigia: 'pai',
     noite: {
       shade: 0.6,
@@ -244,10 +281,7 @@ export const ROOMS = {
       { x: 1500, y: 450, r: 200, color: 0xff3a1a, alpha: 0.45, pulse: true },
       { x: 630, y: 280, r: 160, color: 0x6a88ff, alpha: 0.15 },
     ],
-    npcs: [
-      { id: 'mae', key: 'mae', x: 690, y: 540, face: -1, when: (s) => !s.flag('ending') },
-      { id: 'pai', key: 'pai', x: 300, y: 640, face: 1, when: (s) => s.flag('pai_moved') && !s.flag('ending') },
-    ],
+    npcs: npcsDoComodo('kitchen'),
     interactables: [
       { id: 'kt_door', x: 110, y: 530, icon: [110, 170], door: { to: 'livingroom', spawn: { x: 2180, y: 560, face: -1 } } },
       { id: 'kt_hook', fase: 1, x: 228, y: 530, icon: [228, 200] },
@@ -257,9 +291,137 @@ export const ROOMS = {
       { id: 'kt_jars', fases: [1, 2], x: 985, y: 530, icon: [985, 108] },
       { id: 'kt_calendar', fases: [1, 2], x: 1185, y: 530, icon: [1185, 112] },
       { id: 'kt_fridge', fases: [1, 2], x: 1340, y: 530, icon: [1340, 160] },
+      // noites 2 e 3: caixa de fósforos em cima do fogão (reserva, se não pegou de dia)
+      { id: 'kt_fogao_noite', caps: ['n2', 'n3'], x: 500, y: 530, icon: [565, 300], when: (s) => !s.has('fosforos') && !s.flag('fosforos_fogao') },
       { id: 'kt_basement', x: 1500, y: 530, icon: [1500, 170], door: { to: 'basement', spawn: { x: 1190, y: 600, face: -1 } } },
     ],
     start: { x: 120, y: 560, face: 1 },
+  },
+
+  // ==================================================== jogo completo
+  bathroom: {
+    bg: 'bg_bathroom',
+    width: 1300,
+    floor: 'tile',
+    ambient: 0x9aa49a,
+    ambience: ['amb_rain', 'amb_house'],
+    vigia: 'mae',
+    props: [
+      { key: 'pia', x: 380, y: 520, block: [140, 18] },
+      { key: 'vaso', x: 560, y: 515, block: [110, 18] },
+      { key: 'banheira', x: 1060, y: 545, block: [380, 34] },
+    ],
+    lights: [
+      { x: 640, y: 160, r: 380, color: 0xffe2a8, alpha: 0.45, flicker: 0.5 },
+      { x: 1130, y: 95, r: 140, color: 0x6a88ff, alpha: 0.18 },
+    ],
+    noite: {
+      shade: 0.64,
+      ambience: ['amb_rain'],
+      lights: [{ x: 1130, y: 95, r: 160, color: 0x6a88ff, alpha: 0.22 }, { x: 760, y: 230, r: 90, color: 0xffe2a8, alpha: 0.15 }],
+      npcs: [],
+    },
+    interactables: [
+      { id: 'ba_door', x: 150, y: 540, icon: [120, 170], door: { to: 'hallway', spawn: { x: 1480, y: 560, face: -1 } } },
+      { id: 'ba_espelho', fases: [1, 2], x: 380, y: 545, icon: [380, 90] },
+      { id: 'ba_armario', fases: [1, 2], x: 770, y: 530, icon: [770, 120] },
+      { id: 'ba_ralo', fases: [1, 2], x: 700, y: 615, icon: [700, 470], r: 90 },
+      { id: 'ba_teto', fases: [1, 2], x: 980, y: 580, icon: [1050, 70] },
+      { id: 'ba_banheira', fases: [1, 2], x: 900, y: 580, icon: [930, 330] },
+      // atrás da cortina do box: esconderijo
+      { id: 'ba_box', caps: ['n1', 'n2', 'n3'], esconderijo: true, x: 1180, y: 580, icon: [1180, 300] },
+    ],
+    start: { x: 220, y: 570, face: 1 },
+  },
+
+  parents_room: {
+    bg: 'bg_parents_room',
+    width: 1700,
+    floor: 'wood',
+    ambient: 0xa8949c,
+    ambience: ['amb_rain', 'amb_house'],
+    vigia: 'pai',
+    props: [
+      { key: 'comoda', x: 300, y: 505, block: [210, 18] },
+      { key: 'cama_casal', x: 640, y: 640, block: [450, 46] },
+      { key: 'berco', x: 1100, y: 600, block: [220, 26] },
+      { key: 'guarda_roupa_pais', x: 1360, y: 500, block: [210, 18] },
+    ],
+    lights: [
+      { x: 1236, y: 182, r: 300, color: 0xffd090, alpha: 0.45, flicker: 0.2 },
+      { x: 940, y: 210, r: 180, color: 0x6a88ff, alpha: 0.14 },
+    ],
+    noite: {
+      shade: 0.66,
+      ambience: ['amb_rain'],
+      lights: [{ x: 940, y: 210, r: 170, color: 0x6a88ff, alpha: 0.18 }],
+      npcs: [],
+    },
+    npcs: npcsDoComodo('parents_room'),
+    interactables: [
+      { id: 'pq_door', x: 150, y: 540, icon: [120, 170], door: { to: 'hallway', spawn: { x: 345, y: 560, face: 1 } } },
+      { id: 'pq_comoda', fases: [1, 2], x: 300, y: 530, icon: [300, 250] },
+      { id: 'pq_retrato', fases: [1, 2], x: 585, y: 530, icon: [585, 90] },
+      { id: 'pq_cama', fases: [1, 2], x: 640, y: 665, icon: [640, 420], r: 130 },
+      { id: 'pq_janela', fases: [1, 2], x: 940, y: 530, icon: [940, 100] },
+      { id: 'pq_desenho', fases: [1, 2], x: 1055, y: 540, icon: [1055, 130] },
+      { id: 'pq_berco', fases: [1, 2], x: 1100, y: 625, icon: [1100, 330] },
+      { id: 'pq_guarda', fases: [1, 2], x: 1360, y: 530, icon: [1360, 130] },
+      { id: 'pq_espelho', fases: [1, 2], x: 1535, y: 530, icon: [1535, 80] },
+    ],
+    start: { x: 220, y: 570, face: 1 },
+  },
+
+  attic: {
+    bg: 'bg_attic',
+    width: 1600,
+    floor: 'wood',
+    ambient: 0xb0a090,
+    escuro: true,
+    ambience: ['amb_rain'],
+    vigia: 'pai',
+    props: [
+      { key: 'caixas_sotao', x: 470, y: 525, block: [250, 22] },
+      { key: 'bau', x: 780, y: 535, block: [250, 24] },
+      { key: 'mae_pendurada', x: 1150, y: 520, depth: 300, when: (s) => s.flag('mae_no_sotao') },
+    ],
+    lights: [{ x: 1120, y: 170, r: 160, color: 0x6a88ff, alpha: 0.2 }],
+    interactables: [
+      { id: 'at_alcapao', x: 210, y: 600, icon: [210, 470], door: { to: 'hallway', spawn: { x: 1215, y: 570, face: 1 } } },
+      { id: 'at_caixas', fases: [1, 2], x: 470, y: 550, icon: [470, 260] },
+      { id: 'at_bau', fases: [1, 2], x: 780, y: 560, icon: [780, 320] },
+      { id: 'at_claraboia', fases: [1, 2], x: 1120, y: 540, icon: [1120, 160] },
+      { id: 'at_carne', fases: [1, 2], x: 1360, y: 540, icon: [1360, 110] },
+      { id: 'at_mae', fases: [1, 2], x: 1150, y: 560, icon: [1150, 60], when: (s) => s.flag('mae_no_sotao') },
+    ],
+    start: { x: 260, y: 600, face: 1 },
+  },
+
+  sub_basement: {
+    bg: 'bg_sub_basement',
+    width: 1500,
+    floor: 'concrete',
+    ambient: 0xb09080,
+    shade: 0.45,
+    ambience: ['amb_vigilia'],
+    semParanoia: true,
+    props: [
+      { key: 'cadeiras_vigilia', x: 300, y: 545, block: [260, 18] },
+      { key: 'altar_vigilia', x: 750, y: 610, block: [400, 40] },
+      { key: 'cadeiras_vigilia', x: 1180, y: 545, flip: true, block: [260, 18] },
+    ],
+    lights: [
+      { x: 220, y: 250, r: 230, color: 0xff9a4a, alpha: 0.5, flicker: 0.4 },
+      { x: 560, y: 250, r: 230, color: 0xff9a4a, alpha: 0.5, flicker: 0.4 },
+      { x: 940, y: 250, r: 230, color: 0xff9a4a, alpha: 0.5, flicker: 0.4 },
+      { x: 1180, y: 250, r: 230, color: 0xff9a4a, alpha: 0.5, flicker: 0.4 },
+    ],
+    interactables: [
+      { id: 'sb_escada', x: 1300, y: 560, icon: [1380, 260], door: { to: 'basement', spawn: { x: 975, y: 580, face: -1 } } },
+      { id: 'sb_altar', fases: [1, 2], x: 750, y: 650, icon: [750, 380], r: 130 },
+      { id: 'sb_marcas', fases: [1, 2], x: 470, y: 540, icon: [470, 100] },
+    ],
+    start: { x: 1280, y: 560, face: -1 },
   },
 };
 

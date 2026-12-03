@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 242" width="240" height="242">
+<defs></defs>
+<rect x="10" y="40" width="16" height="200" fill="#e8e0d0" stroke="#120d12" stroke-width="3" /><rect x="214" y="40" width="16" height="200" fill="#e8e0d0" stroke="#120d12" stroke-width="3" /><path d="M 0 60 C 60 30 180 30 240 60 L 234 200 C 180 214 60 214 6 200 Z" fill="#d8d4cc" stroke="#120d12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M 30 70 C 40 120 30 170 44 200 M 120 52 C 126 110 116 160 124 206 M 196 64 C 190 120 204 170 192 202" fill="none" stroke="#a8a49c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" /><rect x="70" y="210" width="100" height="28" fill="#efe6d0" stroke="#120d12" stroke-width="2" /><text x="120" y="229" font-size="11" fill="#4a3a2a" font-family="Georgia, serif" text-anchor="middle" >CLARA · ????</text>
+</svg>

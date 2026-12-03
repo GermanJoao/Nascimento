@@ -4,6 +4,7 @@
 import { PORTRAITS } from '../assets.js';
 import { PERSONAGENS } from '../data/personagens.js';
 import { TEXTOS_INTERFACE, TEXTOS_ITENS } from '../data/textos.js';
+import { Minigames } from './minigames.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -267,6 +268,7 @@ export class UI {
     this.handlers = {};
     this.lastClose = 0;
     this.pauseOpen = false;
+    this.minigames = new Minigames(this); // puzzles (ver js/ui/minigames.js)
 
     this._bindMenu($('title-menu'));
     this._bindMenu($('pause-menu'));
@@ -280,7 +282,7 @@ export class UI {
   emit(name, ...args) { this.handlers[name]?.(...args); }
 
   /** Algum elemento de interface está bloqueando o jogo? */
-  isBusy() { return this.dialogue.active || this.reader.active || this.pauseOpen || this.screenOpen || !!this.struggleState; }
+  isBusy() { return this.dialogue.active || this.reader.active || this.pauseOpen || this.screenOpen || this.cartelaAberta || !!this.struggleState || !!this.minigames.ativo; }
   markClosed() { this.lastClose = performance.now(); }
   recentlyClosed(ms = 250) { return performance.now() - this.lastClose < ms; }
 
@@ -310,6 +312,7 @@ export class UI {
     if (e.repeat) return;
     this.audio?.unlock();
 
+    if (this.minigames.ativo) { e.preventDefault(); this.minigames.tecla(e); return; }
     if (this.struggleState) { e.preventDefault(); this._struggleKey(e); return; }
     if (this.reader.active) { e.preventDefault(); this.reader.onKey(e); return; }
     if (this.dialogue.active && this.dialogue.choiceMode) { e.preventDefault(); this.dialogue.onChoiceKey(e); return; }
@@ -334,7 +337,7 @@ export class UI {
     this.screenOpen = ['title', 'ending', 'loading'].some((s) => $(s).classList.contains('visible'));
     document.body.classList.toggle('screen-open', this.screenOpen);
     const first = this._visibleMenuButtons()[0];
-    if (first) setTimeout(() => first.focus(), 50);
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
   }
 
   hide(id) {
@@ -408,7 +411,7 @@ export class UI {
   setInventory(items, visible = true) {
     const el = $('inventory');
     el.classList.toggle('hidden', !visible);
-    const slots = 3;
+    const slots = 5;
     let html = items.slice(0, slots).map((id) => `<img src="assets/interface/itens/${ITEM_ICONS[id] || id}.png" alt="${id}" title="${ITEM_NAMES[id] || id}">`).join('');
     for (let i = items.length; i < slots; i++) html += '<div class="slot"></div>';
     el.innerHTML = html;
@@ -493,8 +496,35 @@ export class UI {
     st.resolve({ result, progress: st.progress });
   }
 
+  // ------------------------------------------------- virada de capítulo
+  /** Tela preta com linhas de texto (uma por vez). Não mostra o cartão do fim. */
+  async cartela(lines, msPorLinha = 2600) {
+    this.cartelaAberta = true;
+    const el = $('ending');
+    el.classList.add('visible', 'cartela');
+    const box = $('ending-lines');
+    box.innerHTML = '';
+    $('ending-card').classList.add('hidden');
+    await this.fade(1, 400);
+    for (const text of lines) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      box.appendChild(p);
+      await new Promise((r) => setTimeout(r, 60));
+      p.classList.add('show');
+      await new Promise((r) => setTimeout(r, msPorLinha));
+    }
+    await new Promise((r) => setTimeout(r, 900));
+    box.querySelectorAll('p').forEach((p) => p.classList.remove('show'));
+    await new Promise((r) => setTimeout(r, 1200));
+    box.innerHTML = '';
+    el.classList.remove('visible', 'cartela');
+    this.cartelaAberta = false;
+  }
+
   // ---------------------------------------------------------------- final
-  async ending(lines) {
+  async ending(lines, nomeDoFinal) {
+    $('ending-name').textContent = nomeDoFinal || '';
     this.show('ending');
     const box = $('ending-lines');
     box.innerHTML = '';
@@ -512,6 +542,6 @@ export class UI {
     box.innerHTML = '';
     $('ending-card').classList.remove('hidden');
     const first = this._visibleMenuButtons()[0];
-    if (first) first.focus();
+    if (first) first.focus({ preventScroll: true });
   }
 }

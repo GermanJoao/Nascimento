@@ -1,6 +1,10 @@
 // Estado do jogo (flags, itens, documentos lidos) e salvamento em localStorage.
 
 const SAVE_KEY = 'apocrifo_save_v1';
+
+// Capítulos do jogo, em ordem (detalhes em js/data/capitulos.js).
+// As noites são furtivas (barra de barulho); os dias não.
+export const NOITES = ['prologo', 'n1', 'n2', 'n3', 'vigilia'];
 const SETTINGS_KEY = 'apocrifo_settings_v1';
 
 function safeStorage(fn, fallback = null) {
@@ -11,6 +15,7 @@ export class GameState {
   constructor() { this.reset(); }
 
   reset() {
+    this.cap = 'prologo';      // capítulo atual (ver js/data/capitulos.js)
     this.room = 'guestroom';
     this.pos = null;           // {x, y} do Arthur ao carregar
     this.flags = {};           // marcos da história
@@ -20,6 +25,21 @@ export class GameState {
   }
 
   flag(name) { return !!this.flags[name]; }
+
+  /** É noite agora? (noite = furtivo, com barra de barulho) */
+  noite() { return NOITES.includes(this.cap); }
+
+  /** Troca de capítulo. fase1/fase2 continuam valendo: fase1 = noite, fase2 = dia. */
+  setCap(cap) {
+    this.cap = cap;
+    this.flags.fase1 = this.noite();
+    this.flags.fase2 = !this.noite();
+  }
+
+  /** Contador simples guardado nas flags (ex.: confiança da Clara). */
+  add(name, v = 1) { this.flags[name] = (this.flags[name] || 0) + v; return this.flags[name]; }
+  num(name) { return this.flags[name] || 0; }
+  take(item) { this.items = this.items.filter((i) => i !== item); }
   set(name, value = true) { this.flags[name] = value; }
   has(item) { return this.items.includes(item); }
   give(item) { if (!this.has(item)) this.items.push(item); }
@@ -36,7 +56,7 @@ export class GameState {
   }
 
   save() {
-    const data = { room: this.room, pos: this.pos, flags: this.flags, items: this.items, docs: this.docs, seen: this.seen, t: Date.now() };
+    const data = { cap: this.cap, room: this.room, pos: this.pos, flags: this.flags, items: this.items, docs: this.docs, seen: this.seen, t: Date.now() };
     safeStorage((s) => s.setItem(SAVE_KEY, JSON.stringify(data)));
   }
 
@@ -47,6 +67,8 @@ export class GameState {
       const d = JSON.parse(raw);
       this.reset();
       Object.assign(this, { room: d.room, pos: d.pos, flags: d.flags || {}, items: d.items || [], docs: d.docs || [], seen: d.seen || {} });
+      // jogo salvo antes dos capítulos existirem: deduz pelo que já tinha
+      this.cap = d.cap || (this.flags.fase1 ? 'prologo' : 'd1');
       return true;
     } catch (e) {
       return false;

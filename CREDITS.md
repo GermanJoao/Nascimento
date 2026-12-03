@@ -18,6 +18,11 @@ e para rastrear a origem de cada arquivo. Baixados em 26/11/2026.
 | `amb_porao.ogg` | [A lurking evil (horror ambience)](https://opengameart.org/content/a-lurking-evil-horror-ambience) | congusbongus | CC0 |
 | `amb_casa.ogg` | [Lost in a bad place (horror ambience loop)](https://opengameart.org/content/lost-in-a-bad-place-horror-ambience-loop) | congusbongus | CC0 |
 | `amb_panela.ogg`, `estatica.ogg` | [30 CC0 SFX loops](https://opengameart.org/content/30-cc0-sfx-loops) (water_boiling, noise_02) | rubberduck | CC0 |
+| `amb_vigilia.wav`, `canto_2.wav` | [Creepy incoherent chanting](https://opengameart.org/content/creepy-incoherent-chanting) (chant12, chant3; convertidos para mono 22 kHz) | OwlishMedia | CC0 |
+| `carne_1..3.ogg`, `adao_1/2.ogg`, `respiracao.ogg`, `uivo.ogg`, `grito_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) (eat_01..03, monster_01/06, breath, howl, scream_01) | rubberduck | CC0 |
+| `grito_1.ogg` | [Female scream 1](https://opengameart.org/content/female-scream-1) | Nocturnal_Vanguard | CC0 |
+| `arrombar.wav`, `bater_porta.wav` | [Various sound effects](https://opengameart.org/content/various-sound-effects-0) (trechos de bangs.wav) | Spring Spring | CC0 |
+| `squelch.wav` | [Lo-fi squelching noise](https://opengameart.org/content/lo-fi-squelching-noise) | Some Weirdo | CC0 |
 
 ## Texturas (`assets/textures/`)
 Fotografias do [ambientCG](https://ambientcg.com) (CC0), reduzidas e, no caso das
@@ -41,6 +46,27 @@ Obras em domínio público via Wikimedia Commons (tonalizadas em sépia).
 | `kojiki_kobayashi.jpg` | Kobayashi Eitaku, *Izanami and Izanagi Creating the Japanese Islands* (1880s) — [Commons](https://commons.wikimedia.org/wiki/File:Kobayashi_Eitaku_-_Izanami_and_Izanagi_Creating_the_Japanese_Islands.jpg) | Domínio público |
 | `shanhaijing_nuwa.jpg` | Ilustração de Nüwa do *Shanhaijing* — [Commons](https://commons.wikimedia.org/wiki/File:Shanhaijing_illustration_of_N%C3%BCwa.jpg) | Domínio público |
 | `rigveda_ms2097.jpg` | Manuscrito do Rigveda, séc. XIX — [Commons](https://commons.wikimedia.org/wiki/File:Rigveda_MS2097.jpg) | Domínio público |
+
+## Efeitos de sangue (`assets/efeitos/`)
+**Esta licença exige crédito** (CC-BY 4.0, diferente dos CC0 acima). Os arquivos partem da versão
+1280×720 do pacote, renomeados (`sangue_*.png`) e **modificados** por `tools/tratar_sangue.sh`
+(sangue mais escuro e coagulado, textura, borda secando, fundo transparente).
+
+| Arquivo(s) | Origem | Autor | Licença |
+|---|---|---|---|
+| `sangue_slash1.png`, `sangue_slash2.png`, `sangue_slash_heavy.png`, `sangue_splat.png`, `sangue_spray.png` | [Bloodsplatter FX Pack](https://bluerosesonata.itch.io/free-blood-splatter-cgsfx) | Mia Rosado (BlueRoseSonata) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `mancha_1..4.png` (recortes dos arquivos acima, feitos por `tools/recortar_manchas.sh`) | idem | Mia Rosado (BlueRoseSonata) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Texto de crédito pedido pela autora (vai também nos créditos do jogo):
+"Bloodsplatter FX Pack" © 2020 Mia Rosado (BlueRoseSonata), CC-BY 4.0
+
+## Adão (`assets/characters/adao/`, `assets/efeitos/adao_aparicao.jpg`)
+Feitos a partir do **Monsters FreeDemo Pack** de **Alekspunk12** (desenho à mão). A licença permite usar
+e editar em jogos (inclusive comerciais); **não** permite revender nem redistribuir o pacote. Por isso só
+as versões tratadas ficam aqui; o zip original fica fora do repositório. O tratamento (cores, papel,
+quadro da aparição) é feito por `tools/tratar_monstro.sh`.
+
+Crédito: arte do monstro por Alekspunk12.
 
 ## Bibliotecas e fontes
 - [Phaser 3.80.1](https://phaser.io) — MIT.

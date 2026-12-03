@@ -7,6 +7,7 @@ import { GameState } from './systems/state.js';
 import { UI } from './ui/ui.js';
 import { DOCS, DOC_TITLES } from './data/story.js';
 import { ROOMS } from './data/rooms.js';
+import { pularPara } from './data/capitulos.js';
 import { services } from './services.js';
 import { setupTouch, isTouchDevice } from './ui/touch.js';
 import { TEXTOS_INTERFACE as TI } from './data/textos.js';
@@ -113,12 +114,35 @@ ui.on('new', async () => {
   audio.unlock();
   GameState.clearSave();
   state.reset();
-  // Fase 1: acorda amarrado no porão
-  state.set('fase1');
+  // Prólogo (noite): acorda amarrado no porão
+  state.setCap('prologo');
   state.set('amarrado');
   await ui.fade(1, 700);
   startRoom('basement', ROOMS.basement.start, true);
 });
+
+// TESTE: pula direto para um capítulo (?cap=n2, opcional &clara=2 &mae=1).
+// Usado por tools/testar_puzzles.html e tools/testar_finais.html.
+// Não apaga nada além do jogo salvo.
+//   lugar (opcional): { room, spawn, intro, ajustar(state) } começa num ponto
+//   específico do capítulo em vez do começo (ex.: já no sótão com tudo).
+async function irParaCapitulo(cap, extras = {}, lugar = null) {
+  audio.unlock();
+  GameState.clearSave();
+  const c = pularPara(state, cap, extras);
+  lugar?.ajustar?.(state);
+  await ui.fade(1, 300);
+  if (lugar) startRoom(lugar.room, lugar.spawn, !!lugar.intro);
+  else startRoom(c.room, c.spawn, true);
+}
+window.__irParaCapitulo = irParaCapitulo;
+if (params.get('cap')) {
+  const esperar = setInterval(() => {
+    if (!game.scene.isActive('TitleScene')) return;
+    clearInterval(esperar);
+    irParaCapitulo(params.get('cap'), { clara: params.get('clara') ?? undefined, mae: params.get('mae') === '1' });
+  }, 200);
+}
 
 ui.on('continue', async () => {
   audio.unlock();

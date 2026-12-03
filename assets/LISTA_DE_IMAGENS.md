@@ -34,7 +34,7 @@ Poses extras seguem o mesmo esquema (ex.: o Arthur amarrado), na mesma tela e ta
 | `parents/pai_andar_1.png` | Pai em pé (240×424); ainda sem versão de olho fechado |
 | `parents/pai_portrait.png` | retrato do diálogo (512×556) |
 
-As fichas de personagem (`Ficha…png`, `arthur_character_sheet.png`) são só referência; o jogo não usa.
+As fichas de personagem (`Ficha…png`, `arthur_character_sheet.png`) são só referência e ficam fora do projeto, em `~/Documentos/Projeto/apocrifo-referencias/fichas/`.
 
 ## `assets/documents/`
 Imagens que aparecem no leitor de documentos.
@@ -65,7 +65,6 @@ Interface: símbolo, vinheta, brilho das luzes, tecla E, granulado, papel.
 
 | arquivo | tamanho |
 |---|---|
-| `arrow.png` | 28×28 |
 | `favicon.png` | 220×230 |
 | `glow.png` | 256×256 |
 | `grain.png` | 256×256 |

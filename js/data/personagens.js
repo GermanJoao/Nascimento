@@ -190,6 +190,45 @@ export const PERSONAGENS = {
       stare: 'assets/characters/parents/pai_portrait.png', // olhar fixo (ainda sem desenho próprio)
     },
   },
+
+  // -------------------------------------------------------------------- Leo
+  // O policial que invade a vigília. PROVISÓRIO: é o desenho do Pai clareado
+  // (tools: assets/characters/extras/leo.png). Troque pelo desenho dele.
+  leo: {
+    nome: 'Leo',
+    tamanho: 'adulto',
+    ajusteAltura: 1.02,
+    desenhos: {
+      olhoAberto: 'assets/characters/extras/leo.png',
+      olhoFechado: 'assets/characters/extras/leo.png',
+    },
+    olhandoPara: 'direita',
+    velocidade: 190,
+    jeitoDeAndar: { tamanhoDoPasso: 50, balanco: 2, pulinho: 4, amassado: 0.02 },
+    parado: { respiracao: 0.016, respiracoesPorSegundo: 0.5 },
+    piscar: { min: 2, max: 5, duracao: 0.14 },
+    sombra: 1,
+    retratos: {},
+  },
+
+  // --------------------------------------------------------------- cultista
+  // As pessoas da vigília. PROVISÓRIO: silhueta escura feita do desenho do Pai.
+  cultista: {
+    nome: '',
+    tamanho: 'adulto',
+    ajusteAltura: 1,
+    desenhos: {
+      olhoAberto: 'assets/characters/extras/cultista.png',
+      olhoFechado: 'assets/characters/extras/cultista.png',
+    },
+    olhandoPara: 'direita',
+    velocidade: 110,
+    jeitoDeAndar: { tamanhoDoPasso: 44, balanco: 1.5, pulinho: 2, amassado: 0.015 },
+    parado: { respiracao: 0.012, respiracoesPorSegundo: 0.3 },
+    piscar: { min: 4, max: 9, duracao: 0.16 },
+    sombra: 1,
+    retratos: {},
+  },
 };
 
 

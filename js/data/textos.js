@@ -62,7 +62,6 @@ export const TEXTOS_INTERFACE = {
 
   // tela inicial
   titulo: {
-    subtitulo: `demo`,
     comecar: `Começar`,
     continuar: `Continuar`,
     telaCheia: `Tela cheia`,
@@ -105,11 +104,13 @@ export const TEXTOS_INTERFACE = {
   // botão do controle de toque
   toqueDevagar: `devagar`,
 
-  // cartão do fim da demo
+  // cartão do final
   final: {
-    subtitulo: `fim da demo`,
+    subtitulo: `fim`,
     obrigado: `Obrigado por jogar.`,
     voltarTitulo: `Voltar ao título`,
+    // aparece pequeno no fim (a licença do sangue pede o crédito)
+    creditos: `Sangue: "Bloodsplatter FX Pack" © 2020 Mia Rosado (BlueRoseSonata), CC-BY 4.0<br>Adão: arte de Alekspunk12 · sons CC0: OpenGameArt e Kenney`,
   },
 
   // aparece em cima da pessoa quando o Arthur chega perto
@@ -121,6 +122,15 @@ export const TEXTOS_INTERFACE = {
 
   // nome de quem fala sem aparecer (`voz`). Os outros nomes ficam em personagens.js
   nomeVoz: `???`,
+
+  // jogo completo: esconder, ronda e escuridão
+  escondido: `Escondido. Não se mexa.`,
+  sairDoEsconderijo: `Sair`,
+  alguemVindo: `Alguém tá vindo. Se esconda.`,
+  escuro: {
+    acendeu: `Você acendeu um fósforo. ({n} na caixa)`,
+    acabou: `Acabaram os fósforos.`,
+  },
 };
 
 
@@ -133,7 +143,13 @@ export const TEXTOS_ITENS = {
   arame: `Cabide de arame`,
   chave_porao: `Chave do porão`,
   molho: `Molho de chaves`,
-  key: `Chave pequena`,
+  key: `Chave de dar corda`,
+  // jogo completo
+  grampo: `Grampo de cabelo`,
+  fosforos: `Caixa de fósforos`,
+  vara: `Vara com gancho`,
+  pe_de_cabra: `Pé de cabra`,
+  lencois: `Lençóis`,
 };
 
 
@@ -155,6 +171,9 @@ export const TEXTOS_LUGARES = {
       bs_wall: `Parede de tijolos`,
       bs_mattress: `Colchonete`,
       bs_stairs: `Escada`,
+      bs_escada: `Escada`,
+      bs_buraco: `Buraco na parede`,
+      bs_ferramentas: `Caixa de ferramentas`,
     },
   },
   guestroom: {
@@ -168,6 +187,8 @@ export const TEXTOS_LUGARES = {
       gr_wardrobe: `Guarda-roupa`,
       gr_chair: `Cadeira`,
       gr_door: `Porta`,
+      gr_dormir: `Deitar`,
+      gr_criado_noite: `Criado-mudo`,
     },
   },
   hallway: {
@@ -182,6 +203,8 @@ export const TEXTOS_LUGARES = {
       hw_door_bath: `Banheiro`,
       hw_phone: `Telefone`,
       hw_arch: `Sala de estar`,
+      hw_door_pais: `Quarto dos pais`,
+      hw_alcapao: `Alçapão`,
     },
   },
   clara_room: {
@@ -222,6 +245,54 @@ export const TEXTOS_LUGARES = {
       kt_calendar: `Calendário`,
       kt_fridge: `Geladeira`,
       kt_basement: `Porta do porão`,
+      kt_fogao_noite: `Fogão`,
+    },
+  },
+
+  // ------------------------------------------------- jogo completo
+  bathroom: {
+    nome: `Banheiro`,
+    coisas: {
+      ba_door: `Corredor`,
+      ba_espelho: `Espelho`,
+      ba_armario: `Armarinho`,
+      ba_ralo: `Ralo`,
+      ba_teto: `Mancha no teto`,
+      ba_banheira: `Banheira`,
+      ba_box: `Esconder atrás da cortina`,
+    },
+  },
+  parents_room: {
+    nome: `Quarto dos pais`,
+    coisas: {
+      pq_door: `Corredor`,
+      pq_comoda: `Cômoda`,
+      pq_retrato: `Retrato`,
+      pq_cama: `Cama`,
+      pq_janela: `Janela`,
+      pq_desenho: `Desenho`,
+      pq_berco: `Berço`,
+      pq_guarda: `Guarda-roupa`,
+      pq_espelho: `Espelho`,
+    },
+  },
+  attic: {
+    nome: `Sótão`,
+    coisas: {
+      at_alcapao: `Descer`,
+      at_caixas: `Caixas`,
+      at_bau: `Baú`,
+      at_claraboia: `Claraboia`,
+      at_carne: `Viga`,
+      at_mae: `…`,
+    },
+  },
+  sub_basement: {
+    nome: `A sala de baixo`,
+    coisas: {
+      sb_escada: `Escada`,
+      sb_altar: `Mesa de pedra`,
+      sb_marcas: `Riscos na parede`,
     },
   },
 };
@@ -294,9 +365,14 @@ export const TEXTOS_FASE1 = {
   // Escada / porta do porão. Truque: jornal por baixo da porta + arame na fechadura.
   escada: {
     // tem os dois itens: faz o truque (o jogo para no meio se fizer barulho demais)
+    // (depois do truque1 vem o minigame "mira": empurrar a chave com o arame)
     truque1: [[`pensa`, `A chave está na fechadura, do outro lado. Passo o jornal por baixo da porta…`]],
     truque2: [[`pensa`, `…enfio o arame na fechadura e empurro, devagar…`]],
+    // a chave caiu em cima do jornal (depois vem o minigame "puxar")
+    chaveCaiu: [[`pensa`, `Caiu. Acho que caiu em cima do jornal. Agora puxa devagar.`]],
     truque3: [[`pensa`, `…e puxo o jornal de volta. A chave veio junto.`]],
+    // apertou Esc no meio
+    desistiu: [[`pensa`, `Calma. Respira. Tento de novo daqui a pouco.`]],
     aberta: [[`pensa:worried`, `Aberta.`]],
     // ainda não tem os itens
     trancada: [[`pensa`, `Porta trancada. Pelo buraco da fechadura dá pra ver a chave do outro lado.`]],
@@ -313,9 +389,18 @@ export const TEXTOS_FASE1 = {
   // Porta da frente de madrugada.
   portaDaFrente: {
     semChaves: [[`pensa`, `Três fechaduras e uma corrente. Preciso das chaves.`]],
-    fechadura1: [[`pensa`, `Primeira fechadura…`]],
-    fechadura2: [[`pensa`, `…abriu. Segunda…`]],
-    fechadura3: [[`pensa`, `…abriu. A terceira—`]],
+    // cada fechadura: o que o Arthur vê nela (pista de qual chave serve).
+    // Qual chave serve em cada uma fica em js/data/puzzles.js.
+    fechaduras: [
+      [[`pensa`, `Primeira fechadura. O buraco é largo, redondo.`]],
+      [[`pensa`, `Segunda. Essa é estreita e funda.`]],
+      [[`pensa`, `A terceira—`]],
+    ],
+    // menu: a pergunta e as chaves do molho (a ordem importa para puzzles.js)
+    pergunta: [`pensa`, `Qual chave?`],
+    chaves: [`A redonda`, `A comprida e fina`, `A de dentes largos`, `A pequena e dourada`],
+    chaveErrada: [[`pensa`, `Não é essa.`]],
+    abriu: [[`pensa`, `…abriu.`]],
     // depois disso o Pai sempre ouve e pega o Arthur
     naoAbre: [
       [`pensa:worried`, `Nenhuma dessas chaves entra. E a corrente tem cadeado.`],
@@ -410,7 +495,7 @@ export const TEXTOS_FASE2 = {
   },
   cadeira: [
     [`pensa`, `Roupas dobradas em cima da cadeira, com um bilhete.`],
-    [`narr`, `“Para o jantar. Use a Branca de algodão. Com carinho, M.”`],
+    [`narr`, `“Para o jantar. Jantar às nove. Use a Branca de algodão. Com carinho, M.”`],
   ],
   portaTrancada: [[`pensa`, `Trancada por fora. De vez em quando alguém passa no corredor e para na frente da porta.`]],
 
@@ -453,6 +538,22 @@ export const TEXTOS_FASE2 = {
     [`pensa`, `Está parado. Tem um terceiro ponteiro, vermelho, que não aponta pra número nenhum.`],
     [`pensa:worried`, `Eu ainda escuto o tique-taque, acho que tô perdendo a cabeça.`],
   ],
+  // Relógio (puzzle): precisa da chave de dar corda da gaveta da cozinha
+  relogioPuzzle: {
+    // sem a chave (depois das falas de "relogio" acima)
+    semChave: [[`pensa`, `Tem uma fechadurinha no vidro do mostrador.`]],
+    // com a chave: abre o vidro e começa o minigame
+    abre: [[`pensa`, `A chave de corda serve no vidro. O mostrador abriu. Os ponteiros mexem.`]],
+    // acertou a hora
+    acertou: [
+      [`pensa`, `Fez um clique lá dentro.`],
+      [`pensa:worried`, `Tem um papel dobrado atrás do pêndulo.`],
+    ],
+    // apertou Esc
+    desistiu: [[`pensa`, `Deixo assim por enquanto.`]],
+    // já abriu antes
+    depois: [[`pensa`, `O compartimento atrás do pêndulo está vazio agora.`]],
+  },
   banheiro: {
     vezes: [
       [[`pensa`, `Trancada. Tem uma torneira pingando lá dentro.`]],
@@ -537,10 +638,15 @@ export const TEXTOS_FASE2 = {
     leuTodos: [[`pensa:worried`, `Ele sublinhou o fim do mundo de cada um. Parece até que tá estudando.`]],
   },
   gaveta: {
-    semChave: [[`pensa`, `Uma gaveta embaixo da estante. Trancada com um cadeado pequeno.`]],
+    // Pai na sala: ele não deixa (1ª vez / vezes seguintes)
     semChave_paiNaSala: [[`pai:stare`, `A gaveta não, Arthur.`]],
     comChave_paiNaSala: [[`pai:stare`, `Já disse. A gaveta não.`]],
-    abre: [[`pensa`, `A chavinha serviu. Um caderno costurado à mão enrolado num pano branco.`]],
+    // antes de abrir o minigame do cadeado
+    semChave: [[`pensa`, `Uma gaveta embaixo da estante. Trancada com um cadeado de três números.`]],
+    // errou o código (aparece dentro da caixinha do cadeado: ver TEXTOS_MINIGAMES)
+    // apertou Esc
+    desistiu: [[`pensa`, `Não sei o número. Ainda.`]],
+    abre: [[`pensa`, `Abriu. Um caderno costurado à mão enrolado num pano branco.`]],
   },
 
   // Conversar com o Pai
@@ -566,9 +672,9 @@ export const TEXTOS_FASE2 = {
   gavetaCozinha: {
     achaChave: [
       [`pensa`, `Talheres, barbante, fósforos… e uma chavinha de latão com uma etiqueta.`],
-      [`narr`, `“estante — P.”`],
+      [`narr`, `“relógio — P.”`],
     ],
-    avisoChave: `Você pegou a chave pequena.`,
+    avisoChave: `Você pegou a chave de dar corda.`,
     depois: [[`pensa`, `Talheres, barbante, fósforos. Mais nada.`]],
   },
   // logo depois de pegar a chave: a Mãe chama o Pai para a cozinha
@@ -660,6 +766,135 @@ export const TEXTOS_FASE2 = {
 
 
 // ============================================================================
+//  MINIGAMES — título e dica de cada caixinha de puzzle (js/ui/minigames.js)
+// ============================================================================
+//  Os números (dificuldade, respostas) ficam em js/data/puzzles.js.
+export const TEXTOS_MINIGAMES = {
+  // porta do porão, etapa 1
+  mira: {
+    titulo: `Empurrar a chave`,
+    dica: `Aperte E quando o risco passar na faixa clara. Errar faz barulho. Esc desiste.`,
+    acertou: `Ela mexeu.`,
+    errou: `O arame raspou.`,
+  },
+  // porta do porão, etapa 2
+  puxar: {
+    titulo: `Puxar o jornal`,
+    dica: `Segure E para puxar. Solte antes da tensão encher. Esc desiste.`,
+    progresso: `jornal`,
+    tensao: `tensão`,
+    escorregou: `Rápido demais. Ela escorregou.`,
+  },
+  // relógio do corredor
+  relogio: {
+    titulo: `Relógio`,
+    dica: `↑ ↓ hora · ← → minutos · E confirma · Esc sai`,
+    errou: `Nada acontece.`,
+  },
+  // gaveta do Pai
+  cadeado: {
+    titulo: `Cadeado`,
+    dica: `← → escolhe · ↑ ↓ gira · E tenta abrir · Esc sai`,
+    errou: `Não abriu.`,
+  },
+  // ---------------------------------------------- puzzles do jogo completo
+  // (os números de cada um ficam em puzzles.js, com o mesmo nome)
+  respirarBox: {
+    titulo: `Prender a respiração`,
+    dica: `Segure E para prender o ar. Solte para respirar, mas só quando ela não estiver perto.`,
+    ar: `ar`, tempo: `aguentar`,
+    perigo: `ELA ESTÁ PERTO`, seguro: `…`,
+    ouviu: `Ela parou de falar.`, semAr: `O ar acabou.`,
+  },
+  ralo: {
+    titulo: `O ralo`,
+    dica: `Segure E para puxar. Devagar, ou arrebenta.`,
+    progresso: `puxando`, tensao: `arrebentando`, escorregou: `Escorregou de volta pro cano.`,
+  },
+  caixinha: {
+    titulo: `Caixinha de música`,
+    dica: `Escute a melodia e repita com as setas. Esc desiste.`,
+    olhe: `escute…`, repita: `sua vez`, acertou: `A caixinha estala.`, errou: `Desafinou.`,
+  },
+  comprimidos: {
+    titulo: `Os comprimidos da Mãe`,
+    dica: `Ela diz a ordem; repita com as setas. Esc desiste.`,
+    olhe: `"primeiro esse… depois esse…"`, repita: `sua vez`, acertou: `"Isso, querido."`, errou: `"Não, não. De novo."`,
+  },
+  cabides: {
+    titulo: `Tirar a vara`,
+    dica: `Segure ← → para não deixar a vara bater nos cabides.`,
+    progresso: `tirando`, errou: `Os cabides tilintaram.`,
+  },
+  cordinha: {
+    titulo: `A cordinha do alçapão`,
+    dica: `Segure E para puxar. Rápido demais, a escada despenca.`,
+    progresso: `escada`, tensao: `peso`, escorregou: `A escada desceu de uma vez!`,
+  },
+  fita: {
+    titulo: `A fita da caixa`,
+    dica: `Aperte E quando o risco passar na faixa clara. Errar faz barulho.`,
+    acertou: `Cortou um pedaço.`, errou: `A fita guinchou.`,
+  },
+  bau: {
+    titulo: `Cadeado do baú`,
+    dica: `← → escolhe · ↑ ↓ gira · E tenta abrir · Esc sai`,
+    errou: `Não abriu.`,
+  },
+  foto: {
+    titulo: `A foto rasgada`,
+    dica: `Setas escolhem · E pega um pedaço · E de novo troca · Esc sai`,
+    acertou: `Inteira de novo.`,
+  },
+  prateleira: {
+    titulo: `A prateleira`,
+    dica: `Segure ← → para equilibrar as ferramentas enquanto puxa.`,
+    progresso: `puxando`, errou: `Uma talhadeira escorregou.`,
+  },
+  nos: {
+    titulo: `Os nós`,
+    dica: `Veja as voltas do nó e repita com as setas.`,
+    olhe: `assim…`, repita: `sua vez`, acertou: `Apertou firme.`, errou: `Desfez.`,
+  },
+  pregos: {
+    titulo: `Os pregos`,
+    dica: `Aperte E quando o risco passar na faixa clara. Cada erro faz barulho.`,
+    acertou: `Um prego saiu.`, errou: `O pé de cabra escorregou na madeira.`,
+  },
+  descer: {
+    titulo: `Descer`,
+    dica: `O vento balança os lençóis. Segure ← → para ficar no meio.`,
+    progresso: `descendo`, errou: `Bateu na parede.`,
+  },
+  respirarBanho: {
+    titulo: `Debaixo d'água`,
+    dica: `Segure E quando ela afundar sua cabeça. Solte para respirar quando ela deixar.`,
+    ar: `ar`, tempo: `banho`,
+    perigo: `ELA ESTÁ SEGURANDO`, seguro: `…`,
+    ouviu: `Engoliu água.`, semAr: `Engoliu água.`,
+  },
+  cuspir: {
+    titulo: `Fingir que come`,
+    dica: `Aperte E quando ninguém estiver olhando (a faixa clara). Esc desiste.`,
+    acertou: `Pro guardanapo.`, errou: `A Mãe olhou.`,
+  },
+  correias: {
+    titulo: `As correias`,
+    dica: `Aperte E na faixa clara para forçar.`,
+    acertou: `Afrouxou?`, errou: `Não.`,
+  },
+
+  // porta do quarto de hóspedes (Noites 2 e 3)
+  grampo: {
+    titulo: `Grampo`,
+    dica: `← → mexe o grampo · quando o pino tremer, E força · Esc desiste`,
+    subiu: `Um pino subiu.`,
+    entortou: `O grampo entortou.`,
+  },
+};
+
+
+// ============================================================================
 //  PARANOIA — sussurros que aparecem sozinhos de vez em quando
 // ============================================================================
 export const TEXTOS_SUSSURROS = {
@@ -667,6 +902,12 @@ export const TEXTOS_SUSSURROS = {
   aleatorios: [`…Arthur…`, `…fica…`, `…ele está ouvindo…`, `…está quase…`],
   // quando a televisão chia sozinha
   televisao: `…esta sala…`,
+  // jogo completo: a partir da Noite 2 (ver js/data/paranoia.js)
+  fortes: [`…ele cabe em você…`, `…abre…`, `…a casa tá quase pronta…`, `…a gente era dois…`, `…não olha no espelho…`, `…tá com fome…`],
+  // alguém chama o Arthur (uma fala que ninguém disse). [quem, texto]
+  chamados: [[`voz`, `Arthur.`], [`voz`, `Arthur, vem cá.`], [`clara`, `Arthur?`], [`mae`, `Querido…`], [`voz`, `…Arthur…`]],
+  // depois do chamado, o Arthur pensa
+  chamadoDepois: [[`pensa:worried`, `Não tem ninguém aqui.`], [`pensa:worried`, `Eu ouvi. Eu ouvi.`], [`pensa:worried`, `…`]],
 };
 
 
@@ -784,6 +1025,15 @@ export const DOCUMENTOS = {
              <p class="note">nós vamos saber.<br>nós vamos estar lá.</p>`,
     }],
   },
+  // achado atrás do pêndulo do relógio (pista do cadeado: 3 0 5)
+  bilhete_relogio: {
+    title: `Papel atrás do pêndulo`,
+    style: 'paper',
+    pages: [{
+      html: `<p class="note">primeiro o dia.<br>depois quantos à mesa.</p>
+             <p class="note">— P.</p>`,
+    }],
+  },
   notebook: {
     title: `Caderno da Vigília`,
     style: 'notebook',
@@ -818,6 +1068,30 @@ export const DOCUMENTOS = {
 };
 
 
+// ============================================================================
+//  JOGO COMPLETO — os capítulos novos ficam em arquivos separados, na pasta
+//  js/data/textos/ (um arquivo por capítulo). Eles aparecem aqui para o
+//  código achar tudo no mesmo lugar; para mudar um texto, abra o arquivo:
+//    textos/capitulos.js  telas pretas entre capítulos, jantares, "pego de noite"
+//    textos/casa.js       banheiro, quarto dos pais, sótão, sala de baixo
+//    textos/noite1.js · dia2.js · noite2.js · dia3.js · noite3.js
+//    textos/dia4.js       o último dia e a vigília
+//    textos/finais.js     o texto de cada final
+//    textos/puzzles.js    as falas antes/depois de cada puzzle novo
+// ============================================================================
+export { VIRADAS, JANTARES, PEGO } from './textos/capitulos.js';
+export { TEXTOS_CASA } from './textos/casa.js';
+export { TEXTOS_NOITE1 } from './textos/noite1.js';
+export { TEXTOS_DIA2 } from './textos/dia2.js';
+export { TEXTOS_NOITE2 } from './textos/noite2.js';
+export { TEXTOS_DIA3 } from './textos/dia3.js';
+export { TEXTOS_NOITE3 } from './textos/noite3.js';
+export { TEXTOS_DIA4, TEXTOS_VIGILIA } from './textos/dia4.js';
+export { TEXTOS_FINAIS } from './textos/finais.js';
+export { TEXTOS_PUZZLES } from './textos/puzzles.js';
+import { DOCUMENTOS_CASA } from './textos/casa.js';
+Object.assign(DOCUMENTOS, DOCUMENTOS_CASA);
+
 // Tudo junto, para o código achar fácil (não precisa mexer).
 export const TEXTOS = {
   interface: TEXTOS_INTERFACE,
@@ -826,5 +1100,6 @@ export const TEXTOS = {
   fase1: TEXTOS_FASE1,
   fase2: TEXTOS_FASE2,
   sussurros: TEXTOS_SUSSURROS,
+  minigames: TEXTOS_MINIGAMES,
   documentos: DOCUMENTOS,
 };

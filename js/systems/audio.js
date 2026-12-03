@@ -130,6 +130,29 @@ export class AudioManager {
   }
 
   // ---------------------------------------------------------------- efeitos
+  /**
+   * Nota de caixinha de música (minigame de sequência). i = 0, 1, 2, 3…
+   * Sintetizada aqui mesmo: um "plim" metálico, meio desafinado de velho.
+   */
+  tom(i = 0) {
+    if (!this.ctx || !this.master) return;
+    const notas = [523.25, 659.25, 783.99, 587.33, 880, 698.46]; // dó mi sol ré lá fá
+    const t = this.ctx.currentTime;
+    const f = notas[i % notas.length] * (1 + (Math.random() - 0.5) * 0.008);
+    for (const [mult, vol] of [[1, 0.22], [2.76, 0.06], [5.4, 0.025]]) {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * mult;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1 / mult + 0.25);
+      o.connect(g);
+      g.connect(this.master);
+      o.start(t);
+      o.stop(t + 1.4);
+    }
+  }
+
   play(name, opts = {}) {
     if (!this.ctx) return;
     if (this.buffers[name]) { this._playBuffer(name, opts.volume ?? this.volumes[name]); return; }
@@ -147,6 +170,7 @@ export class AudioManager {
       flicker: () => { for (let i = 0; i < 5; i++) this._tone(t + i * 0.07, 120, 0.005, 0.05, 'square', 0.015); },
       sting: () => this._sting(t),
       static: () => this._swish(t, 1.2, 4000, 0.05),
+      fosforo: () => { this._swish(t, 0.18, 3000, 0.25); for (let i = 0; i < 6; i++) this._thump(t + 0.15 + i * 0.05 + Math.random() * 0.04, 2500, 0.03, 0.05, 4); },
     }[name];
     if (synth) synth();
   }

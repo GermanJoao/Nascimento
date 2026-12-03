@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+  PINTURA DE CENÁRIO — transforma um SVG de tools/svg_originais em PNG com cara de pintado à mão.
+  Usado por tools/pintar_cenario.mjs (não precisa abrir à mão, mas dá: abra
+  http://localhost:8080/tools/pintura.html?svg=backgrounds/bg_attic.svg e veja o resultado na tela).
+
+  O que ela faz, em ordem:
+    1. treme as linhas (filtro de deslocamento: o traço deixa de ser reto de régua);
+    2. engrossa um pouco a tinta escura e borra de leve (sem cara de vetor);
+    3. passa a cor para a paleta do jogo (mais apagada e quente) e escurece as bordas;
+    4. textura de papel/parede e granulado por cima.
+  Os números estão em AJUSTES logo abaixo.
+-->
+<meta charset="utf-8">
+<body style="margin:0;background:#111">
+<canvas id="c"></canvas>
+<script>
+const AJUSTES = {
+  tremido: 5,          // quanto as linhas tremem (px)
+  tremidoFino: 1.6,    // tremido miúdo, de mão
+  borrao: 0.6,         // borrão leve (px)
+  saturacao: 0.72,     // 1 = cores do SVG; menor = mais apagado
+  brilho: 0.86,        // 1 = igual; menor = mais escuro
+  tomQuente: 0.10,     // quanto puxa para o amarelo/sépia
+  vinheta: 0.55,       // escurecimento das bordas e do teto
+  textura: 0.32,       // força da textura de parede
+  granulado: 0.10,     // força do granulado
+};
+
+const params = new URLSearchParams(location.search);
+const arquivo = params.get('svg');
+const semente = Number(params.get('seed') || 3);
+// objetos e ícones têm fundo transparente: sem vinheta e a textura só onde tem desenho
+const ehObjeto = !arquivo.startsWith('backgrounds/');
+
+async function carregarImagem(src) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+async function pintar() {
+  let svg = await (await fetch(`svg_originais/assets/${arquivo}`)).text();
+  const w = Number(/width="(\d+)"/.exec(svg)[1]);
+  const h = Number(/height="(\d+)"/.exec(svg)[1]);
+  // 1 e 2. filtro de tremido em volta de tudo
+  const filtro = `<filter id="mao" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="${semente}" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="${AJUSTES.tremido * 2}" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="${semente + 7}" result="ruido2"/>
+      <feDisplacementMap in="d1" in2="ruido2" scale="${AJUSTES.tremidoFino * 2}" xChannelSelector="G" yChannelSelector="R" result="d2"/>
+      <feGaussianBlur in="d2" stdDeviation="${AJUSTES.borrao}"/>
+    </filter>`;
+  svg = svg.replace('<defs>', `<defs>${filtro}`);
+  svg = svg.replace(/<\/defs>\n?/, '</defs><g filter="url(#mao)">').replace(/<\/svg>\s*$/, '</g></svg>');
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const base = await carregarImagem(url);
+
+  const c = document.getElementById('c');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  // 3. cor
+  g.filter = `saturate(${AJUSTES.saturacao}) brightness(${AJUSTES.brilho}) sepia(${AJUSTES.tomQuente})`;
+  g.drawImage(base, 0, 0);
+  g.filter = 'none';
+
+  // 4a. textura de parede (multiplica) só na parede
+  const parede = await carregarImagem('../assets/textures/sujeira_parede.png');
+  g.save();
+  g.globalAlpha = AJUSTES.textura;
+  g.globalCompositeOperation = 'multiply';
+  for (let x = -((semente * 97) % parede.width); x < w; x += parede.width) g.drawImage(parede, x, 0, parede.width, ehObjeto ? h : 446);
+  g.restore();
+  // papel velho bem leve no quadro todo (dá o "grão" de pintura)
+  const papel = await carregarImagem('../assets/textures/papel_velho.jpg');
+  g.save();
+  g.globalAlpha = 0.18;
+  g.globalCompositeOperation = 'multiply';
+  for (let x = 0; x < w; x += 720) g.drawImage(papel, x, 0, 720, h);
+  g.restore();
+
+  // 3b. vinheta: teto e cantos mais escuros (só nos cenários)
+  if (!ehObjeto) desenharVinheta(g, w, h);
+  else {
+    // devolve a transparência original (a textura não pode vazar pro fundo)
+    g.save();
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(base, 0, 0);
+    g.restore();
+  }
+  granular(g, w, h);
+  window.__pronto = true;
+}
+
+function desenharVinheta(g, w, h) {
+  const teto = g.createLinearGradient(0, 0, 0, h);
+  teto.addColorStop(0, `rgba(0,0,0,${AJUSTES.vinheta})`);
+  teto.addColorStop(0.3, 'rgba(0,0,0,0)');
+  teto.addColorStop(0.75, 'rgba(0,0,0,0)');
+  teto.addColorStop(1, `rgba(0,0,0,${AJUSTES.vinheta * 0.8})`);
+  g.fillStyle = teto;
+  g.fillRect(0, 0, w, h);
+  for (const [x0, x1] of [[0, 140], [w, w - 140]]) {
+    const lado = g.createLinearGradient(x0, 0, x1, 0);
+    lado.addColorStop(0, `rgba(0,0,0,${AJUSTES.vinheta})`);
+    lado.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lado;
+    g.fillRect(Math.min(x0, x1), 0, 140, h);
+  }
+}
+
+// 4b. granulado
+function granular(g, w, h) {
+  const ruido = g.getImageData(0, 0, w, h);
+  const d = ruido.data;
+  let s = semente * 9301 + 49297;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const forca = AJUSTES.granulado * 255;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - 0.5) * forca;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  g.putImageData(ruido, 0, 0);
+}
+window.__resultado = () => document.getElementById('c').toDataURL('image/png').split(',')[1];
+pintar().catch((e) => { window.__erro = String(e); });
+</script>
+</body>

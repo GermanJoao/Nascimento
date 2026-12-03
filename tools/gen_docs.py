@@ -280,8 +280,6 @@ def ui_assets():
     key = (rect(4, 4, 40, 40, "#1a1418", stroke="#c8b8a0", sw=2.5, rx=8) + rect(8, 8, 32, 30, "#2a2228", stroke=None, rx=6)
            + text(24, 32, "E", 22, "#e8dcc8", "Georgia, serif", extra='font-weight="bold"'))
     save(os.path.join(UI, "key_e.svg"), doc(key, 48, 48))
-    arrow = path("M 6 4 L 22 14 L 6 24 Z", "#c8b8a0", stroke=None)
-    save(os.path.join(UI, "arrow.svg"), doc(arrow, 28, 28))
     paper = (f'<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="4" seed="2"/>'
              f'<feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .28 0"/></filter>'
              + rad_grad("pv", [(0, "#000", 0), (.7, "#000", .04), (1, "#5a3a1a", .35)], r=.75))

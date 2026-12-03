@@ -16,7 +16,19 @@
 //    ctx.npc(id), ctx.spawnNpc, ctx.walkNpc, ctx.removeNpc, ctx.walkPlayer
 // ============================================================================
 
-import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS } from './textos.js';
+import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA } from './textos.js';
+import { PUZZLES } from './puzzles.js';
+import { PARANOIA_POR_CAPITULO } from './paranoia.js';
+// jogo completo: um roteiro por capítulo (js/data/roteiro/)
+import { virada } from './roteiro/comum.js';
+import { INTERACOES_CASA, sinaisNaCasa } from './roteiro/casa.js';
+import { N1 } from './roteiro/n1.js';
+import { D2 } from './roteiro/d2.js';
+import { N2 } from './roteiro/n2.js';
+import { D3 } from './roteiro/d3.js';
+import { N3 } from './roteiro/n3.js';
+import { D4 } from './roteiro/d4.js';
+import { VIGILIA } from './roteiro/vigilia.js';
 
 export const DOCS = DOCUMENTOS;
 export const DOC_TITLES = Object.fromEntries(Object.entries(DOCS).map(([k, v]) => [k, v.title]));
@@ -41,7 +53,10 @@ async function porVez(ctx, id, { vezes }) {
 // ---------------------------------------------------------------------------
 export const EVENTS = {
   async intro(ctx) {
-    if (ctx.state.flag('fase1')) return EVENTS.introBasement(ctx);
+    const cap = ctx.cap();
+    // capítulos do jogo completo: a abertura está no roteiro do capítulo
+    if (ROTEIROS[cap]) { ctx.state.set(`intro_${cap}`); return ROTEIROS[cap].intro?.(ctx); }
+    if (cap === 'prologo') return EVENTS.introBasement(ctx);
     ctx.state.set('intro_done');
     await ctx.wait(600);
     await falas(ctx, F2.acorda);
@@ -87,7 +102,7 @@ export const EVENTS = {
     ctx.save();
   },
 
-  /** Final da demo, depois de ler o caderno. */
+  /** Final, depois de ler o caderno. */
   async finale(ctx) {
     const T = F2.final;
     ctx.state.set('ending');
@@ -101,7 +116,8 @@ export const EVENTS = {
     await falas(ctx, T.clara);
     ctx.sfx('heartbeat');
     await falas(ctx, T.chamado);
-    await ctx.ending(T.linhas);
+    // o jantar (tela preta) e a primeira noite
+    await virada(ctx, 'n1', { jantar: T.linhas });
   },
 };
 
@@ -148,8 +164,27 @@ export const INTERACTIONS = {
   },
   async hw_sampler(ctx) { await porVez(ctx, 'hw_sampler', F2.bordado); },
   async hw_clock(ctx) {
+    const T = F2.relogioPuzzle;
     ctx.state.touch('hw_clock');
-    await falas(ctx, F2.relogio);
+    // de noite (ou já aberto) é só olhar
+    if (ctx.state.flag('fase1')) return falas(ctx, F2.relogio);
+    if (ctx.state.flag('relogio_aberto')) return falas(ctx, T.depois);
+    if (!ctx.state.has('key')) {
+      await falas(ctx, F2.relogio);
+      await falas(ctx, T.semChave);
+      return;
+    }
+    // PUZZLE: acertar a hora (resposta em puzzles.js; pista no bilhete da cadeira)
+    ctx.sfx('unlock');
+    await falas(ctx, T.abre);
+    const r = await ctx.minigame('relogio', { ...PUZZLES.relogio, aoErrar: () => ctx.sfx('door_locked') });
+    if (r !== 'ok') return falas(ctx, T.desistiu);
+    ctx.state.set('relogio_aberto');
+    ctx.sfx('unlock');
+    await falas(ctx, T.acertou);
+    ctx.sfx('page');
+    await ctx.read('bilhete_relogio');
+    ctx.save();
   },
   async hw_door_bath(ctx) {
     ctx.sfx('door_locked');
@@ -244,16 +279,16 @@ export const INTERACTIONS = {
   },
   async lr_drawer(ctx) {
     const T = F2.gaveta;
-    if (!ctx.state.has('key')) {
-      ctx.sfx('door_locked');
-      await falas(ctx, T.semChave);
-      if (ctx.npc('pai')) await falas(ctx, T.semChave_paiNaSala);
-      return;
-    }
+    // com o Pai na sala não dá (ele só sai depois da gaveta da cozinha)
     if (ctx.npc('pai')) {
-      await falas(ctx, T.comChave_paiNaSala);
+      ctx.sfx('door_locked');
+      await falas(ctx, ctx.state.touch('gaveta_pai_viu') === 1 ? T.semChave_paiNaSala : T.comChave_paiNaSala);
       return;
     }
+    // PUZZLE: cadeado de números (código em puzzles.js; pista no bilhete do relógio)
+    await falas(ctx, T.semChave);
+    const r = await ctx.minigame('cadeado', { ...PUZZLES.cadeado, aoErrar: () => ctx.sfx('door_locked') });
+    if (r !== 'ok') return falas(ctx, T.desistiu);
     ctx.sfx('unlock');
     await ctx.wait(500);
     await falas(ctx, T.abre);
@@ -296,7 +331,10 @@ export const INTERACTIONS = {
     ctx.state.touch('kt_fridge');
     await falas(ctx, F2.geladeira);
   },
-  async talk_mae(ctx) { await porVez(ctx, 'talk_mae', F2.conversaMae); },
+  async talk_mae(ctx) {
+    ctx.state.set('falou_mae_d1'); // conta para o easter egg da Mãe (puzzles.js → finais)
+    await porVez(ctx, 'talk_mae', F2.conversaMae);
+  },
 };
 
 // ===========================================================================
@@ -396,13 +434,21 @@ Object.assign(INTERACTIONS, {
     if (ctx.state.flag('porao_aberto')) { ctx.noise(0.08); return ctx.useDoor(); }
     ctx.noise(0.08);
     if (ctx.state.has('jornal') && ctx.state.has('arame')) {
+      const P = PUZZLES.portaPorao;
       await falas(ctx, T.truque1);
       ctx.sfx('page');
       await falas(ctx, T.truque2);
+      // PUZZLE 1: empurrar a chave com o arame (errar faz barulho)
+      const r1 = await ctx.minigame('mira', { ...P.mira, aoErrar: () => ctx.noise(P.mira.barulhoAoErrar) });
+      if (r1 === 'ouvido') return; // fez barulho demais: alguém desceu
+      if (r1 !== 'ok') return falas(ctx, T.desistiu);
       ctx.sfx('unlock');
-      const heard = ctx.noise(0.25);
-      if (heard) return;
-      await ctx.wait(500);
+      await falas(ctx, T.chaveCaiu);
+      // PUZZLE 2: puxar o jornal devagar (rápido demais a chave escorrega)
+      const r2 = await ctx.minigame('puxar', { ...P.puxar, aoEscorregar: () => ctx.noise(P.puxar.barulhoAoEscorregar) });
+      if (r2 === 'ouvido') return;
+      if (r2 !== 'ok') return falas(ctx, T.desistiu);
+      ctx.sfx('page');
       await falas(ctx, T.truque3);
       ctx.take('jornal');
       ctx.take('arame');
@@ -454,13 +500,25 @@ Object.assign(INTERACTIONS, {
       await falas(ctx, T.semChaves);
       return;
     }
-    await falas(ctx, T.fechadura1);
-    ctx.sfx('unlock'); ctx.noise(0.15);
-    await ctx.wait(700);
-    await falas(ctx, T.fechadura2);
-    ctx.sfx('unlock'); ctx.noise(0.15);
-    await ctx.wait(700);
-    await falas(ctx, T.fechadura3);
+    // PUZZLE: escolher a chave certa para cada fechadura (respostas em puzzles.js)
+    const P = PUZZLES.portaDaFrente;
+    for (let i = 0; i < P.fechaduras.length; i++) {
+      await falas(ctx, T.fechaduras[i]);
+      const certa = P.fechaduras[i].chave;
+      if (certa === null || certa === undefined) break; // nenhuma chave serve aqui
+      for (;;) {
+        const escolha = await ctx.choose(T.pergunta[0], T.pergunta[1], T.chaves);
+        if (escolha === certa) {
+          ctx.sfx('unlock');
+          if (ctx.noise(P.barulhoChaveCerta)) return; // barulho demais: o Pai já veio
+          await falas(ctx, T.abriu);
+          break;
+        }
+        ctx.sfx('door_locked');
+        if (ctx.noise(P.barulhoChaveErrada)) return; // barulho demais: o Pai já veio
+        await falas(ctx, T.chaveErrada);
+      }
+    }
     ctx.sfx('door_locked');
     await falas(ctx, T.naoAbre);
     ctx.state.set('tentou_porta');
@@ -503,9 +561,53 @@ export async function PARANOIA(ctx, roomId, fase1) {
     livingroom: ['vulto', 'tv', 'sussurro', 'rangido'],
     hallway: ['vulto', 'sussurro', 'rangido', 'passos'],
   };
-  const pool = pools[roomId] || ['sussurro', 'rangido', 'luz'];
-  const calm = ['rangido', 'luz', 'sussurro'];
-  await ev[pick(fase1 ? pool : pool.filter((p) => calm.includes(p)).concat(['rangido']))]();
+  // prólogo e Dia 1: exatamente como na demo
+  if (['prologo', 'd1'].includes(ctx.cap())) {
+    const pool = pools[roomId] || ['sussurro', 'rangido', 'luz'];
+    const calm = ['rangido', 'luz', 'sussurro'];
+    await ev[pick(fase1 ? pool : pool.filter((p) => calm.includes(p)).concat(['rangido']))]();
+    return;
+  }
+  // jogo completo: piora a cada capítulo (lista em js/data/paranoia.js)
+  Object.assign(ev, {
+    coracao: async () => { ctx.sfx('heartbeat'); ctx.shake(500, 0.002); await ctx.wait(700); ctx.sfx('heartbeat'); },
+    sussurroForte: async () => { ctx.whisper(pick(TEXTOS_SUSSURROS.fortes)); },
+    chamado: async () => {
+      const [quem, texto] = pick(TEXTOS_SUSSURROS.chamados);
+      await ctx.say(quem, texto);
+      await ctx.say(...pick(TEXTOS_SUSSURROS.chamadoDepois));
+    },
+    sangue: async () => {
+      // uma mancha na parede, perto dele, que aparece e some
+      const lado = Math.random() < 0.5 ? -1 : 1;
+      const img = ctx.decal(pick(['mancha_1', 'mancha_2', 'mancha_4']), x + lado * (180 + Math.random() * 200), 220 + Math.random() * 120,
+        { scale: 0.45 + Math.random() * 0.3, depth: -899, flip: Math.random() < 0.5 });
+      await ctx.fantasma(img, { alpha: 0.85, entra: 900, fica: 1400, sai: 900 });
+    },
+    pessoa: async () => {
+      // alguém da família, longe, parado olhando pra ele. Pisca e some.
+      const quem = pick(['mae', 'pai', 'clara']);
+      if (ctx.npc(quem)) return ev.vulto();
+      const lado = Math.random() < 0.5 ? -1 : 1;
+      const px = Math.max(120, x + lado * 520);
+      const n = ctx.spawnNpcMudo('eco', quem, px, 545, -lado);
+      n.sprite?.setAlpha?.(0.75);
+      await ctx.wait(1300 + Math.random() * 900);
+      ctx.flicker(1);
+      ctx.removeNpc('eco');
+    },
+    respiracao: async () => { ctx.sfx('respiracao'); },
+    aparicao: async () => {
+      ctx.sfx('heartbeat');
+      await ctx.flash('adao_aparicao', { ms: 70, alpha: 0.45 });
+      await ctx.wait(400);
+      ctx.sfx('respiracao');
+    },
+    tremor: async () => { ctx.sfx('adao'); ctx.shake(900, 0.004); await ctx.flicker(1); },
+  });
+  const cfg = PARANOIA_POR_CAPITULO[ctx.cap()];
+  const lista = (cfg?.eventos || []).filter((e) => ev[e] && (e !== 'tv' || roomId === 'livingroom'));
+  if (lista.length) await ev[pick(lista)]();
 }
 
 // Conversas com NPCs são ligadas pelo id do personagem
@@ -513,7 +615,80 @@ export const NPC_TALK = { clara: 'talk_clara', mae: 'talk_mae', pai: 'talk_pai' 
 
 // Verificações automáticas após cada interação (eventos que "acontecem")
 export async function afterInteraction(ctx, roomId) {
-  if (roomId === 'guestroom' && !ctx.state.flag('door_unlocked') && ctx.state.countSeen('gr_') >= 5) {
+  if (ctx.cap() === 'd1' && roomId === 'guestroom' && !ctx.state.flag('door_unlocked') && ctx.state.countSeen('gr_') >= 5) {
     await EVENTS.claraVisit(ctx);
   }
+  // dias 2–4: o tempo passa, o jantar chega
+  await ROTEIROS[ctx.cap()]?.depois?.(ctx, roomId);
 }
+
+// ===========================================================================
+// JOGO COMPLETO — capítulos depois do Dia 1
+// ===========================================================================
+// Cada capítulo (js/data/roteiro/) tem:
+//   intro(ctx)              a abertura (logo depois da tela preta)
+//   aoEntrar(ctx, cômodo)   toda vez que o Arthur entra num cômodo
+//   interacoes: { id }      trocam as interações normais só naquele capítulo
+//   depois(ctx)             depois de cada interação
+//   pego(ctx, quem)         alguém pegou ele de noite
+const ROTEIROS = { n1: N1, d2: D2, n2: N2, d3: D3, n3: N3, d4: D4, vigilia: VIGILIA };
+
+/** O roteiro do capítulo, do jeito que a cena (RoomScene) usa. */
+export function roteiroDoCapitulo(cap) {
+  const R = ROTEIROS[cap];
+  if (!R) return null;
+  return {
+    interacoes: R.interacoes,
+    pego: R.pego,
+    async aoEntrar(ctx, roomId) {
+      sinaisNaCasa(ctx, roomId);
+      // carregou um jogo salvo no meio da abertura: começa ela de novo
+      if (R.intro && !ctx.state.flag(`intro_${cap}`)) return EVENTS.intro(ctx);
+      await R.aoEntrar?.(ctx, roomId);
+    },
+  };
+}
+
+// Interações dos cômodos novos (banheiro, quarto dos pais, sótão, sala de baixo…)
+Object.assign(INTERACTIONS, INTERACOES_CASA);
+
+// Coisas do Dia 1 que depois mudam
+const doDia1 = {
+  hw_door_bath: INTERACTIONS.hw_door_bath,
+  hw_door_guest: INTERACTIONS.hw_door_guest,
+  kt_basement: INTERACTIONS.kt_basement,
+  kt_drawer: INTERACTIONS.kt_drawer,
+  lr_drawer: INTERACTIONS.lr_drawer,
+};
+Object.assign(INTERACTIONS, {
+  // o banheiro só fica trancado no Dia 1
+  async hw_door_bath(ctx) {
+    if (ctx.cap() === 'd1') return doDia1.hw_door_bath(ctx);
+    ctx.noise(0.05);
+    return ctx.useDoor();
+  },
+  // de noite (depois do prólogo) o Arthur sai e volta pro quarto dele
+  async hw_door_guest(ctx) {
+    if (ctx.cap() === 'prologo') return doDia1.hw_door_guest(ctx);
+    ctx.noise(0.05);
+    return ctx.useDoor();
+  },
+  // porão: aberto no prólogo e na vigília; nas outras noites, cadeado novo
+  async kt_basement(ctx) {
+    const cap = ctx.cap();
+    if (cap === 'prologo' || cap === 'd1') return doDia1.kt_basement(ctx);
+    if (cap === 'vigilia') return ctx.useDoor();
+    ctx.sfx('door_locked');
+    if (ctx.noite()) { ctx.noise(0.08); return falas(ctx, TEXTOS_CASA.portaDoPoraoNoite); }
+    return falas(ctx, TEXTOS_CASA.portaDoPoraoTrancadaDia);
+  },
+  // a chave e o caderno são do Dia 1
+  async kt_drawer(ctx) {
+    if (ctx.cap() === 'd1') return doDia1.kt_drawer(ctx);
+    return falas(ctx, F2.gavetaCozinha.depois);
+  },
+  async lr_drawer(ctx) {
+    if (ctx.cap() === 'd1') return doDia1.lr_drawer(ctx);
+    return falas(ctx, TEXTOS_CASA.gavetaVazia);
+  },
+});

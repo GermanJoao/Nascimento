@@ -424,6 +424,9 @@ h1 {
 #ending-lines p { opacity: 0; transition: opacity 2s ease; margin: .6em 0; }
 #ending-lines p.show { opacity: 1; }
 #ending-card { text-align: center; animation: fade-in 3s ease; }
+#ending.cartela { pointer-events: none; }
+.ending-name { font-family: var(--font-type); color: #a8483a; letter-spacing: .2em; text-transform: lowercase; margin: .3em 0 0; }
+.creditos { font-family: var(--font-type); font-size: .55em; color: var(--bone-dim); opacity: .7; margin-top: 3em; line-height: 1.6; }
 .thanks { font-family: var(--font-type); color: var(--bone-dim); margin: 2em 0; }
 
 /* ---------- avisos ---------- */
@@ -563,3 +566,86 @@ h1 {
   white-space: nowrap;
 }
 #whisper.show { color: rgba(220, 200, 200, .55); letter-spacing: .3em; }
+
+/* ------------------------------------------------------------------ minigames
+   Caixinha dos puzzles (js/ui/minigames.js). Mesmo visual da caixa das cordas. */
+#minigame {
+  position: absolute;
+  left: 50%;
+  bottom: 6cqh;
+  transform: translateX(-50%);
+  width: 34cqw;
+  padding: 1.2cqw 1.6cqw;
+  text-align: center;
+  background: rgba(8, 6, 10, .9);
+  border: 1px solid #3a2e34;
+  z-index: 21;
+}
+#minigame.hidden { display: none; }
+.mg-titulo { font-family: var(--font-title); letter-spacing: .15em; margin: 0 0 .8em; color: #c8a8a0; }
+.mg-dica { font-family: var(--font-type); font-size: .75em; color: #7a7068; margin: .8em 0 0; }
+.mg-aviso { font-family: var(--font-body); font-style: italic; min-height: 1.3em; margin: .6em 0 0; color: #c8b8a0; }
+.mg-aviso.ruim { color: #e08a8a; }
+.mg-rotulo { font-family: var(--font-type); font-size: .7em; color: #8a7e74; margin: .5em 0 .25em; text-align: left; }
+
+/* barra (mira e puxar) */
+.mg-barra { position: relative; height: 1.1cqw; background: rgba(255,255,255,.06); border: 1px solid #4a3e44; overflow: hidden; }
+.mg-faixa { position: absolute; top: 0; bottom: 0; background: rgba(200,184,160,.35); border-left: 1px solid #c8b8a0; border-right: 1px solid #c8b8a0; }
+.mg-marcador { position: absolute; top: -10%; bottom: -10%; width: 3px; margin-left: -1px; background: #f0e6d0; box-shadow: 0 0 .5cqw #f0e6d0; }
+.mg-contas { font-size: 1.1em; letter-spacing: .4em; color: #c8b070; margin-top: .5em; }
+.mg-enche { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; }
+.mg-progresso { background: linear-gradient(to right, #6a5a3a, #c8b070); }
+.mg-tensao { background: #8a7e74; transition: background .2s; }
+.mg-tensao.alto { background: #b02020; }
+
+/* relógio */
+.mg-mostrador { width: 11cqw; height: 11cqw; display: block; margin: 0 auto; }
+.mg-mostrador .aro { fill: #e6dcc8; stroke: #4a3a2a; stroke-width: 3; }
+.mg-mostrador .marca { stroke: #2a2018; stroke-width: 2; }
+.mg-mostrador .ponteiro-hora { stroke: #1a1410; stroke-width: 4; stroke-linecap: round; }
+.mg-mostrador .ponteiro-minuto { stroke: #1a1410; stroke-width: 2.5; stroke-linecap: round; }
+.mg-mostrador .ponteiro-vermelho { stroke: #a01818; stroke-width: 1.5; stroke-linecap: round; }
+.mg-mostrador .centro { fill: #1a1410; }
+
+/* cadeado */
+.mg-rodas { display: flex; justify-content: center; gap: 1cqw; }
+.mg-roda {
+  font-family: var(--font-type);
+  font-size: 2em;
+  width: 1.6em; height: 1.9em; line-height: 1.9em;
+  background: linear-gradient(#1a1418, #3a3034 50%, #1a1418);
+  border: 2px solid #4a3e44;
+  border-radius: .3em;
+  color: #c8b8a0;
+}
+.mg-roda.sel { border-color: #c8b8a0; color: #f0e6d0; box-shadow: 0 0 1cqw rgba(200,184,160,.35); }
+
+/* minigame do grampo */
+.mg-pinos { display: flex; justify-content: center; gap: 1.2cqw; margin-bottom: .8em; }
+.mg-pino { width: 1.1cqw; height: 3.2cqw; background: #4a3e44; border: 1px solid #8a7e74; transform: translateY(0); transition: transform .25s, background .25s; }
+.mg-pino.sel { border-color: #c8b8a0; animation: mg-tremor .09s infinite alternate; }
+.mg-pino.feito { background: #c8b070; transform: translateY(-1.2cqw); }
+@keyframes mg-tremor { from { transform: translateX(calc(var(--tremor, 0px) * -1)); } to { transform: translateX(var(--tremor, 0px)); } }
+.mg-fechadura { height: 1.6cqw; }
+.mg-calor { position: absolute; top: 0; bottom: 0; width: 6cqw; margin-left: -3cqw; background: radial-gradient(closest-side, rgba(230,200,140,.7), transparent); opacity: 0; }
+
+/* minigame: respirar */
+.mg-estado { font-family: var(--font-type); letter-spacing: .15em; min-height: 1.3em; margin: 0 0 .4em; color: #8a7e74; }
+.mg-estado.perigo { color: #e05050; animation: mg-pulsa .5s infinite alternate; }
+@keyframes mg-pulsa { from { opacity: .55; } to { opacity: 1; } }
+.mg-ar { background: linear-gradient(to right, #3a5a6a, #8ab0c0); transition: background .2s; }
+.mg-ar.alto { background: #b02020; }
+/* minigame: sequência */
+.mg-simbolos { display: flex; justify-content: center; gap: 1cqw; }
+.mg-simbolo { width: 5cqw; height: 5cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2cqw;
+  border: 1px solid #4a3e44; background: rgba(255,255,255,.04); color: #8a7e74; transition: background .15s, color .15s, box-shadow .15s; }
+.mg-simbolo small { font-size: .45em; opacity: .6; }
+.mg-simbolo.aceso { background: rgba(230,200,140,.35); color: #f0e6d0; box-shadow: 0 0 1.5cqw rgba(230,200,140,.5); }
+/* minigame: mão firme */
+.mg-barra.mg-firme { height: 1.6cqw; margin-bottom: .6em; }
+.mg-firme .mg-faixa.fora { background: rgba(176,32,32,.35); border-color: #b02020; }
+/* minigame: quebra-cabeça */
+.mg-foto { display: grid; gap: 2px; width: 22cqw; aspect-ratio: 1; margin: 0 auto; background: #0c0a10; padding: 2px; }
+.mg-pedaco { background-repeat: no-repeat; outline: 1px solid #2a2430; filter: sepia(.4) brightness(.85); }
+.mg-pedaco.sel { outline: 2px solid #c8b8a0; z-index: 1; }
+.mg-pedaco.pego { outline: 2px solid #c8b070; filter: sepia(.2) brightness(1.1); }

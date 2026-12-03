@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testar puzzles</title>
+<!-- usa o mesmo visual do jogo -->
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  /* o style.css do jogo trava a página inteira; aqui a página rola normal */
+  html, body { overflow: auto !important; height: auto !important; }
+  body { margin: 0; background: #14111a; color: #e6dcc8; font: 14px/1.4 system-ui, sans-serif; padding: 16px; display: block !important; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-family: system-ui, sans-serif; }
+  h2 { font-size: 16px; margin: 26px 0 8px; font-family: system-ui, sans-serif; }
+  .sub { color: #a89c88; margin: 0 0 12px; max-width: 980px; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .botoes button { background: #2c2636; color: #e6dcc8; border: 1px solid #3a3346; border-radius: 4px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .botoes button:hover { border-color: #a89c88; }
+  #resultado { color: #c8b070; min-height: 1.4em; font-family: monospace; }
+  /* palco das janelas soltas: mesmo tamanho/proporção da tela do jogo */
+  #stage.teste { position: relative; left: auto; top: auto; transform: none; width: 960px; height: 540px; container-type: size;
+    background: #050407 url(../assets/backgrounds/bg_basement.png) center / cover; border-radius: 6px; overflow: hidden; }
+  #stage.teste #ui { position: absolute; inset: 0; }
+  #jogo { width: 960px; max-width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #000; display: block; }
+  .respostas { color: #a89c88; font-family: monospace; white-space: pre; background: #1e1a26; padding: 10px 12px; border-radius: 6px; max-width: 940px; }
+</style>
+</head>
+<body>
+<h1>Testar puzzles e capítulos</h1>
+<p class="sub">Duas partes: em cima, cada janela de puzzle sozinha (para sentir a dificuldade). Embaixo, o jogo de verdade
+já colocado no ponto de cada puzzle (é só apertar E perto do objeto). Os números vêm de <b>js/data/puzzles.js</b> e os
+textos de <b>js/data/textos.js</b>: mude lá, salve e recarregue esta página (F5).</p>
+
+<h2>1. Janelas dos puzzles (sozinhas)</h2>
+<div class="botoes">
+  <button data-mg="mira">Porão: empurrar a chave (mira)</button>
+  <button data-mg="puxar">Porão: puxar o jornal</button>
+  <button data-mg="relogio">Relógio do corredor</button>
+  <button data-mg="cadeado">Cadeado da gaveta do Pai</button>
+  <button data-mg="grampo">Grampo na porta do quarto (Noites 2 e 3)</button>
+</div>
+<p class="sub" style="margin-top:8px">Puzzles do jogo completo, na ordem da história (os números ficam em puzzles.js com o mesmo nome):</p>
+<div class="botoes" id="novos"></div>
+<p id="resultado">Clique num botão. Esc fecha a janela.</p>
+<div id="stage" class="teste"><div id="ui"></div></div>
+
+<h2>2. Dentro do jogo</h2>
+<p class="sub">Clique num botão: o jogo vai direto para aquele ponto, com os itens necessários. Depois clique em cima do jogo
+(para ele receber o teclado) e aperte E perto do objeto.</p>
+<div class="botoes">
+  <button data-cena="cordas">Noite: forçar as cordas</button>
+  <button data-cena="portaPorao">Noite: porta do porão (jornal + arame)</button>
+  <button data-cena="ganchos">Noite: pegar o molho de chaves</button>
+  <button data-cena="portaFrente">Noite: porta da frente (molho)</button>
+  <button data-cena="gavetaCozinha">Dia: gaveta da cozinha</button>
+  <button data-cena="relogio">Dia: relógio (com a chave)</button>
+  <button data-cena="cadeado">Dia: estante → gaveta do Pai</button>
+</div>
+<p class="sub" style="margin-top:12px">Puzzles do jogo completo, dentro do jogo (o Arthur já aparece do lado do objeto):</p>
+<div class="botoes" id="pontos"></div>
+<iframe id="jogo" src="../index.html?leve=1"></iframe>
+
+<h2>3. Capítulos e finais</h2>
+<p class="sub">Começa o capítulo do começo, com os itens que um jogador teria até ali. A confiança da Clara e o
+"falou com a Mãe todo dia" (easter egg) podem ser escolhidos aqui. Clique em cima do jogo depois.</p>
+<div class="botoes">
+  <button data-cap="prologo">Prólogo (porão)</button>
+  <button data-cap="d1">Dia 1</button>
+  <button data-cap="n1">Noite 1</button>
+  <button data-cap="d2">Dia 2</button>
+  <button data-cap="n2">Noite 2</button>
+  <button data-cap="d3">Dia 3</button>
+  <button data-cap="n3">Noite 3</button>
+  <button data-cap="d4">Dia 4</button>
+  <button data-cap="vigilia">Vigília (final verdadeiro)</button>
+</div>
+<div class="botoes">
+  <label>confiança da Clara <input id="clara" type="number" value="0" min="-3" max="5" style="width:3em"></label>
+  <label><input id="mae" type="checkbox"> falou com a Mãe todos os dias</label>
+</div>
+<div class="botoes">
+  <button data-cap="n3" data-clara="5">Final Clara (Noite 3, ela abre a porta)</button>
+  <button data-cap="n3" data-mae="1">Final Fuga com a Mãe no sótão (Noite 3: grampo → alçapão → claraboia)</button>
+  <button data-cap="n3">Final Fuga (Noite 3)</button>
+</div>
+
+<h2>Respostas atuais (de puzzles.js)</h2>
+<div class="respostas" id="respostas"></div>
+
+<script type="module">
+import { Minigames } from '../js/ui/minigames.js';
+import { AudioManager } from '../js/systems/audio.js';
+import { PUZZLES } from '../js/data/puzzles.js';
+import { TEXTOS_FASE1 } from '../js/data/textos.js';
+
+// ------------------------------------------------- 1. janelas sozinhas
+// "ui" de mentira: só o que os minigames usam
+const ui = { audio: new AudioManager(), markClosed() {} }; // áudio de verdade (notas da caixinha)
+const mg = new Minigames(ui);
+const resultado = document.getElementById('resultado');
+let barulho = 0;
+window.addEventListener('keydown', (e) => {
+  if (!mg.ativo || e.repeat) return;
+  e.preventDefault();
+  mg.tecla(e);
+});
+const opcoes = {
+  mira: () => ({ ...PUZZLES.portaPorao.mira, aoErrar: () => { barulho += PUZZLES.portaPorao.mira.barulhoAoErrar; return mostrarBarulho(); } }),
+  puxar: () => ({ ...PUZZLES.portaPorao.puxar, aoEscorregar: () => { barulho += PUZZLES.portaPorao.puxar.barulhoAoEscorregar; return mostrarBarulho(); } }),
+  relogio: () => ({ ...PUZZLES.relogio }),
+  cadeado: () => ({ ...PUZZLES.cadeado }),
+  grampo: () => ({ ...PUZZLES.grampo, aoEntortar: () => { barulho += PUZZLES.grampo.barulhoAoEntortar; return mostrarBarulho(); } }),
+};
+function mostrarBarulho() {
+  resultado.textContent = `barulho: ${Math.round(barulho * 100)}%${barulho >= 1 ? ' — alguém ouviu!' : ''}`;
+  return barulho >= 1;
+}
+// ---- puzzles do jogo completo: botão para cada um (nome em puzzles.js → descrição)
+const NOVOS = {
+  respirarBox: 'Noite 1: prender a respiração (box)',
+  ralo: 'Noite 1: puxar do ralo',
+  caixinha: 'Dia 2: caixinha de música',
+  comprimidos: 'Dia 2: comprimidos da Mãe',
+  cabides: 'Dia 2: tirar a vara (cabides)',
+  cordinha: 'Noite 2: cordinha do alçapão',
+  fita: 'Noite 2: fita da caixa BEBÊ 2',
+  bau: 'Noite 2: cadeado do baú',
+  foto: 'Dia 3: foto rasgada',
+  prateleira: 'Dia 3: pé de cabra (prateleira)',
+  nos: 'Dia 3: nós dos lençóis',
+  pregos: 'Noite 3: pregos da claraboia',
+  descer: 'Noite 3: descer pelos lençóis',
+  respirarBanho: 'Dia 4: o banho',
+  cuspir: 'Dia 4: fingir que come',
+  correias: 'Vigília: as correias',
+};
+const novos = document.getElementById('novos');
+for (const [k, t] of Object.entries(NOVOS)) {
+  novos.insertAdjacentHTML('beforeend', `<button data-mg="${k}">${t}</button>`);
+  const P = PUZZLES[k];
+  const conta = (v) => () => { barulho += v; return mostrarBarulho(); };
+  opcoes[k] = () => ({
+    ...P,
+    textos: k,
+    // a imagem do quebra-cabeça é relativa ao jogo; esta página fica em tools/
+    ...(P.imagem ? { imagem: `../${P.imagem}` } : {}),
+    ...(P.barulhoAoErrar ? { aoErrar: conta(P.barulhoAoErrar) } : {}),
+    ...(P.barulhoAoEscorregar ? { aoEscorregar: conta(P.barulhoAoEscorregar) } : {}),
+    ...(P.chances ? { aoSerOuvido: (() => { let c = P.chances; return () => { resultado.textContent = `ela ouviu! (${c - 1} chance(s))`; return --c <= 0; }; })() } : {}),
+  });
+}
+const tipoDe = (nome) => PUZZLES[nome]?.minigame || nome;
+
+for (const b of document.querySelectorAll('[data-mg]')) {
+  b.addEventListener('click', async () => {
+    ui.audio.unlock();
+    barulho = 0;
+    resultado.textContent = 'jogando… (Esc fecha)';
+    b.blur();
+    const r = await mg.abrir(tipoDe(b.dataset.mg), opcoes[b.dataset.mg]());
+    resultado.textContent = `resultado: ${r}` + (barulho ? ` · barulho ${Math.round(barulho * 100)}%` : '');
+  });
+}
+
+// ---------------------------------------------------- 2. dentro do jogo
+// Cada cena: como deixar o estado do jogo (flags e itens) e onde pôr o Arthur.
+// cap: em que capítulo o jogo fica (prologo = noite do porão, d1 = Dia 1)
+const CENAS = {
+  cordas: { cap: 'prologo', flags: ['amarrado'], itens: [], sala: 'basement', x: 620, y: 640 },
+  portaPorao: { cap: 'prologo', flags: [], itens: ['jornal', 'arame'], sala: 'basement', x: 1150, y: 600 },
+  ganchos: { cap: 'prologo', flags: ['porao_aberto'], itens: [], sala: 'kitchen', x: 290, y: 560 },
+  portaFrente: { cap: 'prologo', flags: ['porao_aberto'], itens: ['molho'], sala: 'livingroom', x: 1820, y: 560 },
+  gavetaCozinha: { cap: 'd1', flags: ['intro_done', 'door_unlocked'], itens: [], sala: 'kitchen', x: 380, y: 560 },
+  relogio: { cap: 'd1', flags: ['intro_done', 'door_unlocked', 'pai_moved'], itens: ['key'], sala: 'hallway', x: 1230, y: 560 },
+  cadeado: { cap: 'd1', flags: ['intro_done', 'door_unlocked', 'pai_moved', 'relogio_aberto'], itens: ['key'], sala: 'livingroom', x: 1360, y: 560 },
+};
+const jogo = document.getElementById('jogo');
+for (const b of document.querySelectorAll('[data-cena]')) {
+  b.addEventListener('click', () => {
+    const w = jogo.contentWindow;
+    const g = w.__apocrifo;
+    if (!g?.game) { alert('O jogo ainda está carregando. Espere um pouquinho.'); return; }
+    const c = CENAS[b.dataset.cena];
+    const st = g.state;
+    st.reset();
+    st.setCap(c.cap);
+    c.flags.forEach((f) => st.set(f));
+    c.itens.forEach((i) => st.give(i));
+    // tira a tela inicial e fecha o que estiver aberto
+    w.document.getElementById('title').classList.remove('visible');
+    w.document.body.classList.remove('screen-open');
+    g.ui.screenOpen = false;
+    g.ui.closePause();
+    g.audio.unlock?.();
+    g.game.scene.stop('TitleScene');
+    g.game.scene.stop('RoomScene');
+    g.game.scene.start('RoomScene', { room: c.sala, spawn: { x: c.x, y: c.y, face: -1 } });
+    jogo.focus();
+    w.focus();
+  });
+}
+
+// ------------------------------- 2b. puzzles do jogo completo, dentro do jogo
+// cap: capítulo · room/x/y: onde o Arthur aparece · ajustar: o que já aconteceu
+const PONTOS = [
+  ['respirarBox', 'Noite 1: armário (grampo) → quando ela vier, E na cortina do box', 'n1', 'bathroom', 770, (s) => s.set('porta_quarto_aberta')],
+  ['ralo', 'Noite 1: ralo (2ª vez)', 'n1', 'bathroom', 700, (s) => { s.seen.ba_ralo = 1; }],
+  ['caixinha', 'Dia 2: berço → caixinha', 'd2', 'parents_room', 1100, (s) => { s.seen.pq_berco = 1; }],
+  ['comprimidos', 'Dia 2: falar com a Mãe → comprimidos', 'd2', 'parents_room', 820, () => {}],
+  ['cabides', 'Dia 2 (tarde): guarda-roupa dos pais', 'd2', 'parents_room', 1360, (s) => { s.flags.hora = 1; }],
+  ['cordinha', 'Noite 2: alçapão do corredor', 'n2', 'hallway', 1215, (s) => s.set('porta_quarto_aberta')],
+  ['fita', 'Noite 2: caixas do sótão (2ª vez)', 'n2', 'attic', 470, (s) => { s.seen.at_caixas = 1; s.set('alcapao_aberto'); }],
+  ['bau', 'Noite 2: baú do sótão', 'n2', 'attic', 780, (s) => s.set('alcapao_aberto')],
+  ['foto', 'Dia 3: escrivaninha da Clara', 'd3', 'clara_room', 1300, () => {}],
+  ['prateleira', 'Dia 3: prateleira do porão', 'd3', 'basement', 440, () => {}],
+  ['nos', 'Dia 3: guarda-roupa do quarto (lençóis)', 'd3', 'guestroom', 1165, (s) => s.take('lencois')],
+  ['pregos', 'Noite 3: claraboia (pregos → descer)', 'n3', 'attic', 1120, (s) => s.set('alcapao_aberto')],
+  ['cuspir', 'Dia 4: mesa da cozinha (jantar)', 'd4', 'kitchen', 800, () => {}],
+  ['respirarBanho', 'Dia 4: o banho (abertura do dia)', 'd4', null],
+  ['correias', 'Vigília: as correias (abertura)', 'vigilia', null],
+];
+const pontosEl = document.getElementById('pontos');
+PONTOS.forEach(([, t], i) => pontosEl.insertAdjacentHTML('beforeend', `<button data-ponto="${i}">${t}</button>`));
+for (const b of document.querySelectorAll('[data-ponto]')) {
+  b.addEventListener('click', () => {
+    const w = jogo.contentWindow;
+    const g = w.__apocrifo;
+    if (!g?.game || !w.__irParaCapitulo) { alert('O jogo ainda está carregando. Espere um pouquinho.'); return; }
+    const [, , cap, room, x, ajustar] = PONTOS[b.dataset.ponto];
+    for (const id of ['title', 'ending']) w.document.getElementById(id).classList.remove('visible');
+    w.document.body.classList.remove('screen-open');
+    g.ui.screenOpen = false;
+    g.ui.closePause();
+    g.game.scene.stop('TitleScene');
+    g.game.scene.stop('RoomScene');
+    // sem "room": começa o capítulo do começo (a abertura tem o puzzle)
+    const lugar = room ? { room, spawn: { x, y: 600, face: 1 }, ajustar: (s) => { s.set(`intro_${cap}`); ajustar(s); } } : null;
+    w.__irParaCapitulo(cap, {}, lugar);
+    jogo.focus();
+    w.focus();
+  });
+}
+
+// ----------------------------------------------- 3. capítulos e finais
+for (const b of document.querySelectorAll('[data-cap]')) {
+  b.addEventListener('click', () => {
+    const w = jogo.contentWindow;
+    const g = w.__apocrifo;
+    if (!g?.game || !w.__irParaCapitulo) { alert('O jogo ainda está carregando. Espere um pouquinho.'); return; }
+    w.document.getElementById('title').classList.remove('visible');
+    w.document.body.classList.remove('screen-open');
+    g.ui.screenOpen = false;
+    g.ui.closePause();
+    g.game.scene.stop('TitleScene');
+    g.game.scene.stop('RoomScene');
+    const clara = b.dataset.clara ?? document.getElementById('clara').value;
+    const mae = b.dataset.mae === '1' || document.getElementById('mae').checked;
+    w.__irParaCapitulo(b.dataset.cap, { clara, mae });
+    jogo.focus();
+    w.focus();
+  });
+}
+
+// --------------------------------------------------------- respostas
+const P = PUZZLES;
+const chaves = TEXTOS_FASE1.portaDaFrente.chaves;
+document.getElementById('respostas').textContent = [
+  `Porta da frente:  ${P.portaDaFrente.fechaduras.map((f, i) => `${i + 1}ª = ${f.chave === null ? 'nenhuma' : chaves[f.chave]}`).join('  ·  ')}`,
+  `Relógio:          ${P.relogio.hora}:${String(P.relogio.minuto).padStart(2, '0')}`,
+  `Cadeado:          ${P.cadeado.codigo.join(' ')}`,
+  `Mira:             ${P.portaPorao.mira.acertos} acertos · ${P.portaPorao.mira.idasPorSegundo} idas/s · faixa ${Math.round(P.portaPorao.mira.faixa * 100)}%`,
+  `Puxar:            ${P.portaPorao.puxar.segundosPuxando} s puxando · tensão +${P.portaPorao.puxar.tensaoSobePorSegundo}/s, −${P.portaPorao.puxar.tensaoDescePorSegundo}/s`,
+  `Baú do sótão:     ${P.bau.codigo.map((i) => P.bau.simbolos[i]).join(' ')}  (pista: as tampas das caixas)`,
+  `Grampo:           ${P.grampo.pinos} pinos · tolerância ${Math.round(P.grampo.tolerancia * 100)}% · entorta até ${P.grampo.entortadasMax}×`,
+  `Clara:            confiança ≥ ${P.finais.confiancaDaClara} → ela abre a porta na Noite 3`,
+  `Mãe no sótão:     falar com ela em ${P.finais.diasFalandoComAMae.join(', ')} (e ter pé de cabra + lençóis na Noite 3)`,
+].join('\n');
+</script>
+</body>
+</html>

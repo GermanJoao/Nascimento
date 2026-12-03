@@ -26,6 +26,17 @@ export const AUDIO_FILES = {
   flicker: { src: `${A}piscar_luz.ogg`, volume: 0.3 },
   static: { src: `${A}estatica.ogg`, volume: 0.25 },
   sting: null,
+  fosforo: null, // sintetizado (risco + chiado)
+  // jogo completo (créditos em CREDITS.md)
+  arrombar: { src: `${A}arrombar.wav`, volume: 0.9 },
+  bater_porta: { src: `${A}bater_porta.wav`, volume: 0.8 },
+  carne: { src: [`${A}carne_1.ogg`, `${A}carne_2.ogg`, `${A}carne_3.ogg`], volume: 0.7 },
+  squelch: { src: `${A}squelch.wav`, volume: 0.5 },
+  adao: { src: [`${A}adao_1.ogg`, `${A}adao_2.ogg`], volume: 0.8 },
+  respiracao: { src: `${A}respiracao.ogg`, volume: 0.5 },
+  uivo: { src: `${A}uivo.ogg`, volume: 0.5 },
+  grito: { src: [`${A}grito_1.ogg`, `${A}grito_2.ogg`], volume: 0.7 },
+  canto: { src: `${A}canto_2.wav`, volume: 0.5 },
   // ambientes (loop)
   amb_rain: { src: `${A}amb_chuva.ogg`, volume: 0.35 },
   amb_house: { src: `${A}amb_casa.ogg`, volume: 0.15 },
@@ -34,6 +45,7 @@ export const AUDIO_FILES = {
   amb_boil: { src: `${A}amb_panela.ogg`, volume: 0.8 },
   amb_fridge: null,
   amb_choir: { src: `${A}amb_porao.ogg`, volume: 0.14 },
+  amb_vigilia: { src: `${A}amb_vigilia.wav`, volume: 0.35 },
   // música (loop)
   music_title: { src: `${A}amb_casa.ogg`, volume: 0.2 },
 };

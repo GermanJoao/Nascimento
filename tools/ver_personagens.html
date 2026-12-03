@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ver personagens</title>
+<style>
+  :root { --bg: #14111a; --panel: #1e1a26; --line: #3a3346; --text: #e6dcc8; --dim: #a89c88; --acc: #c0392b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 10px; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 900px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--panel); padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; position: sticky; top: 0; z-index: 5; }
+  .bar label { display: flex; gap: 6px; align-items: center; color: var(--dim); }
+  .bar .keys { color: var(--dim); font-size: 12px; }
+  button, select { background: #2c2636; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--dim); }
+  #game { max-width: 1280px; }
+  #game canvas { width: 100% !important; height: auto !important; display: block; border-radius: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .box small { color: var(--dim); font-size: 12px; text-align: center; }
+  .frame { width: 150px; height: 150px; background: #2a2430; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+  .frame img { max-width: 100%; max-height: 100%; }
+  .portrait { width: 160px; height: 174px; background: #0c0a10; border: 1px solid var(--line); }
+  .portrait img { width: 100%; height: 100%; object-fit: contain; }
+  #status { color: #e08a8a; }
+</style>
+</head>
+<body>
+<h1>Personagens: tamanho, wiggle e piscada</h1>
+<p class="sub">Usa o mesmo código do jogo (js/entities/Personagem.js) e os números de js/data/personagens.js.
+Mude os números lá, salve e aperte R aqui. Em cima: todos parados lado a lado, com as linhas das categorias de tamanho.
+Embaixo: todos andando, com o micro wiggle. A linha vermelha é o chão.</p>
+
+<div class="bar">
+  <button id="reload">⟳ Recarregar (R)</button>
+  <label>Velocidade <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1"> <span id="speedv">1×</span></label>
+  <label>Fundo
+    <select id="bgsel">
+      <option value="liso">liso</option>
+      <option value="xadrez">xadrez (ver transparência)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="ground" checked> linha do chão</label>
+  <label><input type="checkbox" id="pause"> pausar</label>
+  <span class="keys">Espaço pausa · pausado, → avança um pouquinho</span>
+  <span id="status"></span>
+</div>
+
+<div id="game"></div>
+
+<h2>Desenhos de cada personagem</h2>
+<div class="row" id="frames"></div>
+<h2>Retratos da caixa de diálogo</h2>
+<div class="row" id="portraits"></div>
+
+<script src="../lib/phaser.min.js"></script>
+<script type="module">
+import { PERSONAGENS, TAMANHOS, texturaDe } from '../js/data/personagens.js';
+import { PORTRAITS } from '../js/assets.js';
+import { Personagem } from '../js/entities/Personagem.js';
+
+const opts = { speed: 1, paused: false, stepOnce: 0, ground: true, bg: 'liso' };
+const ids = Object.keys(PERSONAGENS);
+const W = 1280, H = 820;
+const CHAO_PARADOS = 390;   // linha do chão de cima
+const CHAO_ANDANDO = 790;   // linha do chão de baixo
+const MEIO_DO_CHAO = 601;   // o "y" usado para a perspectiva (meio do cômodo no jogo)
+
+// caminhos relativos a esta página (ela fica em tools/)
+const url = (p) => `../${p}`;
+
+class Viewer extends Phaser.Scene {
+  constructor() { super('Viewer'); }
+
+  preload() {
+    this.load.on('loaderror', (f) => { document.getElementById('status').textContent += ` faltando: ${f.src}`; });
+    for (const [id, p] of Object.entries(PERSONAGENS)) {
+      for (const [qual, arquivo] of Object.entries(p.desenhos)) this.load.image(texturaDe(id, qual), url(arquivo));
+    }
+  }
+
+  create() {
+    // sombra (a mesma do jogo)
+    const sg = this.add.graphics();
+    for (let i = 0; i < 14; i++) { const k = 1 - i / 14; sg.fillStyle(0x000000, 0.1); sg.fillEllipse(128, 32, 240 * k + 16, 56 * k + 6); }
+    sg.generateTexture('fx_shadow', 256, 64);
+    sg.destroy();
+
+    this.bg = this.add.graphics().setDepth(-10);
+    this.guides = this.add.graphics().setDepth(-5);
+    this.labels = [];
+    this._drawBg();
+
+    // --- em cima: parados, lado a lado
+    const passo = 220;
+    const x0 = W / 2 - ((ids.length - 1) * passo) / 2 + 150;
+    this.parados = ids.map((id, i) => {
+      const p = new Personagem(this, id, x0 + i * passo, CHAO_PARADOS, -1);
+      p.perspectivaY = MEIO_DO_CHAO;
+      this.add.text(p.x, CHAO_PARADOS + 8, `${PERSONAGENS[id].nome}\n${PERSONAGENS[id].tamanho}`, { fontSize: '13px', color: '#a89c88', align: 'center' }).setOrigin(0.5, 0);
+      return p;
+    });
+    // poses extras (ex.: Arthur amarrado), à esquerda dos parados
+    let xp = x0 - passo;
+    for (const id of ids) {
+      for (const qual of Object.keys(PERSONAGENS[id].desenhos)) {
+        if (!qual.endsWith('OlhoAberto')) continue;
+        const pose = qual.slice(0, -'OlhoAberto'.length);
+        const p = new Personagem(this, id, xp, CHAO_PARADOS, -1);
+        p.perspectivaY = MEIO_DO_CHAO;
+        p.setPose(pose);
+        this.parados.push(p);
+        this.add.text(xp, CHAO_PARADOS + 8, `${PERSONAGENS[id].nome}\n${pose}`, { fontSize: '13px', color: '#a89c88', align: 'center' }).setOrigin(0.5, 0);
+        xp -= passo * 0.8;
+      }
+    }
+
+    // --- embaixo: andando de um lado para o outro
+    this.andando = ids.map((id, i) => {
+      const p = new Personagem(this, id, 120 + i * 300, CHAO_ANDANDO, 1);
+      p.perspectivaY = MEIO_DO_CHAO;
+      p.dir = i % 2 ? -1 : 1;
+      return p;
+    });
+  }
+
+  _drawBg() {
+    const g = this.bg;
+    g.clear();
+    if (opts.bg === 'xadrez') {
+      for (let y = 0; y < H; y += 20) for (let x = 0; x < W; x += 20) {
+        g.fillStyle(((x + y) / 20) % 2 ? 0x3a3346 : 0x2a2430, 1).fillRect(x, y, 20, 20);
+      }
+    } else {
+      g.fillStyle(0x2a2430, 1).fillRect(0, 0, W, H);
+    }
+    // linhas das categorias de tamanho (a partir do chão de cima)
+    const gd = this.guides;
+    gd.clear();
+    this.labels.forEach((l) => l.destroy());
+    this.labels = [];
+    for (const [nome, altura] of Object.entries(TAMANHOS)) {
+      const y = CHAO_PARADOS - altura;
+      gd.lineStyle(1, 0x6a5f78, 0.8).lineBetween(150, y, W - 20, y);
+      this.labels.push(this.add.text(10, y - 8, `${nome} (${altura})`, { fontSize: '12px', color: '#a89c88' }));
+    }
+    if (opts.ground) {
+      gd.lineStyle(2, 0xc0392b, 1).lineBetween(0, CHAO_PARADOS, W, CHAO_PARADOS).lineBetween(0, CHAO_ANDANDO, W, CHAO_ANDANDO);
+    }
+  }
+
+  update(time, delta) {
+    let dt = Math.min(delta, 50) / 1000;
+    if (opts.paused) { dt = opts.stepOnce; opts.stepOnce = 0; }
+    dt *= opts.speed;
+    for (const p of this.parados) p.atualizar(dt, 0);
+    for (const p of this.andando) {
+      const v = (PERSONAGENS[p.id].velocidade || 120) * dt;
+      p.x += p.dir * v;
+      if (p.x > W - 60) p.dir = -1;
+      if (p.x < 60) p.dir = 1;
+      p.face = p.dir;
+      p.atualizar(dt, v);
+    }
+  }
+}
+
+const jogo = new Phaser.Game({
+  // ?canvas=1 no endereço força o modo Canvas (máquinas sem WebGL)
+  type: new URLSearchParams(location.search).get('canvas') === '1' ? Phaser.CANVAS : Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#2a2430',
+  scene: [Viewer],
+});
+
+// --- desenhos e retratos em HTML
+const frames = document.getElementById('frames');
+for (const [id, p] of Object.entries(PERSONAGENS)) {
+  for (const [qual, arquivo] of Object.entries(p.desenhos)) {
+    frames.insertAdjacentHTML('beforeend',
+      `<div class="box"><div class="frame"><img src="${url(arquivo)}"></div><small>${p.nome} · ${qual}<br>${arquivo.split('/').pop()}</small></div>`);
+  }
+}
+const portraits = document.getElementById('portraits');
+for (const [k, src] of Object.entries(PORTRAITS)) {
+  portraits.insertAdjacentHTML('beforeend', `<div class="box"><div class="portrait"><img src="${url(src)}"></div><small>${k}</small></div>`);
+}
+
+// --- controles
+const $ = (id) => document.getElementById(id);
+$('reload').onclick = () => location.reload();
+$('speed').oninput = (e) => { opts.speed = Number(e.target.value); $('speedv').textContent = `${opts.speed}×`; };
+$('pause').onchange = (e) => { opts.paused = e.target.checked; };
+$('ground').onchange = (e) => { opts.ground = e.target.checked; game().scene.getScene('Viewer')._drawBg(); };
+$('bgsel').onchange = (e) => { opts.bg = e.target.value; game().scene.getScene('Viewer')._drawBg(); };
+const game = () => jogo;
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') location.reload();
+  if (e.code === 'Space') { e.preventDefault(); opts.paused = !opts.paused; $('pause').checked = opts.paused; }
+  if (e.key === 'ArrowRight' && opts.paused) opts.stepOnce = 1 / 12;
+});
+</script>
+</body>
+</html>

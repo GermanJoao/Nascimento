@@ -1,0 +1,189 @@
+// Ponto de entrada: cria o jogo Phaser e conecta interface, áudio e estado.
+import { BootScene } from './scenes/BootScene.js';
+import { TitleScene } from './scenes/TitleScene.js';
+import { RoomScene } from './scenes/RoomScene.js';
+import { AudioManager } from './systems/audio.js';
+import { GameState } from './systems/state.js';
+import { UI } from './ui/ui.js';
+import { DOCS, DOC_TITLES } from './data/story.js';
+import { ROOMS } from './data/rooms.js';
+import { services } from './services.js';
+import { setupTouch, isTouchDevice } from './ui/touch.js';
+import { TEXTOS_INTERFACE as TI } from './data/textos.js';
+
+// Textos do HTML (index.html) que têm data-texto="caminho" vêm de textos.js
+const textoEm = (caminho) => caminho.split('.').reduce((o, k) => o?.[k], TI);
+for (const el of document.querySelectorAll('[data-texto]')) {
+  const t = textoEm(el.dataset.texto);
+  if (typeof t === 'string') el.textContent = t;
+}
+for (const el of document.querySelectorAll('[data-texto-html]')) {
+  const t = textoEm(el.dataset.textoHtml);
+  if (typeof t === 'string') el.innerHTML = t;
+}
+
+if (!window.Phaser) {
+  document.getElementById('loading-text').textContent = TI.erroPhaser;
+  throw new Error('Phaser ausente');
+}
+
+const audio = new AudioManager();
+const settings = GameState.loadSettings();
+audio.setVolume(settings.volume);
+const ui = new UI(audio);
+ui.setVolumeSlider(settings.volume);
+const state = new GameState();
+
+// ?renderer=canvas força o renderizador Canvas (útil em máquinas sem WebGL)
+// Modo leve (botão na tela inicial, fica salvo): sem efeitos decorativos e limitado a 30 FPS.
+// ?leve=1 / ?leve=0 no endereço força ligado/desligado, ignorando o que está salvo.
+// ?debug=1 (ou F3 durante o jogo) mostra FPS e a placa de vídeo usada
+const params = new URLSearchParams(location.search);
+const forceCanvas = params.get('renderer') === 'canvas';
+const leve = params.has('leve') ? params.get('leve') === '1' : !!settings.leve;
+document.getElementById('btn-leve').textContent = leve ? TI.titulo.modoLeveLigado : TI.titulo.modoLeveDesligado;
+services.leve = leve;
+if (leve) document.body.classList.add('leve');
+
+const game = new Phaser.Game({
+  type: forceCanvas ? Phaser.CANVAS : Phaser.AUTO,
+  parent: 'game',
+  width: 1280,
+  height: 720,
+  backgroundColor: '#050407',
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  // high-performance: em notebook com duas placas de vídeo, pede a mais forte
+  // antialiasGL (MSAA) desligado: quase não muda o visual de sprites e pesa muito em placa fraca
+  render: { antialias: true, antialiasGL: false, pixelArt: false, powerPreference: 'high-performance' },
+  fps: leve ? { target: 30, limit: 30 } : {},
+  scene: [BootScene, TitleScene, RoomScene],
+});
+
+// ------------------------------------------------------- medidor (F3)
+const perfBox = document.createElement('div');
+perfBox.id = 'perf';
+perfBox.hidden = params.get('debug') !== '1';
+document.body.appendChild(perfBox);
+let gpuName = null;
+function gpuInfo() {
+  if (gpuName) return gpuName;
+  const r = game.renderer;
+  if (!r) return '…';
+  if (r.type !== Phaser.WEBGL) return (gpuName = 'Canvas (sem WebGL)');
+  try {
+    const gl = r.gl;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    gpuName = `WebGL · ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)}`;
+  } catch (e) { gpuName = 'WebGL · (desconhecida)'; }
+  return gpuName;
+}
+setInterval(() => {
+  if (perfBox.hidden) return;
+  const fps = Math.round(game.loop.actualFps);
+  const c = game.canvas;
+  perfBox.textContent = `${fps} FPS${leve ? ' (modo leve)' : ''}\n${gpuInfo()}\ncanvas ${c?.width}×${c?.height} · tela ${innerWidth}×${innerHeight} · dpr ${devicePixelRatio}`;
+}, 500);
+window.addEventListener('keydown', (e) => { if (e.code === 'F3') { e.preventDefault(); perfBox.hidden = !perfBox.hidden; } });
+
+Object.assign(services, { game, audio, ui, state });
+window.__apocrifo = services; // útil para depuração no console
+
+// ------------------------------------------------------------ navegação
+function startRoom(room, spawn, intro = false) {
+  ui.hide('title');
+  ui.hide('ending');
+  ui.closePause();
+  game.scene.stop('TitleScene');
+  game.scene.start('RoomScene', { room, spawn, intro });
+}
+
+function goToTitle() {
+  ui.closePause();
+  ui.controlsHint(false);
+  game.scene.stop('RoomScene');
+  game.scene.start('TitleScene');
+}
+
+function roomScene() {
+  const s = game.scene.getScene('RoomScene');
+  return s && (s.scene.isActive() || s.scene.isPaused()) ? s : null;
+}
+
+ui.on('new', async () => {
+  audio.unlock();
+  GameState.clearSave();
+  state.reset();
+  // Fase 1: acorda amarrado no porão
+  state.set('fase1');
+  state.set('amarrado');
+  await ui.fade(1, 700);
+  startRoom('basement', ROOMS.basement.start, true);
+});
+
+ui.on('continue', async () => {
+  audio.unlock();
+  if (!state.load()) return;
+  await ui.fade(1, 700);
+  startRoom(state.room, state.pos);
+});
+
+ui.on('fullscreen', () => {
+  const el = document.getElementById('stage');
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else el.requestFullscreen?.().catch(() => {});
+});
+
+ui.on('escape', () => {
+  const rs = roomScene();
+  if (!rs || ui.dialogue.active || ui.reader.active) return;
+  if (ui.pauseOpen) {
+    ui.closePause();
+    rs.scene.resume();
+  } else if (!ui.screenOpen) {
+    rs.scene.pause();
+    ui.openPause(state.docs, DOC_TITLES);
+  }
+});
+
+ui.on('resume', () => {
+  ui.closePause();
+  roomScene()?.scene.resume();
+});
+
+ui.on('docs', () => ui.toggleDocList());
+ui.on('leonardo', () => window.open('https://germanjoao.github.io/leonardo/', '_blank', 'noopener'));
+ui.on('readDoc', (id) => DOCS[id] && ui.reader.open(DOCS[id]));
+ui.on('title', goToTitle);
+ui.on('volume', (v) => {
+  audio.setVolume(v);
+  settings.volume = v;
+  GameState.saveSettings(settings);
+});
+// controles de toque: liga/desliga na hora e fica salvo (padrão: ligado em celular/tablet)
+const showTouch = setupTouch();
+let touchOn = settings.touch ?? isTouchDevice();
+function applyTouch() {
+  showTouch(touchOn);
+  document.getElementById('btn-touch').textContent = touchOn ? TI.titulo.toqueLigado : TI.titulo.toqueDesligado;
+}
+applyTouch();
+ui.on('touch', () => {
+  touchOn = !touchOn;
+  settings.touch = touchOn;
+  GameState.saveSettings(settings);
+  applyTouch();
+});
+
+// troca o modo leve: salva e recarrega (o limite de FPS só muda ao iniciar o jogo)
+ui.on('leve', () => {
+  settings.leve = !leve;
+  GameState.saveSettings(settings);
+  const p = new URLSearchParams(location.search);
+  p.delete('leve');
+  const q = p.toString();
+  location.replace(location.pathname + (q ? `?${q}` : ''));
+});
+
+// erros inesperados aparecem discretamente na tela em vez de travar em silêncio
+window.addEventListener('error', (e) => ui.error(TI.erro.replace('{erro}', e.message)));
+window.addEventListener('unhandledrejection', (e) => ui.error(TI.erro.replace('{erro}', e.reason?.message || e.reason)));

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apócrifo — Demo</title>
+  <meta name="description" content="Apócrifo: terror psicológico e exploração. Demo jogável.">
+  <link rel="icon" type="image/png" href="assets/interface/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="game"></div>
+
+    <!-- camadas de interface (HTML por cima do canvas) -->
+    <!-- Os textos marcados com data-texto vêm de js/data/textos.js (TEXTOS_INTERFACE). -->
+    <div id="ui">
+      <div id="grain"></div>
+      <div id="fade"></div>
+
+      <!-- Tela de carregamento -->
+      <section id="loading" class="screen visible">
+        <img src="assets/interface/symbol.png" alt="" class="loading-symbol">
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+        <p id="loading-text" data-texto="carregando">abrindo a casa…</p>
+      </section>
+
+      <!-- Tela inicial -->
+      <section id="title" class="screen">
+        <div class="title-block">
+          <img src="assets/interface/symbol.png" alt="" class="title-symbol">
+          <h1>Apócrifo</h1>
+          <p class="subtitle" data-texto="titulo.subtitulo">demo</p>
+        </div>
+        <nav class="menu" id="title-menu">
+          <button data-action="new" data-texto="titulo.comecar">Começar</button>
+          <button data-action="continue" id="btn-continue" data-texto="titulo.continuar">Continuar</button>
+          <button data-action="fullscreen" data-texto="titulo.telaCheia">Tela cheia</button>
+          <button data-action="leve" id="btn-leve">Modo leve: desligado</button>
+          <button data-action="touch" id="btn-touch">Controles de toque: desligados</button>
+          <button data-action="leonardo" data-texto="titulo.leonardo">Leonardo</button>
+        </nav>
+        <p class="hint" data-texto="titulo.dica">Use fones de ouvido. Teclado recomendado.</p>
+      </section>
+
+      <!-- Caixa de diálogo -->
+      <section id="dialogue" class="hidden" aria-live="polite">
+        <div class="portrait-wrap"><img id="dlg-portrait" alt=""></div>
+        <div class="dlg-body">
+          <div id="dlg-name"></div>
+          <div id="dlg-text"></div>
+          <div id="dlg-next">▾</div>
+        </div>
+      </section>
+
+      <!-- Leitor de documentos -->
+      <section id="reader" class="hidden">
+        <div class="reader-sheet" id="reader-sheet">
+          <h2 id="reader-title"></h2>
+          <div id="reader-page"></div>
+        </div>
+        <div class="reader-controls">
+          <button id="reader-prev" aria-label="Página anterior">◂</button>
+          <span id="reader-count"></span>
+          <button id="reader-next" aria-label="Próxima página">▸</button>
+        </div>
+        <p class="reader-hint" data-texto="leitor.dica">↑ ↓ para rolar · ← → para virar · E ou Esc para fechar</p>
+      </section>
+
+      <!-- Menu de pausa -->
+      <section id="pause" class="screen">
+        <h2 data-texto="pausa.titulo">Pausa</h2>
+        <nav class="menu" id="pause-menu">
+          <button data-action="resume" data-texto="pausa.continuar">Continuar</button>
+          <button data-action="docs" data-texto="pausa.documentos">Documentos encontrados</button>
+          <label class="volume"><span data-texto="pausa.volume">Volume</span> <input type="range" id="volume" min="0" max="100" value="70"></label>
+          <button data-action="fullscreen" data-texto="pausa.telaCheia">Tela cheia</button>
+          <button data-action="title" data-texto="pausa.voltarTitulo">Voltar ao título</button>
+        </nav>
+        <div id="doc-list" class="hidden"></div>
+        <p class="hint" data-texto-html="pausa.dica">A D / ← → andar · W S profundidade · Shift devagar · E interagir<br>O jogo salva sozinho ao trocar de cômodo.</p>
+      </section>
+
+      <!-- Final -->
+      <section id="ending" class="screen">
+        <div id="ending-lines"></div>
+        <div id="ending-card" class="hidden">
+          <img src="assets/interface/symbol_red.png" alt="" class="title-symbol">
+          <h1>Apócrifo</h1>
+          <p class="subtitle" data-texto="final.subtitulo">fim da demo</p>
+          <p class="thanks" data-texto="final.obrigado">Obrigado por jogar.</p>
+          <nav class="menu"><button data-action="title" data-texto="final.voltarTitulo">Voltar ao título</button></nav>
+        </div>
+      </section>
+
+      <!-- Fase 1: inventário, barulho, minigame das cordas, sussurros -->
+      <div id="inventory" class="hidden"></div>
+      <div id="noise" class="hidden"><span class="noise-label" data-texto="barulho">barulho</span><div class="noise-bar"><div id="noise-fill"></div></div></div>
+      <section id="struggle" class="hidden">
+        <p class="struggle-title" data-texto="cordas.titulo">Forçar as cordas</p>
+        <div class="struggle-keys"><span id="key-a">A</span><span id="key-d">D</span></div>
+        <div class="struggle-bar"><div id="struggle-fill"></div></div>
+        <p class="struggle-hint" data-texto="cordas.dica">Alterne A e D no ritmo da pulsação. Força demais faz barulho.</p>
+      </section>
+      <div id="whisper"></div>
+
+      <!-- Controles de toque (botão "Controles de toque" na tela inicial) -->
+      <div id="touch" aria-hidden="true">
+        <div class="touch-pad">
+          <button data-key="ArrowUp" class="t-up">▲</button>
+          <button data-key="ArrowLeft" class="t-left">◀</button>
+          <button data-key="ArrowRight" class="t-right">▶</button>
+          <button data-key="ArrowDown" class="t-down">▼</button>
+        </div>
+        <div class="touch-actions">
+          <button data-key="Escape" class="t-small">❚❚</button>
+          <button data-key="ShiftLeft" data-toggle class="t-small" data-texto="toqueDevagar">devagar</button>
+          <button data-key="KeyE" class="t-e">E</button>
+        </div>
+      </div>
+      <div id="toast"></div>
+      <div id="controls-hint"></div>
+      <div id="error" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Phaser: cópia local, com CDN como alternativa -->
+  <script src="lib/phaser.min.js"></script>
+  <script>
+    if (!window.Phaser) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"><\/script>');
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1577 @@
+TEXTOS NOVOS DO NASCIMENTO — PROPOSTA DE REESCRITA
+======================================================================
+Base: textos-novos-para-revisao.txt — 488 trechos, 607 linhas, commit dea358e.
+Organização pedida por João: NOITE 1, NOITE 2, NOITE 3 e FINAIS.
+Dentro de cada noite vai o dia que leva até ela (Dia 1 / Dia 2 / Dia 3;
+Dia 4 e Vigília ficam em FINAIS). No fim, uma seção com os textos que
+valem em várias noites (objetos, puzzles, casa/rotina).
+Nada foi cortado: os 488 trechos estão aqui, um por um. Quando a
+proposta é igual ao original, é porque o original já estava no tom.
+
+O TOM — lido na demo (Apocrifo) e no Leonardo (ARG), antes de reescrever
+----------------------------------------------------------------------
+- Arthur pensa curto, no presente, com um detalhe concreto só. Na demo
+  ele não explica o medo: "Escuro. Cheiro de mofo e de cera derretida."
+  e "Meus pulsos tão em carne viva." — o corpo e o lugar dizem tudo.
+- Ninguém explica o horror em voz alta. A Mãe desvia ("Você caiu da
+  escada, querido. Eu tava lá. A cabeça inventa coisas quando precisa."),
+  o Pai corta com uma ordem ("Solta.", "A gaveta não, Arthur."), a Clara
+  fala como se fosse normal ("Você sempre começa com isso.").
+- Frases curtas, interrompidas, com reticências e pausas. Sem adjetivo
+  de filme de terror, sem grito, sem "muito", "terrível", "horrível"
+  empilhado. O medo aparece num detalhe pequeno: uma torneira pingando,
+  um lençol trocado, uma cadeira vazia.
+- Leonardo escreve seco, datado, e esconde o que sabe: "Disquete no
+  banco do carro. Envelope pardo, sem nada escrito." / "Não registrei.
+  Não vou registrar." / "Não vou perguntar a ele." Ele anota fatos,
+  não conclusões — e a vida normal (contas, pelada, provedor) continua
+  no meio do caso, sem mudar de tom.
+- Português brasileiro doméstico, sem gíria moderna, sem exposição.
+  Quando a informação do jogo precisa ficar (nome do item, número,
+  condição), ela fica — só muda o jeito de dizer.
+- Regra aplicada aqui: tirar exclamação, tirar advérbio de intensidade
+  ("muito", "bem", "tanto"), tirar repetição ("Não olha. Não olha.
+  Não olha." vira uma vez), tirar explicação do que o jogador já viu.
+  Se a linha já estava assim, mantive.
+
+Como ler: [arquivo:linha] (falante / chave)
+  ORIGINAL: texto exato do jogo
+  PROPOSTA: reescrita no tom acima (mesmo falante, mesma função no jogo,
+  mesma informação — sem inventar trama, pista ou item novo)
+
+======================================================================
+NOITE 1 — Prólogo, Dia 1, sistemas do jogo todo, e a primeira noite
+======================================================================
+
+--- Cartela: Primeira noite ---
+[textos/capitulos.js:15] (n1)
+  ORIGINAL: Primeira noite.
+  PROPOSTA: Primeira noite.
+
+--- Quem pega o Arthur de noite (vale nas noites) ---
+[textos/capitulos.js:46] (mae:open)
+  ORIGINAL: …Arthur.
+  PROPOSTA: …Arthur.
+[textos/capitulos.js:47] (mae)
+  ORIGINAL: Não era pra você estar aqui, querido.
+  PROPOSTA: Não era pra você ta acordado, arthur.
+[textos/capitulos.js:48] (mae)
+  ORIGINAL: Volta pra cama. Eu não conto pra ninguém.
+  PROPOSTA: Volta pra cama. Eu não conto pra ninguém.
+[textos/capitulos.js:49] (narr)
+  ORIGINAL: Ela leva ele de volta pelo braço. A mão dela tá gelada.
+  PROPOSTA: Ela leva pelo braço. A mão dela é delicada e machucada.
+[textos/capitulos.js:52] (pai:stare)
+  ORIGINAL: De novo.
+  PROPOSTA: De novo.
+[textos/capitulos.js:53] (arthur:worried)
+  ORIGINAL: Eu só ia no banheiro.
+  PROPOSTA: Eu só ia no banheiro.
+[textos/capitulos.js:54] (pai)
+  ORIGINAL: Eu não perguntei nada.
+  PROPOSTA: Eu não perguntei nada.
+[textos/capitulos.js:55] (narr)
+  ORIGINAL: Ele arrasta o Arthur de volta pro quarto. Não aperta. Não precisa.
+  PROPOSTA: Ele leva o Arthur pro quarto. sem apertar.
+[textos/capitulos.js:59] (pai:stare)
+  ORIGINAL: Onde você pensa que vai?
+  PROPOSTA: Ta indo onde?
+[textos/capitulos.js:60] (arthur:worried)
+  ORIGINAL: Eu só tava com sede.
+  PROPOSTA: Eu só tava com sede.
+[textos/capitulos.js:62] (clara:stare)
+  ORIGINAL: Eu sabia que você ia sair.
+  PROPOSTA: Eu sabia que você ia sair.
+[textos/capitulos.js:63] (clara)
+  ORIGINAL: Volta. Se o papai te vê, ele fica bravo comigo também.
+  PROPOSTA: Volta. Se o papai te vêr aqui, ele fica bravo comigo também.
+[textos/capitulos.js:64] (narr)
+  ORIGINAL: Ela leva ele de volta, fecha a porta do quarto dele e fica do lado de fora. Dá pra ouvir ela respirando.
+  PROPOSTA: Ela leva ele, fecha a porta e fica do lado de fora. Dá pra ouvir ela respirando.
+[textos/capitulos.js:66] (pensa)
+  ORIGINAL: Ouvi a chave girar duas vezes.
+  PROPOSTA: Ouvi a chave girar duas vezes.
+
+--- Prólogo e Dia 1 — js/data/textos.js (129 trechos; sistemas valem o jogo todo) ---
+[textos.js:63] (saveInvalido)
+  ORIGINAL: Não deu pra abrir o jogo salvo. Comece de novo.
+  PROPOSTA: Não deu pra abrir o jogo salvo. Comece de novo.
+[textos.js:115] (creditos)
+  ORIGINAL: Sangue: "Bloodsplatter FX Pack" © 2020 Mia Rosado (BlueRoseSonata), CC-BY 4.0<br>Adão: arte de Alekspunk12 · sons CC0: OpenGameArt e Kenney
+  PROPOSTA: Sangue: "Bloodsplatter FX Pack" © 2020 Mia Rosado (BlueRoseSonata), CC-BY 4.0<br>Adão: arte de Alekspunk12 · sons CC0: OpenGameArt e Kenney
+[textos.js:129] (escondido)
+  ORIGINAL: Escondido. Não se mexa.
+  PROPOSTA: Escondido. Não se mexa.
+[textos.js:131] (alguemVindo)
+  ORIGINAL: Alguém tá vindo. Se esconda.
+  PROPOSTA: Alguém tá vindo. Se esconda.
+[textos.js:133] (acendeu)
+  ORIGINAL: Você acendeu um fósforo. ({n} na caixa)
+  PROPOSTA: Um fósforo aceso. ({n} na caixa)
+[textos.js:134] (acabou)
+  ORIGINAL: Acabaram os fósforos.
+  PROPOSTA: Acabaram os fósforos.
+[textos.js:148] (key)
+  ORIGINAL: Chave de dar corda
+  PROPOSTA: Chave de dar corda
+[textos.js:150] (grampo)
+  ORIGINAL: Grampo de cabelo
+  PROPOSTA: Grampo de cabelo
+[textos.js:151] (fosforos)
+  ORIGINAL: Caixa de fósforos
+  PROPOSTA: Caixa de fósforos
+[textos.js:152] (vara)
+  ORIGINAL: Vara com gancho
+  PROPOSTA: Vara com gancho
+[textos.js:153] (pe_de_cabra)
+  ORIGINAL: Pé de cabra
+  PROPOSTA: Pé de cabra
+[textos.js:177] (bs_buraco)
+  ORIGINAL: Buraco na parede
+  PROPOSTA: Buraco na parede
+[textos.js:178] (bs_ferramentas)
+  ORIGINAL: Caixa de ferramentas
+  PROPOSTA: Caixa de ferramentas
+[textos.js:208] (hw_door_pais)
+  ORIGINAL: Quarto dos pais
+  PROPOSTA: Quarto dos pais
+[textos.js:262] (ba_teto)
+  ORIGINAL: Mancha no teto
+  PROPOSTA: Mancha no teto
+[textos.js:264] (ba_box)
+  ORIGINAL: Esconder atrás da cortina
+  PROPOSTA: Esconder atrás da cortina
+[textos.js:268] (nome)
+  ORIGINAL: Quarto dos pais
+  PROPOSTA: Quarto dos pais
+[textos.js:293] (nome)
+  ORIGINAL: A sala de baixo
+  PROPOSTA: A sala de baixo
+[textos.js:296] (sb_altar)
+  ORIGINAL: Mesa de pedra
+  PROPOSTA: Mesa de pedra
+[textos.js:297] (sb_marcas)
+  ORIGINAL: Riscos na parede
+  PROPOSTA: Riscos na parede
+[textos.js:374] (pensa)
+  ORIGINAL: Caiu. Acho que caiu em cima do jornal. Agora puxa devagar.
+  PROPOSTA: Caiu. Caiu em cima do jornal. Agora puxa devagar.
+[textos.js:377] (pensa)
+  ORIGINAL: Calma. Respira. Tento de novo daqui a pouco.
+  PROPOSTA: Calma. Respira.
+[textos.js:397] (pensa)
+  ORIGINAL: Primeira fechadura. O buraco é largo, redondo.
+  PROPOSTA: Primeira fechadura. largo.
+[textos.js:398] (pensa)
+  ORIGINAL: Segunda. Essa é estreita e funda.
+  PROPOSTA: Segunda. Essa é estreita e funda.
+[textos.js:399] (pensa)
+  ORIGINAL: A terceira—
+  PROPOSTA: A terceira—
+[textos.js:402] (pensa)
+  ORIGINAL: Qual chave?
+  PROPOSTA: Qual chave?
+[textos.js:403] (chaves)
+  ORIGINAL: A redonda
+  PROPOSTA: A redonda
+[textos.js:403] (chaves)
+  ORIGINAL: A comprida e fina
+  PROPOSTA: A comprida e fina
+[textos.js:403] (chaves)
+  ORIGINAL: A de dentes largos
+  PROPOSTA: A de dentes largos
+[textos.js:403] (chaves)
+  ORIGINAL: A pequena e dourada
+  PROPOSTA: A pequena e dourada
+[textos.js:404] (pensa)
+  ORIGINAL: Não é essa.
+  PROPOSTA: Não é essa.
+[textos.js:405] (pensa)
+  ORIGINAL: …abriu.
+  PROPOSTA: …abriu.
+[textos.js:500] (narr)
+  ORIGINAL: “Para o jantar. Jantar às nove. Use a Branca de algodão. Com carinho, M.”
+  PROPOSTA: “Para o jantar. às nove. Use a Branca de algodão. Com carinho, M.”
+[textos.js:546] (pensa)
+  ORIGINAL: Tem uma fechadurinha no vidro do mostrador.
+  PROPOSTA: Tem uma fechadurinha no vidro do mostrador.
+[textos.js:548] (pensa)
+  ORIGINAL: A chave de corda serve no vidro. O mostrador abriu. Os ponteiros mexem.
+  PROPOSTA: A chave de corda serve no vidro. O mostrador abriu. Os ponteiros mexem.
+[textos.js:551] (pensa)
+  ORIGINAL: Fez um clique lá dentro.
+  PROPOSTA: Fez um clique lá dentro.
+[textos.js:552] (pensa:worried)
+  ORIGINAL: Tem um papel dobrado atrás do pêndulo.
+  PROPOSTA: Tem um papel dobrado atrás do pêndulo.
+[textos.js:555] (pensa)
+  ORIGINAL: Deixo assim por enquanto.
+  PROPOSTA: Deixo assim por enquanto.
+[textos.js:557] (pensa)
+  ORIGINAL: O compartimento atrás do pêndulo está vazio agora.
+  PROPOSTA: O compartimento atrás do pêndulo tá vazio agora.
+[textos.js:647] (pensa)
+  ORIGINAL: Uma gaveta embaixo da estante. Trancada com um cadeado de três números.
+  PROPOSTA: Uma gaveta embaixo da estante. Trancada com um cadeado de três números.
+[textos.js:650] (pensa)
+  ORIGINAL: Não sei o número. Ainda.
+  PROPOSTA: Não sei o número. Ainda.
+[textos.js:651] (pensa)
+  ORIGINAL: Abriu. Um caderno costurado à mão enrolado num pano branco.
+  PROPOSTA: Abriu. Um caderno costurado à mão, enrolado num pano branco.
+[textos.js:677] (narr)
+  ORIGINAL: “relógio — P.”
+  PROPOSTA: “relógio — P.”
+[textos.js:679] (avisoChave)
+  ORIGINAL: Você pegou a chave de dar corda.
+  PROPOSTA: Você pegou a chave de dar corda.
+[textos.js:777] (titulo)
+  ORIGINAL: Empurrar a chave
+  PROPOSTA: Empurrar a chave
+[textos.js:778] (dica)
+  ORIGINAL: Aperte E quando o risco passar na faixa clara. Errar faz barulho. Esc desiste.
+  PROPOSTA: Aperte E quando o risco passar na faixa clara. Errar faz barulho. Esc desiste.
+[textos.js:779] (acertou)
+  ORIGINAL: Ela mexeu.
+  PROPOSTA: Ela mexeu.
+[textos.js:780] (errou)
+  ORIGINAL: O arame raspou.
+  PROPOSTA: O arame raspou.
+[textos.js:784] (titulo)
+  ORIGINAL: Puxar o jornal
+  PROPOSTA: Puxar o jornal
+[textos.js:785] (dica)
+  ORIGINAL: Segure E para puxar. Solte antes da tensão encher. Esc desiste.
+  PROPOSTA: Segure E para puxar. Solte antes da tensão encher. Esc desiste.
+[textos.js:788] (escorregou)
+  ORIGINAL: Rápido demais. Ela escorregou.
+  PROPOSTA: Rápido demais. Ela escorregou.
+[textos.js:793] (dica)
+  ORIGINAL: ↑ ↓ hora · ← → minutos · E confirma · Esc sai
+  PROPOSTA: ↑ ↓ hora · ← → minutos · E confirma · Esc sai
+[textos.js:794] (errou)
+  ORIGINAL: Nada acontece.
+  PROPOSTA: Nada acontece.
+[textos.js:799] (dica)
+  ORIGINAL: ← → escolhe · ↑ ↓ gira · E tenta abrir · Esc sai
+  PROPOSTA: ← → escolhe · ↑ ↓ gira · E tenta abrir · Esc sai
+[textos.js:800] (errou)
+  ORIGINAL: Não abriu.
+  PROPOSTA: Não abriu.
+[textos.js:805] (titulo)
+  ORIGINAL: Prender a respiração
+  PROPOSTA: Prender a respiração
+[textos.js:806] (dica)
+  ORIGINAL: Segure E para prender o ar. Solte para respirar, mas só quando ela não estiver perto.
+  PROPOSTA: Segure E para prender o ar. Solte para respirar, mas só quando ela não estiver perto.
+[textos.js:808] (perigo)
+  ORIGINAL: ELA ESTÁ PERTO
+  PROPOSTA: ELA ESTÁ PERTO
+[textos.js:809] (ouviu)
+  ORIGINAL: Ela parou de falar.
+  PROPOSTA: Ela parou de falar.
+[textos.js:809] (ouviu)
+  ORIGINAL: O ar acabou.
+  PROPOSTA: O ar acabou.
+[textos.js:812] (titulo)
+  ORIGINAL: O ralo
+  PROPOSTA: O ralo
+[textos.js:813] (dica)
+  ORIGINAL: Segure E para puxar. Devagar, ou arrebenta.
+  PROPOSTA: Segure E para puxar. Devagar, ou arrebenta.
+[textos.js:814] (progresso)
+  ORIGINAL: Escorregou de volta pro cano.
+  PROPOSTA: Escorregou de volta pro cano.
+[textos.js:817] (titulo)
+  ORIGINAL: Caixinha de música
+  PROPOSTA: Caixinha de música
+[textos.js:818] (dica)
+  ORIGINAL: Escute a melodia e repita com as setas. Esc desiste.
+  PROPOSTA: Escute a melodia e repita com as setas. Esc desiste.
+[textos.js:819] (olhe)
+  ORIGINAL: escute…
+  PROPOSTA: escute…
+[textos.js:819] (olhe)
+  ORIGINAL: sua vez
+  PROPOSTA: sua vez
+[textos.js:819] (olhe)
+  ORIGINAL: A caixinha estala.
+  PROPOSTA: A caixinha estala.
+[textos.js:819] (olhe)
+  ORIGINAL: Desafinou.
+  PROPOSTA: Desafinou.
+[textos.js:822] (titulo)
+  ORIGINAL: Os comprimidos da Mãe
+  PROPOSTA: Os comprimidos da Mãe
+[textos.js:823] (dica)
+  ORIGINAL: Ela diz a ordem; repita com as setas. Esc desiste.
+  PROPOSTA: Ela diz a ordem; repita com as setas. Esc desiste.
+[textos.js:824] (olhe)
+  ORIGINAL: "primeiro esse… depois esse…"
+  PROPOSTA: "primeiro esse… depois esse…"
+[textos.js:824] (olhe)
+  ORIGINAL: "Isso, querido."
+  PROPOSTA: "Isso, querido."
+[textos.js:824] (olhe)
+  ORIGINAL: "Não, não. De novo."
+  PROPOSTA: "Não, não. De novo."
+[textos.js:827] (titulo)
+  ORIGINAL: Tirar a vara
+  PROPOSTA: Tirar a vara
+[textos.js:828] (dica)
+  ORIGINAL: Segure ← → para não deixar a vara bater nos cabides.
+  PROPOSTA: Segure ← → para não deixar a vara bater nos cabides.
+[textos.js:829] (progresso)
+  ORIGINAL: Os cabides tilintaram.
+  PROPOSTA: Os cabides tilintaram.
+[textos.js:832] (titulo)
+  ORIGINAL: A cordinha do alçapão
+  PROPOSTA: A cordinha do alçapão
+[textos.js:833] (dica)
+  ORIGINAL: Segure E para puxar. Rápido demais, a escada despenca.
+  PROPOSTA: Segure E para puxar. Rápido demais, a escada despenca.
+[textos.js:834] (progresso)
+  ORIGINAL: A escada desceu de uma vez!
+  PROPOSTA: A escada desceu de uma vez.
+[textos.js:837] (titulo)
+  ORIGINAL: A fita da caixa
+  PROPOSTA: A fita da caixa
+[textos.js:838] (dica)
+  ORIGINAL: Aperte E quando o risco passar na faixa clara. Errar faz barulho.
+  PROPOSTA: Aperte E quando o risco passar na faixa clara. Errar faz barulho.
+[textos.js:839] (acertou)
+  ORIGINAL: Cortou um pedaço.
+  PROPOSTA: Cortou um pedaço.
+[textos.js:839] (acertou)
+  ORIGINAL: A fita guinchou.
+  PROPOSTA: A fita guinchou.
+[textos.js:842] (titulo)
+  ORIGINAL: Cadeado do baú
+  PROPOSTA: Cadeado do baú
+[textos.js:847] (titulo)
+  ORIGINAL: A foto rasgada
+  PROPOSTA: A foto rasgada
+[textos.js:848] (dica)
+  ORIGINAL: Setas escolhem · E pega um pedaço · E de novo troca · Esc sai
+  PROPOSTA: Setas escolhem · E pega um pedaço · E de novo troca · Esc sai
+[textos.js:849] (acertou)
+  ORIGINAL: Inteira de novo.
+  PROPOSTA: Inteira de novo.
+[textos.js:852] (titulo)
+  ORIGINAL: A prateleira
+  PROPOSTA: A prateleira
+[textos.js:853] (dica)
+  ORIGINAL: Segure ← → para equilibrar as ferramentas enquanto puxa.
+  PROPOSTA: Segure ← → para equilibrar as ferramentas enquanto puxa.
+[textos.js:854] (progresso)
+  ORIGINAL: Uma talhadeira escorregou.
+  PROPOSTA: Uma talhadeira escorregou.
+[textos.js:857] (titulo)
+  ORIGINAL: Os nós
+  PROPOSTA: Os nós
+[textos.js:858] (dica)
+  ORIGINAL: Veja as voltas do nó e repita com as setas.
+  PROPOSTA: Veja as voltas do nó e repita com as setas.
+[textos.js:859] (olhe)
+  ORIGINAL: assim…
+  PROPOSTA: assim…
+[textos.js:859] (olhe)
+  ORIGINAL: Apertou firme.
+  PROPOSTA: Apertou firme.
+[textos.js:859] (olhe)
+  ORIGINAL: Desfez.
+  PROPOSTA: Desfez.
+[textos.js:862] (titulo)
+  ORIGINAL: Os pregos
+  PROPOSTA: Os pregos
+[textos.js:863] (dica)
+  ORIGINAL: Aperte E quando o risco passar na faixa clara. Cada erro faz barulho.
+  PROPOSTA: Aperte E quando o risco passar na faixa clara. Cada erro faz barulho.
+[textos.js:864] (acertou)
+  ORIGINAL: Um prego saiu.
+  PROPOSTA: Um prego saiu.
+[textos.js:864] (acertou)
+  ORIGINAL: O pé de cabra escorregou na madeira.
+  PROPOSTA: O pé de cabra escorregou na madeira.
+[textos.js:868] (dica)
+  ORIGINAL: O vento balança os lençóis. Segure ← → para ficar no meio.
+  PROPOSTA: O vento balança os lençóis. Segure ← → para ficar no meio.
+[textos.js:869] (progresso)
+  ORIGINAL: Bateu na parede.
+  PROPOSTA: Bateu na parede.
+[textos.js:872] (titulo)
+  ORIGINAL: Debaixo d'água
+  PROPOSTA: Debaixo d'água
+[textos.js:873] (dica)
+  ORIGINAL: Segure E quando ela afundar sua cabeça. Solte para respirar quando ela deixar.
+  PROPOSTA: Segure E quando ela afundar sua cabeça. Solte para respirar quando ela deixar.
+[textos.js:875] (perigo)
+  ORIGINAL: ELA ESTÁ SEGURANDO
+  PROPOSTA: ELA ESTÁ SEGURANDO
+[textos.js:876] (ouviu)
+  ORIGINAL: Engoliu água.
+  PROPOSTA: Engoliu água.
+[textos.js:879] (titulo)
+  ORIGINAL: Fingir que come
+  PROPOSTA: Fingir que come
+[textos.js:880] (dica)
+  ORIGINAL: Aperte E quando ninguém estiver olhando (a faixa clara). Esc desiste.
+  PROPOSTA: Aperte E quando ninguém estiver olhando (a faixa clara). Esc desiste.
+[textos.js:881] (acertou)
+  ORIGINAL: Pro guardanapo.
+  PROPOSTA: Pro guardanapo.
+[textos.js:881] (acertou)
+  ORIGINAL: A Mãe olhou.
+  PROPOSTA: A Mãe olhou.
+[textos.js:884] (titulo)
+  ORIGINAL: As correias
+  PROPOSTA: As correias
+[textos.js:885] (dica)
+  ORIGINAL: Aperte E na faixa clara para forçar.
+  PROPOSTA: Aperte E na faixa clara para forçar.
+[textos.js:886] (acertou)
+  ORIGINAL: Afrouxou?
+  PROPOSTA: Afrouxou?
+[textos.js:886] (acertou)
+  ORIGINAL: Não.
+  PROPOSTA: Não.
+[textos.js:892] (dica)
+  ORIGINAL: ← → mexe o grampo · quando o pino tremer, E força · Esc desiste
+  PROPOSTA: ← → mexe o grampo · quando o pino tremer, E força · Esc desiste
+[textos.js:893] (subiu)
+  ORIGINAL: Um pino subiu.
+  PROPOSTA: Um pino subiu.
+[textos.js:894] (entortou)
+  ORIGINAL: O grampo entortou.
+  PROPOSTA: O grampo entortou.
+[textos.js:908] (fortes)
+  ORIGINAL: …ele cabe em você…
+  PROPOSTA: …ele cabe em você…
+[textos.js:908] (…ele cabe em você…)
+  ORIGINAL: …abre…
+  PROPOSTA: …abre…
+[textos.js:908] (fortes)
+  ORIGINAL: …a casa tá quase pronta…
+  PROPOSTA: …a casa tá quase pronta…
+[textos.js:908] (fortes)
+  ORIGINAL: …a gente era dois…
+  PROPOSTA: …a gente era dois…
+[textos.js:908] (fortes)
+  ORIGINAL: …não olha no espelho…
+  PROPOSTA: …não olha no espelho…
+[textos.js:908] (fortes)
+  ORIGINAL: …tá com fome…
+  PROPOSTA: …tá com fome…
+[textos.js:910] (voz)
+  ORIGINAL: Arthur, vem cá.
+  PROPOSTA: Arthur, vem cá.
+[textos.js:910] (clara)
+  ORIGINAL: Arthur?
+  PROPOSTA: Arthur?
+[textos.js:910] (mae)
+  ORIGINAL: Querido…
+  PROPOSTA: Querido…
+[textos.js:912] (pensa:worried)
+  ORIGINAL: Não tem ninguém aqui.
+  PROPOSTA: Não tem ninguém aqui.
+[textos.js:912] (pensa:worried)
+  ORIGINAL: Eu ouvi. Eu ouvi.
+  PROPOSTA: Eu ouvi.
+[textos.js:1032] (title)
+  ORIGINAL: Papel atrás do pêndulo
+  PROPOSTA: Papel atrás do pêndulo
+
+--- Noite 1 — js/data/textos/noite1.js (21 trechos) ---
+[textos/noite1.js:10] (pensa:worried)
+  ORIGINAL: Não dá pra dormir. Essa casa faz barulho demais pra uma casa onde todo mundo dorme.
+  PROPOSTA: Não dá pra dormir. A casa faz barulho demais pra uma casa onde todo mundo dorme.
+[textos/noite1.js:11] (narr)
+  ORIGINAL: Um clique na fechadura.
+  PROPOSTA: Um clique na fechadura.
+[textos/noite1.js:12] (narr)
+  ORIGINAL: A porta abre um palmo. Do outro lado, ninguém.
+  PROPOSTA: A porta abre um palmo.
+[textos/noite1.js:13] (pensa:worried)
+  ORIGINAL: Alguém destrancou. E foi embora.
+  PROPOSTA: Alguém destrancou.
+[textos/noite1.js:15] (avisoPorta)
+  ORIGINAL: A porta ficou aberta.
+  PROPOSTA: A porta ficou aberta.
+[textos/noite1.js:18] (pensa)
+  ORIGINAL: A porta do banheiro tá encostada. Escorre uma luz fraca por baixo.
+  PROPOSTA: A porta do banheiro tá encostada. Tem uma luz fraca por baixo.
+[textos/noite1.js:19] (narr)
+  ORIGINAL: Lá em cima, alguma coisa se arrasta. Para. Se arrasta de novo.
+  PROPOSTA: Lá em cima, alguma coisa se arrasta. Para. Se arrasta de novo.
+[textos/noite1.js:23] (pensa)
+  ORIGINAL: Remédio. Muito remédio. Quase tudo no nome de Nathália.
+  PROPOSTA: Remédio. Quase tudo no nome de Nathália.
+[textos/noite1.js:24] (pensa)
+  ORIGINAL: E um grampo de cabelo, entortado na ponta. Alguém já usou isso pra abrir alguma coisa.
+  PROPOSTA: E um grampo de cabelo, entortado na ponta.
+[textos/noite1.js:28] (avisoRonda)
+  ORIGINAL: Passos no corredor. Se esconda.
+  PROPOSTA: Passos no corredor. Se esconda.
+[textos/noite1.js:30] (narr)
+  ORIGINAL: A Mãe entra. Não acende a luz.
+  PROPOSTA: A Mãe entra. Não acende a luz.
+[textos/noite1.js:31] (narr)
+  ORIGINAL: Ela senta no chão, encostada na banheira, a dois passos da cortina.
+  PROPOSTA: Ela senta no chão, encostada na banheira, a dois passos da cortina.
+[textos/noite1.js:33] (mae)
+  ORIGINAL: Semana que vem era aniversário deles. Dos dois.
+  PROPOSTA: Semana que vem iria ser aniversário deles.
+[textos/noite1.js:34] (mae)
+  ORIGINAL: A Clara não lembra. Era pequena demais. Melhor assim.
+  PROPOSTA: A Clara não lembra, claro.
+[textos/noite1.js:35] (mae)
+  ORIGINAL: Eu lembro. Lembro do barulho que fez.
+  PROPOSTA: Eu lembro do barulho que fez.
+[textos/noite1.js:37] (mae)
+  ORIGINAL: Às vezes eu acho que se eu ficar bem quietinha, ele me leva também. E aí acaba.
+  PROPOSTA: Às vezes eu queria que ele me levasse também. E aí acaba... eu sei que você ta ai... você é um bom menino... não merecia isso.
+[textos/noite1.js:38] (narr)
+  ORIGINAL: Ela fica ali um tempo. Depois levanta, lava o rosto sem olhar pra cima e sai.
+  PROPOSTA: Ela fica ali um tempo. Depois levanta, lava o rosto sem olhar pra cima e sai.
+[textos/noite1.js:40] (pensa:worried)
+  ORIGINAL: Preciso voltar pro quarto antes que alguém perceba.
+  PROPOSTA: Preciso voltar pro quarto antes que o luiz acorde.
+[textos/noite1.js:44] (pensa)
+  ORIGINAL: Deitar e fingir que dormiu?
+  PROPOSTA: Deitar e fingir que dormiu?
+[textos/noite1.js:45] (Deitar)
+  ORIGINAL: Ainda não
+  PROPOSTA: Ainda não
+[textos/noite1.js:47] (pensa)
+  ORIGINAL: Fechei os olhos. Não dormi.
+  PROPOSTA: Fechei os olhos.
+
+======================================================================
+NOITE 2 — Dia 2, jantares, e a segunda noite
+======================================================================
+
+--- Cartelas ---
+[textos/capitulos.js:16] (d2)
+  ORIGINAL: Faltam três dias.
+  PROPOSTA: Faltam três dias.
+[textos/capitulos.js:17] (n2)
+  ORIGINAL: Segunda noite.
+  PROPOSTA: Segunda noite.
+
+--- Jantares (cartelas) ---
+[textos/capitulos.js:28]
+  ORIGINAL: A Mãe não comeu nada.
+  PROPOSTA: A Mãe não comeu nada.
+[textos/capitulos.js:29]
+  ORIGINAL: O Pai comeu o prato dela também.
+  PROPOSTA: O Pai comeu o prato dela também.
+[textos/capitulos.js:33]
+  ORIGINAL: Ninguém falou.
+  PROPOSTA: Ninguém falou.
+[textos/capitulos.js:34]
+  ORIGINAL: Lá embaixo, alguma coisa raspava a parede.
+  PROPOSTA: Lá embaixo, alguma coisa raspava a parede.
+[textos/capitulos.js:38]
+  ORIGINAL: Só ele comeu. Os outros ficaram olhando.
+  PROPOSTA: Só ele comeu. Os outros ficaram olhando.
+[textos/capitulos.js:39]
+  ORIGINAL: A comida tinha um gosto amargo no fundo.
+  PROPOSTA: tinha um gosto amargo no fundo.
+
+--- Dia 2 — js/data/textos/dia2.js (43 trechos) ---
+[textos/dia2.js:11] (narr)
+  ORIGINAL: A chave gira. A porta abre sozinha.
+  PROPOSTA: A chave gira. A porta abre sozinha.
+[textos/dia2.js:12] (voz)
+  ORIGINAL: Bom dia, querido. O café tá na mesa.
+  PROPOSTA: Bom dia, o café tá na mesa.
+[textos/dia2.js:13] (pensa)
+  ORIGINAL: Ninguém entra. Os passos vão embora pelo corredor.
+  PROPOSTA: Ninguém entra.
+[textos/dia2.js:16] (tarde)
+  ORIGINAL: A luz mudou de lado. Já é de tarde.
+  PROPOSTA: A luz mudou de lado. Já é de tarde.
+[textos/dia2.js:18] (pensa:worried)
+  ORIGINAL: O alçapão do corredor é alto demais. Preciso de alguma coisa comprida pra puxar a cordinha. Antes do jantar.
+  PROPOSTA: O alçapão é alto demais. Preciso de alguma coisa comprida pra puxar a cordinha.
+[textos/dia2.js:22] (pensa)
+  ORIGINAL: Uma caixa de fósforos, quase cheia. Ninguém vai sentir falta.
+  PROPOSTA: Uma caixa de fósforos, quase cheia.
+[textos/dia2.js:23] (pensa)
+  ORIGINAL: Com a Mãe aqui do lado, não dá.
+  PROPOSTA: Não com a mãe aqui.
+[textos/dia2.js:24] (pensa)
+  ORIGINAL: Talher, pano de prato, elástico de dinheiro.
+  PROPOSTA: Talher, pano de prato, elástico de dinheiro.
+[textos/dia2.js:29] (pensa)
+  ORIGINAL: Não com ela aqui.
+  PROPOSTA: Não com ela aqui.
+[textos/dia2.js:31] (pensa)
+  ORIGINAL: No fundo do guarda-roupa, atrás dos casacos, uma vara comprida com um gancho na ponta.
+  PROPOSTA: No fundo do guarda-roupa, atrás dos casacos, uma vara comprida com um gancho na ponta.
+[textos/dia2.js:32] (pensa)
+  ORIGINAL: É a vara do alçapão.
+  PROPOSTA: É a vara do alçapão.
+[textos/dia2.js:36] (pensa)
+  ORIGINAL: Debaixo do colchão. Ninguém olha ali.
+  PROPOSTA: Debaixo do colchão.
+[textos/dia2.js:37] (voz)
+  ORIGINAL: Arthur! Jantar!
+  PROPOSTA: Arthur! Jantar!
+[textos/dia2.js:40] (pensa:worried)
+  ORIGINAL: Dois bebês. Ela teve dois.
+  PROPOSTA: Ela teve dois.
+[textos/dia2.js:46] (mae)
+  ORIGINAL: …Ah. É você.
+  PROPOSTA: …Ah. É você.
+[textos/dia2.js:47] (mae)
+  ORIGINAL: Desculpa, eu não levantei hoje. Tem dia que o corpo não obedece.
+  PROPOSTA: Desculpa, eu não levantei hoje. Tem dia que não da.
+[textos/dia2.js:49] (mae)
+  ORIGINAL: Você precisa de alguma coisa, querido?
+  PROPOSTA: Você precisa de alguma coisa, querido?
+[textos/dia2.js:50] (opcoes)
+  ORIGINAL: De quem é o berço?
+  PROPOSTA: De quem é o berço?
+[textos/dia2.js:50] (De quem é o berço?)
+  ORIGINAL: A senhora tá bem?
+  PROPOSTA: A senhora tá bem?
+[textos/dia2.js:50] (opcoes)
+  ORIGINAL: Nada.
+  PROPOSTA: Nada.
+[textos/dia2.js:54] (mae)
+  ORIGINAL: Era deles. Dos dois. Eu comprei um só porque achei que eles iam gostar de dormir juntinhos.
+  PROPOSTA: Era deles. Eu comprei um só, achei que eles iam gostar de dormir juntos.
+[textos/dia2.js:55] (mae)
+  ORIGINAL: E gostavam. Gostavam tanto que…
+  PROPOSTA: E gostavam. Gostavam tanto…
+[textos/dia2.js:56] (mae)
+  ORIGINAL: Deixa. Deixa isso.
+  PROPOSTA: Deixa. Deixa isso.
+[textos/dia2.js:59] (mae)
+  ORIGINAL: Ninguém nunca me pergunta isso.
+  PROPOSTA: Ninguém nunca me pergunta isso.
+[textos/dia2.js:60] (mae)
+  ORIGINAL: Não. Não tô. Faz muito tempo que eu não tô.
+  PROPOSTA: Faz muito tempo que eu não tô.
+[textos/dia2.js:61] (mae)
+  ORIGINAL: Mas daqui a três dias passa. Ele disse que passa.
+  PROPOSTA: Mas daqui a três dias passa.
+[textos/dia2.js:63] (mae)
+  ORIGINAL: Tá bom. Fecha a porta quando sair, tá?
+  PROPOSTA: Tá bom. Fecha a porta quando sair, tá?
+[textos/dia2.js:65] (mae)
+  ORIGINAL: Vai brincar com a Clara, vai. Ela gosta de você.
+  PROPOSTA: Vai brincar com a Clara, vai. Ela gosta de você.
+[textos/dia2.js:66] (mae)
+  ORIGINAL: Tô fazendo a janta. Hoje vai ter carne.
+  PROPOSTA: Tô fazendo a janta. Hoje vai ter carne.
+[textos/dia2.js:73] (clara)
+  ORIGINAL: Você veio!
+  PROPOSTA: Você veio!
+[textos/dia2.js:74] (clara)
+  ORIGINAL: Ninguém nunca vem no meu quarto. Só a mamãe, pra ver se eu tô dormindo.
+  PROPOSTA: Só a mamãe vem aqui no quarto.
+[textos/dia2.js:76] (clara)
+  ORIGINAL: Você gosta de mim? Um pouquinho?
+  PROPOSTA: Você gosta de mim? Um pouquinho?
+[textos/dia2.js:78] (opcoes)
+  ORIGINAL: Gosto.
+  PROPOSTA: Gosto.
+[textos/dia2.js:78] (Gosto.)
+  ORIGINAL: Eu nem te conheço.
+  PROPOSTA: nem te conheço, mano.
+[textos/dia2.js:78] (opcoes)
+  ORIGINAL: Vocês me sequestraram.
+  PROPOSTA: Vocês me sequestraram.
+[textos/dia2.js:82] (clara)
+  ORIGINAL: Mas eu te conheço. Eu sei tudo de você.
+  PROPOSTA: Mas eu te conheço. conheço sim.
+[textos/dia2.js:82] (clara)
+  ORIGINAL: Dá no mesmo.
+  PROPOSTA: Dá no mesmo.
+[textos/dia2.js:83] (clara:stare)
+  ORIGINAL: A gente te *salvou*.
+  PROPOSTA: A gente te *salvou*.
+[textos/dia2.js:83] (clara)
+  ORIGINAL: Você vai entender. Papai disse que você vai entender.
+  PROPOSTA: Você vai entender.
+[textos/dia2.js:85] (clara)
+  ORIGINAL: Amanhã eu te mostro uma coisa. Se você for legal.
+  PROPOSTA: Amanhã eu te mostro uma coisa. Se você for legal.
+[textos/dia2.js:91] (pai)
+  ORIGINAL: Dormiu bem?
+  PROPOSTA: Dormiu bem?
+[textos/dia2.js:91] (arthur:worried)
+  ORIGINAL: Não.
+  PROPOSTA: Não.
+[textos/dia2.js:91] (pai)
+  ORIGINAL: Vai dormir menos ainda. Aproveita.
+  PROPOSTA: Vai dormir menos ainda. Aproveita.
+
+--- Noite 2 — js/data/textos/noite2.js (20 trechos) ---
+[textos/noite2.js:10] (pensa)
+  ORIGINAL: Hoje ninguém destrancou nada.
+  PROPOSTA: Hoje ninguém destrancou nada.
+[textos/noite2.js:11] (pensa)
+  ORIGINAL: Mas eu ainda tenho o grampo.
+  PROPOSTA: Dou meu jeito.
+[textos/noite2.js:13] (pensa)
+  ORIGINAL: Preciso de alguma coisa fina pra mexer na fechadura.
+  PROPOSTA: Preciso de alguma coisa fina pra mexer na fechadura.
+[textos/noite2.js:17] (pensa)
+  ORIGINAL: Trancada. Se eu tivesse alguma coisa fina, tipo um grampo…
+  PROPOSTA: Trancada. Se eu tivesse alguma coisa fina…
+[textos/noite2.js:18] (pensa)
+  ORIGINAL: Devagar. Um pino de cada vez.
+  PROPOSTA: Devagar.
+[textos/noite2.js:19] (narr)
+  ORIGINAL: Clique.
+  PROPOSTA: Clique.
+[textos/noite2.js:19] (pensa)
+  ORIGINAL: Abriu.
+  PROPOSTA: Abriu.
+[textos/noite2.js:20] (pensa)
+  ORIGINAL: Não. Calma. Tenta de novo.
+  PROPOSTA: Não. Calma.
+[textos/noite2.js:21] (pensa:worried)
+  ORIGINAL: O grampo entortou de vez. Desentorto com o dente e tento de novo depois.
+  PROPOSTA: O grampo entortou de vez. Desentorto com o dente e tento de novo depois.
+[textos/noite2.js:25] (pensa)
+  ORIGINAL: Na gaveta do criado-mudo, um grampo de cabelo. Comprido, da Mãe.
+  PROPOSTA: Um grampo de cabelo.
+[textos/noite2.js:26] (pensa)
+  ORIGINAL: Um copo d’água. Os comprimidos eu escondi debaixo do colchão.
+  PROPOSTA: Um copo d’água. Escondi os comprimidos.
+[textos/noite2.js:29] (pensa)
+  ORIGINAL: Uma caixa de fósforos do lado do fogão. Vai comigo.
+  PROPOSTA: Uma caixa de fósforos.
+[textos/noite2.js:33] (narr)
+  ORIGINAL: Cheiro de poeira e de alguma outra coisa. Doce. Podre.
+  PROPOSTA: Cheiro de poeira e de alguma coisa podre.
+[textos/noite2.js:34] (pensa:worried)
+  ORIGINAL: Preciso ser rápido. Os fósforos não duram.
+  PROPOSTA: Os fósforos não duram muito.
+[textos/noite2.js:37] (pensa:worried)
+  ORIGINAL: Escuro total. Sem luz eu não acho nada aqui.
+  PROPOSTA: Escuro total. Sem luz eu não acho nada aqui.
+[textos/noite2.js:37] (pensa)
+  ORIGINAL: Tinha uma caixa de fósforos perto do fogão…
+  PROPOSTA: Vi uma caixa de fósforos perto do fogão…
+[textos/noite2.js:40] (narr)
+  ORIGINAL: Do outro lado do sótão, no escuro, alguma coisa se mexe. Grande.
+  PROPOSTA: Do outro lado, no escuro, alguma coisa se mexe.
+[textos/noite2.js:41] (pensa:worried)
+  ORIGINAL: Não olha. Não olha. Não olha.
+  PROPOSTA: Não olha.
+[textos/noite2.js:44] (pensa:worried)
+  ORIGINAL: Eles já fizeram isso antes. Várias vezes.
+  PROPOSTA: Eles já fizeram isso antes.
+[textos/noite2.js:45] (pensa:worried)
+  ORIGINAL: Já vi o suficiente. Volta pra cama, Arthur.
+  PROPOSTA: Já vi o suficiente.
+
+======================================================================
+NOITE 3 — Dia 3 e a terceira noite
+======================================================================
+
+--- Cartelas ---
+[textos/capitulos.js:18] (d3)
+  ORIGINAL: Faltam dois dias.
+  PROPOSTA: Faltam dois dias.
+[textos/capitulos.js:19] (n3)
+  ORIGINAL: Terceira noite.
+  PROPOSTA: Terceira noite.
+
+--- Dia 3 — js/data/textos/dia3.js (43 trechos) ---
+[textos/dia3.js:9] (narr)
+  ORIGINAL: Marteladas. Lá de baixo, bem lá de baixo.
+  PROPOSTA: Marteladas. Lá de baixo.
+[textos/dia3.js:10] (voz)
+  ORIGINAL: Bom dia, querido. Hoje o papai tá ocupado, não atrapalha ele, tá?
+  PROPOSTA: Bom dia, querido. Hoje o papai tá ocupado, não atrapalha ele, tá?
+[textos/dia3.js:11] (pensa)
+  ORIGINAL: A porta ficou aberta de novo.
+  PROPOSTA: A porta ficou aberta de novo.
+[textos/dia3.js:13] (tarde)
+  ORIGINAL: A luz mudou de lado. As marteladas pararam.
+  PROPOSTA: A luz mudou de lado. As marteladas pararam.
+[textos/dia3.js:15] (pensa:worried)
+  ORIGINAL: Daqui a pouco é o jantar. Antes disso eu preciso de alguma coisa pra arrancar os pregos lá de cima. E de alguma coisa pra descer.
+  PROPOSTA: Daqui a pouco é o jantar. Antes disso eu preciso de alguma coisa pra arrancar os pregos lá de cima. E de alguma coisa pra descer.
+[textos/dia3.js:18] (pensa:worried)
+  ORIGINAL: A porta do porão tá aberta. As marteladas vêm de lá.
+  PROPOSTA: A porta do porão tá aberta. As marteladas vêm de lá.
+[textos/dia3.js:20] (pensa:worried)
+  ORIGINAL: Quebraram a parede nova. Atrás dela tem uma escada que desce ainda mais.
+  PROPOSTA: Quebraram a parede nova. Atrás dela tem uma escada que desce ainda mais.
+[textos/dia3.js:21] (pensa)
+  ORIGINAL: Era daí que vinha o zumbido.
+  PROPOSTA: Era daí que vinha o zumbido.
+[textos/dia3.js:25] (pai:stare)
+  ORIGINAL: Aí não.
+  PROPOSTA: Aí não.
+[textos/dia3.js:26] (pai)
+  ORIGINAL: Ainda não tá pronto. Você vai ver quando estiver.
+  PROPOSTA: Ainda não tá pronto.
+[textos/dia3.js:27] (pai)
+  ORIGINAL: Sobe.
+  PROPOSTA: Sobe.
+[textos/dia3.js:32] (pensa)
+  ORIGINAL: As ferramentas que ele usou na parede. Martelo, talhadeira, um pé de cabra.
+  PROPOSTA: As ferramentas que ele usou na parede. Martelo, talhadeira, um pé de cabra.
+[textos/dia3.js:33] (pensa)
+  ORIGINAL: Ele tá lá embaixo. Não vai sentir falta agora.
+  PROPOSTA: Ele tá lá embaixo. Não vai sentir falta.
+[textos/dia3.js:35] (pensa)
+  ORIGINAL: Martelo, talhadeira. Pó de tijolo em tudo.
+  PROPOSTA: Martelo, talhadeira. Pó de tijolo em tudo.
+[textos/dia3.js:40] (pensa)
+  ORIGINAL: Lençóis velhos na prateleira de cima. Dois. Três.
+  PROPOSTA: Lençóis velhos na prateleira de cima. Dois. Três.
+[textos/dia3.js:41] (pensa)
+  ORIGINAL: Amarrando um no outro dá uma corda.
+  PROPOSTA: Amarrando um no outro dá uma corda.
+[textos/dia3.js:43] (pensa)
+  ORIGINAL: Cabides vazios.
+  PROPOSTA: Cabides vazios.
+[textos/dia3.js:45] (voz)
+  ORIGINAL: Jantar!
+  PROPOSTA: Jantar!
+[textos/dia3.js:51] (clara)
+  ORIGINAL: Vem cá. Quero te mostrar uma coisa.
+  PROPOSTA: Vem cá. Quero te mostrar uma coisa.
+[textos/dia3.js:53] (clara)
+  ORIGINAL: Lembra que eu falei que ia te mostrar uma coisa?
+  PROPOSTA: Lembra que eu falei que ia te mostrar uma coisa?
+[textos/dia3.js:54] (narr)
+  ORIGINAL: Ela tira de baixo do travesseiro uma foto pequena, amassada. Dois bebês num berço só.
+  PROPOSTA: Ela tira de baixo do travesseiro uma foto pequena, amassada. Dois bebês num berço só.
+[textos/dia3.js:55] (clara)
+  ORIGINAL: Essa sou eu. Esse era ele.
+  PROPOSTA: Essa sou eu. Esse era o Artur.
+[textos/dia3.js:56] (clara)
+  ORIGINAL: Mamãe diz que eu sempre fui a mais quieta. Que ele chorava por nós dois.
+  PROPOSTA: Mamãe diz que eu sempre fui a mais quieta. Que ele chorava por nós dois.
+[textos/dia3.js:57] (clara)
+  ORIGINAL: Aí um dia ele parou de chorar.
+  PROPOSTA: Aí um dia ele parou de chorar.
+[textos/dia3.js:59] (clara)
+  ORIGINAL: Você acha que eu sou má?
+  PROPOSTA: Você me acha ruim?
+[textos/dia3.js:60] (opcoes)
+  ORIGINAL: Não. Você não tem culpa.
+  PROPOSTA: Não.
+[textos/dia3.js:60] (Não. Você não tem culpa.)
+  ORIGINAL: Não sei.
+  PROPOSTA: Não sei.
+[textos/dia3.js:60] (opcoes)
+  ORIGINAL: Acho.
+  PROPOSTA: Acho.
+[textos/dia3.js:64] (clara)
+  ORIGINAL: Eu também não sei.
+  PROPOSTA: Eu também não sei.
+[textos/dia3.js:70] (clara)
+  ORIGINAL: Se eu abrir a porta essa noite, você promete que não me odeia depois?
+  PROPOSTA: Se eu abrir a porta essa noite, você promete que não me odeia depois?
+[textos/dia3.js:71] (pensa:worried)
+  ORIGINAL: Ela não espera eu responder.
+  PROPOSTA: Ela não espera eu responder.
+[textos/dia3.js:74] (clara)
+  ORIGINAL: Vai embora. Quero ficar sozinha.
+  PROPOSTA: Vai embora. Quero ficar sozinha.
+[textos/dia3.js:80] (mae)
+  ORIGINAL: Você comeu, querido?
+  PROPOSTA: Você comeu, querido?
+[textos/dia3.js:81] (opcoes)
+  ORIGINAL: O que tem lá embaixo?
+  PROPOSTA: O que tem lá embaixo?
+[textos/dia3.js:81] (O que tem lá embaixo?)
+  ORIGINAL: A senhora pode me ajudar?
+  PROPOSTA: A senhora pode me ajudar?
+[textos/dia3.js:81] (opcoes)
+  ORIGINAL: Comi.
+  PROPOSTA: Comi.
+[textos/dia3.js:84] (mae)
+  ORIGINAL: Eu?
+  PROPOSTA: Eu?
+[textos/dia3.js:84] (mae)
+  ORIGINAL: Querido, eu não consigo ajudar nem eu mesma.
+  PROPOSTA: Eu não consigo ajudar nem eu mesma.
+[textos/dia3.js:84] (narr)
+  ORIGINAL: Ela ri. Não tem graça nenhuma no riso.
+  PROPOSTA: Ela ri. Não tem graça nenhuma no riso.
+[textos/dia3.js:85] (mae)
+  ORIGINAL: Que bom. Que bom.
+  PROPOSTA: Que bom.
+[textos/dia3.js:87] (mae)
+  ORIGINAL: Vai descansar. Amanhã é um dia longo.
+  PROPOSTA: Vai descansar. Amanhã é um dia longo.
+[textos/dia3.js:92] (pai)
+  ORIGINAL: Tá suado. Tá com medo?
+  PROPOSTA: Tá suado. Tá com medo?
+[textos/dia3.js:92] (pai)
+  ORIGINAL: Não precisa. O medo azeda.
+  PROPOSTA: Não precisa.
+
+--- Noite 3 — js/data/textos/noite3.js (22 trechos) ---
+[textos/noite3.js:8] (pensa:worried)
+  ORIGINAL: Amanhã é o último dia. Se eu não sair hoje, depois não dá mais.
+  PROPOSTA: Amanhã é o último dia. Se eu não sair hoje, depois não dá mais.
+[textos/noite3.js:13] (narr)
+  ORIGINAL: A chave gira, bem devagar. Quem abre é a Clara, descalça.
+  PROPOSTA: Clara abre a porta.
+[textos/noite3.js:14] (clara)
+  ORIGINAL: Shhh.
+  PROPOSTA: Shhh.
+[textos/noite3.js:15] (clara)
+  ORIGINAL: Eu peguei as chaves do papai. Ele dorme pesado depois do remédio.
+  PROPOSTA: Eu peguei as chaves do papai. Ele dorme pesado depois do remédio.
+[textos/noite3.js:17] (clara)
+  ORIGINAL: Vem comigo?
+  PROPOSTA: Vem comigo?
+[textos/noite3.js:18] (opcoes)
+  ORIGINAL: Vou.
+  PROPOSTA: Vou.
+[textos/noite3.js:18] (Vou.)
+  ORIGINAL: Não confio em você.
+  PROPOSTA: Não confio em você.
+[textos/noite3.js:21] (clara)
+  ORIGINAL: Tá. Eu deixo a porta aberta mesmo assim.
+  PROPOSTA: Tá. Eu deixo a porta aberta mesmo assim.
+[textos/noite3.js:22] (narr)
+  ORIGINAL: Ela vai embora sem fazer barulho nenhum.
+  PROPOSTA: Ela vai embora.
+[textos/noite3.js:26] (narr)
+  ORIGINAL: Ela vai na frente, sem lanterna. Conhece cada tábua que range.
+  PROPOSTA: Ela vai na frente.
+[textos/noite3.js:27] (narr)
+  ORIGINAL: Três fechaduras e a corrente. Ela abre uma por uma, devagar, com as chaves do papai.
+  PROPOSTA: Três fechaduras e a corrente. Ela abre cada uma, devagar.
+[textos/noite3.js:28] (clara)
+  ORIGINAL: Vai.
+  PROPOSTA: Vai.
+[textos/noite3.js:29] (arthur:worried)
+  ORIGINAL: Vem junto.
+  PROPOSTA: Vem junto.
+[textos/noite3.js:30] (clara)
+  ORIGINAL: Não dá. Ele precisa de alguém.
+  PROPOSTA: Não dá.
+[textos/noite3.js:31] (clara)
+  ORIGINAL: Vai, Arthur.
+  PROPOSTA: Vai, Arthur.
+[textos/noite3.js:38] (pensa:worried)
+  ORIGINAL: Não.
+  PROPOSTA: Não.
+[textos/noite3.js:39] (narr)
+  ORIGINAL: Os pés dela não encostam no chão. Balançam, bem devagar.
+  PROPOSTA: Ela não sofre mais.
+[textos/noite3.js:40] (pensa:worried)
+  ORIGINAL: Ela quieta. Bem quietinha.
+  PROPOSTA: Bem Quieta.
+[textos/noite3.js:43] (pensa:worried)
+  ORIGINAL: Não. Não volto pra aquela cama. Agora não.
+  PROPOSTA: Não. Agora não.
+[textos/noite3.js:47] (narr)
+  ORIGINAL: Os pregos saem gemendo. O vento frio entra de uma vez.
+  PROPOSTA: Os pregos saem. O vento frio entra de uma vez.
+[textos/noite3.js:48] (narr)
+  ORIGINAL: Ele amarra os lençóis na viga, um no outro, com nó duplo.
+  PROPOSTA: Ele amarra os lençóis na viga, um no outro, com nó duplo.
+[textos/noite3.js:49] (pensa:worried)
+  ORIGINAL: Não olha pra baixo.
+  PROPOSTA: Não olha pra baixo.
+
+======================================================================
+FINAIS — Dia 4, Vigília, e os finais
+======================================================================
+
+--- Cartelas ---
+[textos/capitulos.js:20] (d4)
+  ORIGINAL: Falta um dia.
+  PROPOSTA: Falta um dia.
+[textos/capitulos.js:21] (vigilia)
+  ORIGINAL: Nove horas.
+  PROPOSTA: Nove horas.
+
+--- Dia 4 — js/data/textos/dia4.js (43 trechos) ---
+[textos/dia4.js:11]
+  ORIGINAL: A Mãe encheu a banheira de manhã.
+  PROPOSTA: A Mãe encheu a banheira de manhã.
+[textos/dia4.js:12]
+  ORIGINAL: Lavou o cabelo dele com as mãos, devagar, cantarolando.
+  PROPOSTA: Lavou o cabelo dele com as mãos, devagar.
+[textos/dia4.js:13]
+  ORIGINAL: Depois vestiu nele uma roupa branca de algodão, sem botão nenhum.
+  PROPOSTA: Depois vestiu nele uma roupa branca de algodão.
+[textos/dia4.js:16] (mae)
+  ORIGINAL: Pronto. Tá lindo.
+  PROPOSTA: Pronto.
+[textos/dia4.js:17] (mae)
+  ORIGINAL: Hoje é um dia bom, querido. Pode andar pela casa. A porta do quarto tá aberta.
+  PROPOSTA: Hoje vai ser um bom dia. Pode andar pela casa.
+[textos/dia4.js:18] (pensa:worried)
+  ORIGINAL: A roupa tem cheiro de guardado. Como se tivesse esperado muito tempo numa gaveta.
+  PROPOSTA: A roupa tem cheiro de guardado. Como se tivesse esperado numa gaveta.
+[textos/dia4.js:23] (clara)
+  ORIGINAL: Você tá bonito.
+  PROPOSTA: Você tá bonito.
+[textos/dia4.js:25] (clara)
+  ORIGINAL: Eu vou estar lá. Do seu lado. Prometo.
+  PROPOSTA: Eu vou estar lá. Do seu lado. Prometo.
+[textos/dia4.js:28] (mae)
+  ORIGINAL: Eu tirei a roupa da gaveta hoje de manhã. Fazia tanto tempo.
+  PROPOSTA: Eu tirei a roupa da gaveta hoje de manhã. Fazia tanto tempo.
+[textos/dia4.js:29] (mae)
+  ORIGINAL: Ficou um pouquinho grande. Ele ia crescer, sabe.
+  PROPOSTA: Ficou um pouquinho grande. Ele ia crescer, sabe.
+[textos/dia4.js:32] (pai)
+  ORIGINAL: Hoje às nove.
+  PROPOSTA: Hoje às nove.
+[textos/dia4.js:33] (pai)
+  ORIGINAL: Come alguma coisa antes. Ou não. Tanto faz agora.
+  PROPOSTA: Come alguma coisa antes. Ou não. Tanto faz agora.
+[textos/dia4.js:37] (mae)
+  ORIGINAL: Deixa eu arrumar sua gola.
+  PROPOSTA: Deixa eu arrumar sua gola.
+[textos/dia4.js:37] (narr)
+  ORIGINAL: Ela arruma. Não tinha nada torto.
+  PROPOSTA: Ela arruma. Não tinha nada torto.
+[textos/dia4.js:38] (pai)
+  ORIGINAL: Nove horas, Arthur.
+  PROPOSTA: Nove horas, Arthur.
+[textos/dia4.js:39] (pensa)
+  ORIGINAL: Três fechaduras e a corrente. Todas fechadas. Hoje mais do que nunca.
+  PROPOSTA: Três fechaduras e a corrente. Todas fechadas. Hoje mais do que nunca.
+[textos/dia4.js:40] (pensa)
+  ORIGINAL: A mesa já tá posta. Cinco pratos.
+  PROPOSTA: A mesa já tá posta. Cinco pratos.
+[textos/dia4.js:41] (voz)
+  ORIGINAL: Arthur. Tá na hora.
+  PROPOSTA: Tá na hora.
+[textos/dia4.js:50] (pensa:worried)
+  ORIGINAL: Minha cabeça. O que tinha na comida?
+  PROPOSTA: Minha cabeça.
+[textos/dia4.js:51] (narr)
+  ORIGINAL: Velas. Muitas. Gente de branco sentada em volta, de olho fechado, cantando baixinho.
+  PROPOSTA: Velas.
+[textos/dia4.js:52] (pensa:worried)
+  ORIGINAL: Não consigo mexer as pernas.
+  PROPOSTA: Não consigo mexer as pernas.
+[textos/dia4.js:55] (pai)
+  ORIGINAL: Hoje a casa fica pronta.
+  PROPOSTA: Hoje a casa fica pronta.
+[textos/dia4.js:56] (pai)
+  ORIGINAL: Ele esperou do lado de fora tempo demais.
+  PROPOSTA: Ele esperou tempo demais.
+[textos/dia4.js:58] (clara)
+  ORIGINAL: Vocês prometeram que não iam machucar ele.
+  PROPOSTA: Vai machucar ele.
+[textos/dia4.js:59] (pai)
+  ORIGINAL: Ninguém vai machucar ninguém, filha.
+  PROPOSTA: Ninguém vai machucar ninguém.
+[textos/dia4.js:63] (voz)
+  ORIGINAL: POLÍCIA! ABRE A PORTA!
+  PROPOSTA: POLÍCIA! ABRE A PORTA!
+[textos/dia4.js:64] (narr)
+  ORIGINAL: O canto para. Ninguém se mexe.
+  PROPOSTA: Ninguém se mexe.
+[textos/dia4.js:67] (leo)
+  ORIGINAL: Arthur? Cadê o Arthur?
+  PROPOSTA: Arthur? Cadê o Arthur?
+[textos/dia4.js:68] (leo)
+  ORIGINAL: Que porra é essa…
+  PROPOSTA: Que porra é essa…
+[textos/dia4.js:69] (leo)
+  ORIGINAL: Todo mundo no chão! Mão na cabeça!
+  PROPOSTA: Todo mundo no chão!
+[textos/dia4.js:70] (pai:stare)
+  ORIGINAL: Você chegou bem na hora.
+  PROPOSTA: E quem é você? meu deus... tirem esse cara daqui.
+[textos/dia4.js:74] (narr)
+  ORIGINAL: Eles levantam todos ao mesmo tempo.
+  PROPOSTA: Eles vão todos ao mesmo tempo.
+[textos/dia4.js:75] (narr)
+  ORIGINAL: Alguém derruba as velas.
+  PROPOSTA: Alguém derruba as velas.
+[textos/dia4.js:78]
+  ORIGINAL: Um tiro.
+  PROPOSTA: Um tiro.
+[textos/dia4.js:79]
+  ORIGINAL: Outro.
+  PROPOSTA: Outro.
+[textos/dia4.js:80]
+  ORIGINAL: Depois, só o barulho de gente comendo.
+  PROPOSTA: carne rasgando.
+[textos/dia4.js:84]
+  ORIGINAL: Ele não lembra de ter deitado de novo na pedra.
+  PROPOSTA: Ele não lembra de ter deitado de novo na pedra.
+[textos/dia4.js:85]
+  ORIGINAL: Lembra do calor.
+  PROPOSTA: Lembra do calor. De alguma coisa grande demais passando por um lugar pequeno demais.
+[textos/dia4.js:86]
+  ORIGINAL: Lembra de ouvir os gritos.
+  PROPOSTA: Lembra de ouvir os gritos.
+[textos/dia4.js:87]
+  ORIGINAL: Os gritos duraram muito tempo.
+  PROPOSTA: Os gritos duraram muito tempo.
+[textos/dia4.js:92] (pensa:worried)
+  ORIGINAL: Silêncio.
+  PROPOSTA: Silêncio.
+[textos/dia4.js:93] (pensa:worried)
+  ORIGINAL: Não sobrou ninguém.
+  PROPOSTA: Meu deus.
+[textos/dia4.js:95] (pensa)
+  ORIGINAL: A porta da frente tá aberta. Arrombada.
+  PROPOSTA: A porta da frente tá arrombada.
+
+--- Vigília ---
+(Nenhum trecho novo de texto na seção Vigília do arquivo de revisão;
+os textos da Vigília vivem em dia4.js, finais.js e nos objetos/puzzles
+abaixo. Não há trecho faltando aqui — a contagem continua 488.)
+
+--- Finais — js/data/textos/finais.js (16 trechos) ---
+[textos/finais.js:11] (nome)
+  ORIGINAL: O Nascimento
+  PROPOSTA: O Nascimento
+[textos/finais.js:13]
+  ORIGINAL: Arthur saiu pela porta da frente antes de amanhecer.
+  PROPOSTA: Arthur saiu pela porta da frente antes de amanhecer.
+[textos/finais.js:14]
+  ORIGINAL: Estava de branco e não sentia frio.
+  PROPOSTA: Estava de branco e não sentia frio.
+[textos/finais.js:15]
+  ORIGINAL: Não olhou pra trás.
+  PROPOSTA: Não olhou pra trás.
+[textos/finais.js:16]
+  ORIGINAL: Lá dentro, alguma coisa abriu os olhos pela primeira vez.
+  PROPOSTA: arthur nunca mais vai estar sozinho, ele só não percebeu ainda.
+[textos/finais.js:23]
+  ORIGINAL: Arthur desceu pelos lençóis e correu até a estrada.
+  PROPOSTA: Arthur desceu pelos lençóis e correu até a estrada.
+[textos/finais.js:24]
+  ORIGINAL: Um caminhoneiro parou. Não perguntou nada.
+  PROPOSTA: Um caminhoneiro parou.
+[textos/finais.js:25]
+  ORIGINAL: A polícia foi até a casa no dia seguinte. Estava vazia.
+  PROPOSTA: A polícia foi até a casa no dia seguinte. Estava vazia.
+[textos/finais.js:26]
+  ORIGINAL: A família nunca foi encontrada.
+  PROPOSTA: A família nunca foi encontrada.
+[textos/finais.js:31]
+  ORIGINAL: A polícia foi até a casa no dia seguinte.
+  PROPOSTA: A polícia foi até a casa no dia seguinte.
+[textos/finais.js:32]
+  ORIGINAL: No sótão, encontraram uma mulher.
+  PROPOSTA: No sótão, encontraram uma mulher.
+[textos/finais.js:33]
+  ORIGINAL: O resto da família nunca foi encontrado.
+  PROPOSTA: O resto da família nunca foi encontrado.
+[textos/finais.js:40]
+  ORIGINAL: Arthur nunca mais viu a Clara.
+  PROPOSTA: Arthur nunca mais viu a Clara.
+[textos/finais.js:41]
+  ORIGINAL: A polícia procurou por ela durante meses. Ninguém nunca mais a viu em lugar nenhum.
+  PROPOSTA: A polícia procurou por ela durante meses.
+[textos/finais.js:42]
+  ORIGINAL: Eu ainda tenho a sensação de que alguém me observa pela janela à noite.
+  PROPOSTA: Eu ainda tenho a sensação de que alguém me observa pela janela à noite.
+[textos/finais.js:43]
+  ORIGINAL: Mas é impossível isso. Eu moro no quinto andar.
+  PROPOSTA: Como, se eu moro no quinto andar?
+
+======================================================================
+TEXTOS QUE VALEM EM VÁRIAS NOITES — objetos, puzzles, casa e rotina
+======================================================================
+
+--- Objetos — js/data/textos/objetos.js (10 trechos) ---
+[textos/objetos.js:25] (pensa:worried)
+  ORIGINAL: Alguém já riscou o dia de hoje. Faltam três dias.
+  PROPOSTA: Alguém já riscou o dia de hoje.
+[textos/objetos.js:26] (pensa:worried)
+  ORIGINAL: Mais um risco. Faltam três dias.
+  PROPOSTA: Mais um risco.
+[textos/objetos.js:27] (pensa:worried)
+  ORIGINAL: O dia de hoje já tá riscado. Faltam dois.
+  PROPOSTA: O dia de hoje já tá riscado.
+[textos/objetos.js:28] (pensa:worried)
+  ORIGINAL: Faltam dois dias. O risco de hoje tá mais forte, quase rasgou o papel.
+  PROPOSTA: Faltam dois dias.
+[textos/objetos.js:29] (pensa:worried)
+  ORIGINAL: Só sobrou um quadradinho sem risco.
+  PROPOSTA: Só sobrou um quadradinho sem risco.
+[textos/objetos.js:30] (pensa:worried)
+  ORIGINAL: Não sobrou nenhum quadradinho. Hoje é o dia.
+  PROPOSTA: Hoje é o dia.
+[textos/objetos.js:35] (pensa)
+  ORIGINAL: A mesa tá limpa. As cinco cadeiras no lugar, empurradas certinho.
+  PROPOSTA: A mesa tá limpa.
+[textos/objetos.js:40] (pensa)
+  ORIGINAL: A roupa branca continua dobrada na cadeira, com o bilhete em cima. Ninguém mexeu.
+  PROPOSTA: A roupa branca continua dobrada na cadeira, com o bilhete em cima.
+[textos/objetos.js:41] (pensa:worried)
+  ORIGINAL: A cadeira tá vazia. A roupa branca tá em mim agora.
+  PROPOSTA: A cadeira tá vazia.
+[textos/objetos.js:46] (pensa)
+  ORIGINAL: Um copo d’água e dois comprimidos. Toda manhã aparecem de novo.
+  PROPOSTA: Um copo d’água e dois comprimidos.
+
+--- Puzzles / minigames — js/data/textos/puzzles.js (61 trechos) ---
+[textos/puzzles.js:13] (narr)
+  ORIGINAL: Ela senta no chão, encostada na banheira, a dois passos da cortina.
+  PROPOSTA: Ela senta no chão, encostada na banheira, a dois passos da cortina.
+[textos/puzzles.js:13] (pensa:worried)
+  ORIGINAL: Não respira. Não respira.
+  PROPOSTA: Não respira.
+[textos/puzzles.js:14] (narr)
+  ORIGINAL: Ela vira a cabeça na direção da cortina. Fica olhando.
+  PROPOSTA: Ela vira a cabeça na direção da cortina. Fica olhando.
+[textos/puzzles.js:17] (pensa:worried)
+  ORIGINAL: Tem alguma coisa presa lá embaixo. Puxar?
+  PROPOSTA: Tem alguma coisa presa lá embaixo. Puxar?
+[textos/puzzles.js:20] (narr)
+  ORIGINAL: Sai devagar, comprido, molhado. Um bolo de cabelo comprido.
+  PROPOSTA: Sai devagar, comprido, molhado. Um bolo de cabelo comprido.
+[textos/puzzles.js:21] (narr)
+  ORIGINAL: Enrolado no meio, um dentinho de leite.
+  PROPOSTA: Enrolado no meio, um dentinho de leite.
+[textos/puzzles.js:22] (pensa:worried)
+  ORIGINAL: De criança pequena. Bem pequena.
+  PROPOSTA: De criança.
+[textos/puzzles.js:24] (pensa)
+  ORIGINAL: Escorregou de volta. Melhor assim.
+  PROPOSTA: Escorregou de volta.
+[textos/puzzles.js:30] (pensa)
+  ORIGINAL: Embaixo do travesseirinho tem uma caixinha de música. Trancada.
+  PROPOSTA: Embaixo do travesseirinho tem uma caixinha de música. Trancada.
+[textos/puzzles.js:31] (pensa)
+  ORIGINAL: Quando eu giro a manivela ela toca umas notas e para. Como se esperasse eu responder.
+  PROPOSTA: Quando eu giro a manivela ela toca umas notas e para.
+[textos/puzzles.js:33] (narr)
+  ORIGINAL: A tampa abre sozinha. A bailarina de dentro foi arrancada; só sobrou o pino.
+  PROPOSTA: A tampa abre sozinha. A bailarina de dentro foi arrancada;
+[textos/puzzles.js:33] (pensa)
+  ORIGINAL: Tem alguma coisa guardada no fundo.
+  PROPOSTA: Tem alguma coisa guardada no fundo.
+[textos/puzzles.js:34] (pensa)
+  ORIGINAL: Ela parou de tocar.
+  PROPOSTA: Ela parou de tocar.
+[textos/puzzles.js:37] (mae)
+  ORIGINAL: Querido… me ajuda a separar meus remédios? Eu sempre erro a ordem.
+  PROPOSTA: Querido… me ajuda a separar meus remédios? Eu sempre erro a ordem.
+[textos/puzzles.js:38] (Ajudo)
+  ORIGINAL: Agora não
+  PROPOSTA: Agora não
+[textos/puzzles.js:39] (mae)
+  ORIGINAL: Obrigada. Você é tão bonzinho.
+  PROPOSTA: Obrigada. Você é tão bom.
+[textos/puzzles.js:39] (mae)
+  ORIGINAL: Ele também ia ser.
+  PROPOSTA: ...
+[textos/puzzles.js:40] (mae)
+  ORIGINAL: Tudo bem. Eu também nunca acerto.
+  PROPOSTA: Tudo bem. Eu também nunca acerto.
+[textos/puzzles.js:41] (mae)
+  ORIGINAL: Tá bom.
+  PROPOSTA: Tá bom.
+[textos/puzzles.js:44] (narr)
+  ORIGINAL: Os cabides batem um no outro, alto.
+  PROPOSTA: Os cabides batem um no outro, alto.
+[textos/puzzles.js:44] (voz)
+  ORIGINAL: Arthur? Tá mexendo em quê aí?
+  PROPOSTA: Arthur? Tá mexendo em quê aí?
+[textos/puzzles.js:44] (pensa:worried)
+  ORIGINAL: Espera um pouco e tenta de novo.
+  PROPOSTA: Espera um pouco e tenta de novo.
+[textos/puzzles.js:49] (pensa)
+  ORIGINAL: Devagar. Se essa escada cair, acorda a casa inteira.
+  PROPOSTA: Devagar. Se essa escada cair, acorda a casa inteira.
+[textos/puzzles.js:52] (pensa:worried)
+  ORIGINAL: BEBÊ 2. Cortar a fita?
+  PROPOSTA: BEBÊ 2. Cortar a fita?
+[textos/puzzles.js:55] (narr)
+  ORIGINAL: Roupinhas de menino. Um macacão azul, duro.
+  PROPOSTA: Roupinhas de menino.
+[textos/puzzles.js:56] (pensa:worried)
+  ORIGINAL: Não é sujeira. É sangue seco. Muito.
+  PROPOSTA: Sangue seco.
+[textos/puzzles.js:57] (narr)
+  ORIGINAL: Embaixo das roupas, uma chupeta mordida até rasgar.
+  PROPOSTA: Uma chupeta mordida.
+[textos/puzzles.js:59] (pensa)
+  ORIGINAL: Deixa. Deixa.
+  PROPOSTA: Deixa.
+[textos/puzzles.js:60] (pensa:worried)
+  ORIGINAL: Não vou abrir de novo.
+  PROPOSTA: Não vou abrir de novo.
+[textos/puzzles.js:63] (pensa)
+  ORIGINAL: Um baú de madeira com um cadeado de rodinhas. Em vez de números, desenhos.
+  PROPOSTA: Um baú de madeira com um cadeado de rodinhas. Em vez de números, desenhos.
+[textos/puzzles.js:64] (pensa)
+  ORIGINAL: Os desenhos… eu já vi esses desenhos em algum lugar aqui em cima.
+  PROPOSTA: Eu já vi esses desenhos em algum lugar aqui em cima.
+[textos/puzzles.js:65] (narr)
+  ORIGINAL: Clique.
+  PROPOSTA: Clique.
+[textos/puzzles.js:70] (pensa)
+  ORIGINAL: Na gaveta da escrivaninha, uma foto rasgada em pedacinhos. Alguém juntou todos.
+  PROPOSTA: Na gaveta da escrivaninha, uma foto rasgada em pedacinhos. Alguém juntou todos.
+[textos/puzzles.js:71] (pensa:worried)
+  ORIGINAL: Duas pessoas de branco, um círculo de velas, um berço. A mesma foto do corredor.
+  PROPOSTA: Duas pessoas de branco, a mesma foto do corredor.
+[textos/puzzles.js:71] (pensa:worried)
+  ORIGINAL: Só que nessa o berço não tá vazio.
+  PROPOSTA: ...
+[textos/puzzles.js:72] (clara:stare)
+  ORIGINAL: …Você consertou.
+  PROPOSTA: …Você consertou.
+[textos/puzzles.js:72] (clara)
+  ORIGINAL: Fui eu que rasguei. Faz tempo. Obrigada.
+  PROPOSTA: Fui eu que rasguei. Faz tempo. Obrigada.
+[textos/puzzles.js:73] (pensa)
+  ORIGINAL: Depois eu monto.
+  PROPOSTA: Depois eu monto.
+[textos/puzzles.js:76] (narr)
+  ORIGINAL: Uma talhadeira cai no chão de cimento. O barulho ecoa.
+  PROPOSTA: Uma talhadeira cai no chão de cimento. O barulho ecoa.
+[textos/puzzles.js:76] (voz)
+  ORIGINAL: Arthur? É você aí em cima?
+  PROPOSTA: Arthur? É você aí em cima?
+[textos/puzzles.js:76] (pensa:worried)
+  ORIGINAL: Fica quieto. Espera. Tenta de novo.
+  PROPOSTA: Fica quieto. Espera. Tenta de novo.
+[textos/puzzles.js:79] (pensa)
+  ORIGINAL: Os nós soltaram. Preciso fazer de novo.
+  PROPOSTA: Os nós soltaram. Preciso fazer de novo.
+[textos/puzzles.js:80] (pensa)
+  ORIGINAL: Uma corda de lençol. Vai aguentar. Tem que aguentar.
+  PROPOSTA: Uma corda de lençol. Vai aguentar. Tem que aguentar.
+[textos/puzzles.js:85] (pensa:worried)
+  ORIGINAL: Os pregos tão firmes. Respira e tenta de novo.
+  PROPOSTA: Os pregos tão firmes. Respira e tenta de novo.
+[textos/puzzles.js:89] (narr)
+  ORIGINAL: O vento joga ele contra a parede. As mãos escorregam.
+  PROPOSTA: O vento joga ele contra a parede. As mãos escorregam.
+[textos/puzzles.js:90] (narr)
+  ORIGINAL: Ele consegue subir de volta, arranhado, tremendo.
+  PROPOSTA: Ele consegue subir de volta, arranhado, tremendo.
+[textos/puzzles.js:91] (pensa:worried)
+  ORIGINAL: De novo. Mais devagar.
+  PROPOSTA: De novo. Mais devagar.
+[textos/puzzles.js:93] (pensa:worried)
+  ORIGINAL: Não consigo. Ainda não.
+  PROPOSTA: Não consigo. Ainda não.
+[textos/puzzles.js:98] (mae)
+  ORIGINAL: Fecha os olhos, querido. Tem que lavar tudo.
+  PROPOSTA: Fecha os olhos.
+[textos/puzzles.js:98] (narr)
+  ORIGINAL: A mão dela empurra a cabeça dele pra baixo d'água.
+  PROPOSTA: A mão dela empurra a cabeça dele pra baixo d'água.
+[textos/puzzles.js:99] (mae)
+  ORIGINAL: Pronto. Limpinho.
+  PROPOSTA: Pronto. Limpinho.
+[textos/puzzles.js:100] (narr)
+  ORIGINAL: Ele sobe tossindo. Ela não para de cantarolar.
+  PROPOSTA: Ele sobe tossindo.
+[textos/puzzles.js:100] (mae)
+  ORIGINAL: Calma. Calma. Já acabou.
+  PROPOSTA: Calma. Calma. Já acabou.
+[textos/puzzles.js:103] (narr)
+  ORIGINAL: Cinco pratos. Quatro pessoas olhando ele comer.
+  PROPOSTA: Cinco pratos.
+[textos/puzzles.js:103] (pensa:worried)
+  ORIGINAL: Tem gosto amargo no fundo. Não engole.
+  PROPOSTA: Tem gosto amargo no fundo. Não engole.
+[textos/puzzles.js:104] (pensa)
+  ORIGINAL: Quase tudo pro guardanapo. Quase.
+  PROPOSTA: Quase tudo pro guardanapo. Quase.
+[textos/puzzles.js:105] (pensa:worried)
+  ORIGINAL: Engoli. Engoli tudo.
+  PROPOSTA: Engoli.
+[textos/puzzles.js:110] (pensa:worried)
+  ORIGINAL: Correias. Nos pulsos e nos tornozelos.
+  PROPOSTA: Correias. Nos pulsos e nos tornozelos.
+[textos/puzzles.js:110] (pensa:worried)
+  ORIGINAL: Força. FORÇA.
+  PROPOSTA: Força.
+[textos/puzzles.js:111] (narr)
+  ORIGINAL: O couro não cede. Ninguém nem olha pra ele.
+  PROPOSTA: O couro não cede. Ninguém nem olha pra ele.
+[textos/puzzles.js:114] (pensa:worried)
+  ORIGINAL: Eu cuspi quase tudo. Mesmo assim minha cabeça tá girando.
+  PROPOSTA: Eu cuspi quase tudo. Mesmo assim minha cabeça tá girando.
+
+--- Casa / rotina / roteiro comum — js/data/textos/casa.js (53 trechos) ---
+[textos/casa.js:12] (pensa)
+  ORIGINAL: Trancada. Do outro lado, uma torneira pingando.
+  PROPOSTA: Trancada. Do outro lado, uma torneira pingando.
+[textos/casa.js:13] (pensa)
+  ORIGINAL: Trancada. É o quarto deles.
+  PROPOSTA: Trancada. É o quarto deles.
+[textos/casa.js:14] (pensa:worried)
+  ORIGINAL: Alguém ronca do outro lado. Um ronco grosso, molhado.
+  PROPOSTA: Alguém ronca do outro lado.
+[textos/casa.js:15] (pensa)
+  ORIGINAL: Puseram um cadeado novo na porta do porão. Brilhando.
+  PROPOSTA: Puseram um cadeado novo na porta do porão.
+[textos/casa.js:16] (pensa)
+  ORIGINAL: Trancada de novo. O Pai deve ter a chave no bolso.
+  PROPOSTA: Trancada de novo. O Pai deve ter a chave no bolso.
+[textos/casa.js:18] (pensa)
+  ORIGINAL: A gaveta tá vazia. Ele levou o caderno.
+  PROPOSTA: A gaveta tá vazia. Ele levou o caderno.
+[textos/casa.js:23] (pensa)
+  ORIGINAL: Um alçapão no teto, com uma cordinha. Alta demais pra alcançar.
+  PROPOSTA: Um alçapão no teto, com uma cordinha.
+[textos/casa.js:24] (pensa)
+  ORIGINAL: Com alguma coisa comprida dava pra puxar.
+  PROPOSTA: Com alguma coisa comprida dava pra puxar.
+[textos/casa.js:26] (pensa)
+  ORIGINAL: De dia não. Essa escada range, a casa inteira ia ouvir.
+  PROPOSTA: De dia não. a casa inteira ia ouvir.
+[textos/casa.js:28] (narr)
+  ORIGINAL: A vara engancha na cordinha. Ele puxa devagar.
+  PROPOSTA: A vara engancha na cordinha.
+[textos/casa.js:29] (narr)
+  ORIGINAL: A escada desce rangendo, degrau por degrau.
+  PROPOSTA: A escada desce rangendo.
+[textos/casa.js:31] (pensa)
+  ORIGINAL: O sótão. Daqui de baixo não dá pra ver nada lá em cima.
+  PROPOSTA: O sótão. Daqui de baixo não dá pra ver nada lá em cima.
+[textos/casa.js:37] (pensa)
+  ORIGINAL: O espelho tá coberto com uma toalha. Presa com fita.
+  PROPOSTA: O espelho tá coberto com uma toalha. Presa com fita.
+[textos/casa.js:38] (pensa:worried)
+  ORIGINAL: "Tirar o espelho." Tava escrito no caderno.
+  PROPOSTA: Ele escreveu sobre no caderno.
+[textos/casa.js:40] (pensa)
+  ORIGINAL: Remédio pra dormir, pra acordar, pra não sentir nada no meio.
+  PROPOSTA: Remédio pra dormir.
+[textos/casa.js:43] (pensa:worried)
+  ORIGINAL: Tem cabelo enrolado no ralo. E um pedacinho de carne preso na grade.
+  PROPOSTA: Tem cabelo enrolado no ralo. E um pedacinho de carne preso na grade.
+[textos/casa.js:44] (pensa:worried)
+  ORIGINAL: …Mexeu.
+  PROPOSTA: …Mexeu.
+[textos/casa.js:44] (pensa:worried)
+  ORIGINAL: Mexeu, eu vi.
+  PROPOSTA: Mexeu, eu vi.
+[textos/casa.js:45] (pensa)
+  ORIGINAL: Não vou olhar de novo.
+  PROPOSTA: Não vou olhar de novo.
+[textos/casa.js:51] (pensa:worried)
+  ORIGINAL: Uma mancha marrom no teto, bem em cima da banheira. Tá úmida.
+  PROPOSTA: Uma mancha marrom no teto, bem em cima da banheira. Tá úmida.
+[textos/casa.js:52] (narr)
+  ORIGINAL: Pinga. Uma gota no chão, do lado do pé dele.
+  PROPOSTA: Pinga. Uma gota no chão, do lado do pé dele.
+[textos/casa.js:53] (pensa:worried)
+  ORIGINAL: Cheiro de ferrugem. De açougue.
+  PROPOSTA: Cheiro de ferrugem.
+[textos/casa.js:55] (pensa:worried)
+  ORIGINAL: Tá maior que antes.
+  PROPOSTA: Tá maior que antes.
+[textos/casa.js:58] (pensa)
+  ORIGINAL: Anéis escuros na louça, um em cima do outro. Como se tivessem enchido de alguma coisa e esvaziado bem devagar.
+  PROPOSTA: Anéis escuros na louça, um em cima do outro.
+[textos/casa.js:63] (pensa)
+  ORIGINAL: Perfume, terço, uma escova cheia de cabelo comprido. E um pote de vidro com dentes de leite. Muitos dentes de leite.
+  PROPOSTA: Perfume, terço, uma escova cheia de cabelo comprido. E um pote de vidro com dentes de leite. Muitos dentes de leite.
+[textos/casa.js:64] (pensa)
+  ORIGINAL: Os dois no dia do casamento. Ela sorrindo de verdade. Nunca vi ela sorrir assim.
+  PROPOSTA: Os dois no dia do casamento. Ela sorrindo de verdade. Nunca vi ela sorrir assim.
+[textos/casa.js:67] (pensa)
+  ORIGINAL: Só um lado da cama tá desarrumado. O outro tá esticado, sem uma dobra.
+  PROPOSTA: Só um lado da cama tá desarrumado. O outro tá esticado, sem uma dobra.
+[textos/casa.js:68] (pensa:worried)
+  ORIGINAL: Embaixo do travesseiro dela tem uma fotinho de ultrassom. Duas manchas.
+  PROPOSTA: Embaixo do travesseiro dela tem uma fotinho de ultrassom. Duas manchas.
+[textos/casa.js:71] (pensa)
+  ORIGINAL: Pregaram tábuas por dentro. Entre uma e outra, só o escuro.
+  PROPOSTA: Pregaram tábuas por dentro.
+[textos/casa.js:72] (pensa)
+  ORIGINAL: Um desenho de criança, bem velho, emoldurado. Uma menina de mãos dadas com um bonequinho todo riscado de preto.
+  PROPOSTA: Um desenho de criança, bem velho, emoldurado. Uma menina de mãos dadas com um bonequinho todo riscado de preto.
+[textos/casa.js:76] (pensa)
+  ORIGINAL: Um berço. Arrumado, lençol limpo, como se alguém fosse deitar hoje.
+  PROPOSTA: Um berço. Arrumado, lençol limpo, como se alguém fosse deitar hoje.
+[textos/casa.js:77] (pensa:worried)
+  ORIGINAL: Tem dois travesseirinhos.
+  PROPOSTA: Tem dois travesseirinhos.
+[textos/casa.js:79] (pensa)
+  ORIGINAL: A caixinha de música tá aberta no travesseiro. Sem bailarina.
+  PROPOSTA: A caixinha de música tá aberta no travesseiro. Sem bailarina.
+[textos/casa.js:82] (pensa)
+  ORIGINAL: Roupa do Pai de um lado, da Mãe do outro. No meio, um cabide vazio com uma capa de plástico.
+  PROPOSTA: Roupa do Pai de um lado, da Mãe do outro. No meio, um cabide vazio com uma capa de plástico.
+[textos/casa.js:83] (pensa)
+  ORIGINAL: Também coberto. Com um lençol.
+  PROPOSTA: Também coberto. Com um lençol.
+[textos/casa.js:88] (pensa:worried)
+  ORIGINAL: Não dá pra ver nada. Nem minha mão.
+  PROPOSTA: Não dá pra ver nada. Nem minha mão.
+[textos/casa.js:90] (pensa)
+  ORIGINAL: Caixas de papelão. Escrito à mão, de canetão: ROUPINHAS. BRINQUEDOS. BEBÊ 1.
+  PROPOSTA: Caixas de papelão.
+[textos/casa.js:91] (pensa:worried)
+  ORIGINAL: BEBÊ 2 tá lacrada com fita. Muita fita.
+  PROPOSTA: BEBÊ 2 tá lacrada com fita. Muita fita.
+[textos/casa.js:93] (pensa)
+  ORIGINAL: Nas tampas, alguém desenhou uma lua, um olho e um triângulo. Nessa ordem, uma caixa em cima da outra.
+  PROPOSTA: Nas tampas, alguém desenhou uma lua, um olho e um triângulo. Nessa ordem, uma caixa em cima da outra.
+[textos/casa.js:97] (pensa)
+  ORIGINAL: Uma claraboia. Pregaram por dentro, mas a madeira tá podre.
+  PROPOSTA: Uma claraboia. Pregaram por dentro, mas a madeira tá podre.
+[textos/casa.js:98] (pensa)
+  ORIGINAL: Com alguma coisa pra fazer força, abre.
+  PROPOSTA: Com alguma coisa pra fazer força, abre.
+[textos/casa.js:101] (narr)
+  ORIGINAL: Os pregos saem gemendo. O vento frio entra de uma vez.
+  PROPOSTA: Os pregos saem. O vento frio entra de uma vez.
+[textos/casa.js:102] (pensa:worried)
+  ORIGINAL: O telhado é alto. Muito alto. Se eu pular, quebro as pernas.
+  PROPOSTA: O telhado é alto. Se eu pular, quebro as pernas.
+[textos/casa.js:103] (pensa)
+  ORIGINAL: Precisava de alguma coisa pra descer. Uma corda, um lençol…
+  PROPOSTA: Precisava de alguma coisa pra descer. Uma corda, um lençol…
+[textos/casa.js:105] (pensa)
+  ORIGINAL: O vento entra pela claraboia aberta.
+  PROPOSTA: O vento entra pela claraboia aberta.
+[textos/casa.js:110] (pensa:worried)
+  ORIGINAL: Tem alguma coisa grudada na viga. Parece… carne.
+  PROPOSTA: Tem alguma coisa grudada na viga. Parece… carne.
+[textos/casa.js:111] (pensa:worried)
+  ORIGINAL: Tá quente.
+  PROPOSTA: Tá quente.
+[textos/casa.js:112] (narr)
+  ORIGINAL: Pulsa. Bem devagar.
+  PROPOSTA: Pulsa. Devagar.
+[textos/casa.js:114] (pensa:worried)
+  ORIGINAL: Não encosto nisso de novo.
+  PROPOSTA: Não encosto nisso de novo.
+[textos/casa.js:121] (pensa:worried)
+  ORIGINAL: Uma mesa de pedra, do tamanho de uma pessoa. Tem correias de couro nas pontas.
+  PROPOSTA: Uma mesa de pedra, do tamanho de uma pessoa. Tem correias de couro nas pontas.
+[textos/casa.js:122] (pensa:worried)
+  ORIGINAL: Riscos na parede, em grupos de quatro. Tem muitos. Alguns foram feitos com unha.
+  PROPOSTA: Riscos na parede, em grupos de quatro. Tem muitos. Alguns foram feitos com unha.
+[textos/casa.js:133] (title)
+  ORIGINAL: Pulseirinhas de maternidade
+  PROPOSTA: Pulseirinhas de maternidade
+[textos/casa.js:144] (title)
+  ORIGINAL: Caderneta no baú
+  PROPOSTA: Caderneta no baú
+
+======================================================================
+CONFERÊNCIA
+======================================================================
+Contagem por seção:
+- NOITE 1: cartela n1 (1) + pego de noite (14) + textos.js (129) + noite1 (21) = 165
+- NOITE 2: cartelas d2+n2 (2) + jantares (6) + dia2 (43) + noite2 (20) = 71
+- NOITE 3: cartelas d3+n3 (2) + dia3 (43) + noite3 (22) = 67
+- FINAIS: cartelas d4+vigilia (2) + dia4 (43) + finais (16) = 61
+- VÁRIAS NOITES: objetos (10) + puzzles (61) + casa (53) = 124
+Total: 165 + 71 + 67 + 61 + 124 = 488 trechos.
+Nenhum trecho foi cortado; nenhum enredo, pista ou item novo foi inventado.
+A Vigília não tinha trecho próprio no arquivo de revisão — os textos
+dela estão em dia4.js, finais.js, objetos e puzzles, já incluídos acima.

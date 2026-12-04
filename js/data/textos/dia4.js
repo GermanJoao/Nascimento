@@ -9,13 +9,13 @@ export const TEXTOS_DIA4 = {
   // tela preta (banho)
   banho: [
     `A Mãe encheu a banheira de manhã.`,
-    `Lavou o cabelo dele com as mãos, devagar, cantarolando.`,
-    `Depois vestiu nele uma roupa branca de algodão, sem botão nenhum.`,
+    `Lavou o cabelo dele com as mãos, devagar.`,
+    `Depois vestiu nele uma roupa branca de algodão.`,
   ],
   acorda: [
-    [`mae`, `Pronto. Tá lindo.`],
-    [`mae`, `Hoje é um dia bom, querido. Pode andar pela casa. A porta do quarto tá aberta.`],
-    [`pensa:worried`, `A roupa tem cheiro de guardado. Como se tivesse esperado muito tempo numa gaveta.`],
+    [`mae`, `Pronto.`],
+    [`mae`, `Hoje vai ser um bom dia. Pode andar pela casa.`],
+    [`pensa:worried`, `A roupa tem cheiro de guardado. Como se tivesse esperado numa gaveta.`],
   ],
 
   // as últimas conversas
@@ -38,7 +38,7 @@ export const TEXTOS_DIA4 = {
   conversaPaiDepois: [[`pai`, `Nove horas, Arthur.`]],
   portaDaFrente: [[`pensa`, `Três fechaduras e a corrente. Todas fechadas. Hoje mais do que nunca.`]],
   mesa: [[`pensa`, `A mesa já tá posta. Cinco pratos.`]],
-  chamaJantar: [[`voz`, `Arthur. Tá na hora.`]],
+  chamaJantar: [[`voz`, `Tá na hora.`]],
 };
 
 // ============================================================================
@@ -47,42 +47,42 @@ export const TEXTOS_DIA4 = {
 export const TEXTOS_VIGILIA = {
   // o Arthur acorda zonzo na mesa de pedra
   acorda: [
-    [`pensa:worried`, `Minha cabeça. O que tinha na comida?`],
-    [`narr`, `Velas. Muitas. Gente de branco sentada em volta, de olho fechado, cantando baixinho.`],
+    [`pensa:worried`, `Minha cabeça.`],
+    [`narr`, `Velas.`],
     [`pensa:worried`, `Não consigo mexer as pernas.`],
   ],
   pai: [
     [`pai`, `Hoje a casa fica pronta.`],
-    [`pai`, `Ele esperou do lado de fora tempo demais.`],
+    [`pai`, `Ele esperou tempo demais.`],
     [`mae`, `…`],
-    [`clara`, `Vocês prometeram que não iam machucar ele.`],
-    [`pai`, `Ninguém vai machucar ninguém, filha.`],
+    [`clara`, `Vai machucar ele.`],
+    [`pai`, `Ninguém vai machucar ninguém.`],
   ],
   // batidas lá em cima, a porta da frente arrombada
   leoChega: [
     [`voz`, `POLÍCIA! ABRE A PORTA!`],
-    [`narr`, `O canto para. Ninguém se mexe.`],
+    [`narr`, `Ninguém se mexe.`],
   ],
   leo: [
     [`leo`, `Arthur? Cadê o Arthur?`],
     [`leo`, `Que porra é essa…`],
-    [`leo`, `Todo mundo no chão! Mão na cabeça!`],
-    [`pai:stare`, `Você chegou bem na hora.`],
+    [`leo`, `Todo mundo no chão!`],
+    [`pai:stare`, `E quem é você? meu deus... tirem esse cara daqui.`],
   ],
   // a tela apaga; só se ouve
   leoSome: [
-    [`narr`, `Eles levantam todos ao mesmo tempo.`],
+    [`narr`, `Eles vão todos ao mesmo tempo.`],
     [`narr`, `Alguém derruba as velas.`],
   ],
   leoEscuro: [
     `Um tiro.`,
     `Outro.`,
-    `Depois, só o barulho de gente comendo.`,
+    `carne rasgando.`,
   ],
   // o nascimento (tela preta)
   nascimento: [
     `Ele não lembra de ter deitado de novo na pedra.`,
-    `Lembra do calor. De alguma coisa grande demais passando por um lugar pequeno demais.`,
+    `Lembra do calor. De alguma coisa grande demais passando por um lugar pequeno demais. De alguma coisa grande demais passando por um lugar pequeno demais.`,
     `Lembra de ouvir os gritos.`,
     `Os gritos duraram muito tempo.`,
   ],
@@ -90,7 +90,7 @@ export const TEXTOS_VIGILIA = {
   depois: [
     [`pensa:worried`, `…`],
     [`pensa:worried`, `Silêncio.`],
-    [`pensa:worried`, `Não sobrou ninguém.`],
+    [`pensa:worried`, `Meu deus.`],
   ],
-  saida: [[`pensa`, `A porta da frente tá aberta. Arrombada.`]],
+  saida: [[`pensa`, `A porta da frente tá arrombada.`]],
 };

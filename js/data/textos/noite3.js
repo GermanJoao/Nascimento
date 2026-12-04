@@ -10,7 +10,7 @@ export const TEXTOS_NOITE3 = {
   // a Clara aparece (só se a confiança dela estiver alta)
   clara: {
     chega: [
-      [`narr`, `A chave gira, bem devagar. Quem abre é a Clara, descalça.`],
+      [`narr`, `Clara abre a porta.`],
       [`clara`, `Shhh.`],
       [`clara`, `Eu peguei as chaves do papai. Ele dorme pesado depois do remédio.`],
     ],
@@ -19,15 +19,15 @@ export const TEXTOS_NOITE3 = {
     recusou: [
       [`clara:stare`, `…`],
       [`clara`, `Tá. Eu deixo a porta aberta mesmo assim.`],
-      [`narr`, `Ela vai embora sem fazer barulho nenhum.`],
+      [`narr`, `Ela vai embora.`],
     ],
     // ela leva ele até a porta da frente
     foram: [
-      [`narr`, `Ela vai na frente, sem lanterna. Conhece cada tábua que range.`],
-      [`narr`, `Três fechaduras e a corrente. Ela abre uma por uma, devagar, com as chaves do papai.`],
+      [`narr`, `Ela vai na frente.`],
+      [`narr`, `Três fechaduras e a corrente. Ela abre cada uma, devagar.`],
       [`clara`, `Vai.`],
       [`arthur:worried`, `Vem junto.`],
-      [`clara`, `Não dá. Ele precisa de alguém.`],
+      [`clara`, `Não dá.`],
       [`clara`, `Vai, Arthur.`],
     ],
   },
@@ -36,15 +36,15 @@ export const TEXTOS_NOITE3 = {
   mae: [
     [`pensa:worried`, `…`],
     [`pensa:worried`, `Não.`],
-    [`narr`, `Os pés dela não encostam no chão. Balançam, bem devagar.`],
-    [`pensa:worried`, `Ela quieta. Bem quietinha.`],
+    [`narr`, `Ela não sofre mais.`],
+    [`pensa:worried`, `Bem Quieta.`],
   ],
   // depois de ver a Mãe, ele não consegue descer de volta
-  naoVolta: [[`pensa:worried`, `Não. Não volto pra aquela cama. Agora não.`]],
+  naoVolta: [[`pensa:worried`, `Não. Agora não.`]],
 
   // a claraboia, com tudo
   sai: [
-    [`narr`, `Os pregos saem gemendo. O vento frio entra de uma vez.`],
+    [`narr`, `Os pregos saem. O vento frio entra de uma vez.`],
     [`narr`, `Ele amarra os lençóis na viga, um no outro, com nó duplo.`],
     [`pensa:worried`, `Não olha pra baixo.`],
   ],

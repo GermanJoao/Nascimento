@@ -130,7 +130,7 @@ export const TEXTOS_INTERFACE = {
   sairDoEsconderijo: `Sair`,
   alguemVindo: `Alguém tá vindo. Se esconda.`,
   escuro: {
-    acendeu: `Você acendeu um fósforo. ({n} na caixa)`,
+    acendeu: `Um fósforo aceso. ({n} na caixa)`,
     acabou: `Acabaram os fósforos.`,
   },
 };
@@ -371,10 +371,10 @@ export const TEXTOS_FASE1 = {
     truque1: [[`pensa`, `A chave está na fechadura, do outro lado. Passo o jornal por baixo da porta…`]],
     truque2: [[`pensa`, `…enfio o arame na fechadura e empurro, devagar…`]],
     // a chave caiu em cima do jornal (depois vem o minigame "puxar")
-    chaveCaiu: [[`pensa`, `Caiu. Acho que caiu em cima do jornal. Agora puxa devagar.`]],
+    chaveCaiu: [[`pensa`, `Caiu. Caiu em cima do jornal. Agora puxa devagar.`]],
     truque3: [[`pensa`, `…e puxo o jornal de volta. A chave veio junto.`]],
     // apertou Esc no meio
-    desistiu: [[`pensa`, `Calma. Respira. Tento de novo daqui a pouco.`]],
+    desistiu: [[`pensa`, `Calma. Respira.`]],
     aberta: [[`pensa:worried`, `Aberta.`]],
     // ainda não tem os itens
     trancada: [[`pensa`, `Porta trancada. Pelo buraco da fechadura dá pra ver a chave do outro lado.`]],
@@ -394,7 +394,7 @@ export const TEXTOS_FASE1 = {
     // cada fechadura: o que o Arthur vê nela (pista de qual chave serve).
     // Qual chave serve em cada uma fica em js/data/puzzles.js.
     fechaduras: [
-      [[`pensa`, `Primeira fechadura. O buraco é largo, redondo.`]],
+      [[`pensa`, `Primeira fechadura. largo.`]],
       [[`pensa`, `Segunda. Essa é estreita e funda.`]],
       [[`pensa`, `A terceira—`]],
     ],
@@ -497,7 +497,7 @@ export const TEXTOS_FASE2 = {
   },
   cadeira: [
     [`pensa`, `Roupas dobradas em cima da cadeira, com um bilhete.`],
-    [`narr`, `“Para o jantar. Jantar às nove. Use a Branca de algodão. Com carinho, M.”`],
+    [`narr`, `“Para o jantar. às nove. Use a Branca de algodão. Com carinho, M.”`],
   ],
   portaTrancada: [[`pensa`, `Trancada por fora. De vez em quando alguém passa no corredor e para na frente da porta.`]],
 
@@ -554,7 +554,7 @@ export const TEXTOS_FASE2 = {
     // apertou Esc
     desistiu: [[`pensa`, `Deixo assim por enquanto.`]],
     // já abriu antes
-    depois: [[`pensa`, `O compartimento atrás do pêndulo está vazio agora.`]],
+    depois: [[`pensa`, `O compartimento atrás do pêndulo tá vazio agora.`]],
   },
   banheiro: {
     vezes: [
@@ -648,7 +648,7 @@ export const TEXTOS_FASE2 = {
     // errou o código (aparece dentro da caixinha do cadeado: ver TEXTOS_MINIGAMES)
     // apertou Esc
     desistiu: [[`pensa`, `Não sei o número. Ainda.`]],
-    abre: [[`pensa`, `Abriu. Um caderno costurado à mão enrolado num pano branco.`]],
+    abre: [[`pensa`, `Abriu. Um caderno costurado à mão, enrolado num pano branco.`]],
   },
 
   // Conversar com o Pai
@@ -831,7 +831,7 @@ export const TEXTOS_MINIGAMES = {
   cordinha: {
     titulo: `A cordinha do alçapão`,
     dica: `Segure E para puxar. Rápido demais, a escada despenca.`,
-    progresso: `escada`, tensao: `peso`, escorregou: `A escada desceu de uma vez!`,
+    progresso: `escada`, tensao: `peso`, escorregou: `A escada desceu de uma vez.`,
   },
   fita: {
     titulo: `A fita da caixa`,
@@ -909,7 +909,7 @@ export const TEXTOS_SUSSURROS = {
   // alguém chama o Arthur (uma fala que ninguém disse). [quem, texto]
   chamados: [[`voz`, `Arthur.`], [`voz`, `Arthur, vem cá.`], [`clara`, `Arthur?`], [`mae`, `Querido…`], [`voz`, `…Arthur…`]],
   // depois do chamado, o Arthur pensa
-  chamadoDepois: [[`pensa:worried`, `Não tem ninguém aqui.`], [`pensa:worried`, `Eu ouvi. Eu ouvi.`], [`pensa:worried`, `…`]],
+  chamadoDepois: [[`pensa:worried`, `Não tem ninguém aqui.`], [`pensa:worried`, `Eu ouvi.`], [`pensa:worried`, `…`]],
 };
 
 

@@ -11,8 +11,8 @@ export const TEXTOS_CASA = {
   // ------------------------------------------------------------- portas
   portaBanheiroDia1: [[`pensa`, `Trancada. Do outro lado, uma torneira pingando.`]],
   portaPaisTrancada: [[`pensa`, `Trancada. É o quarto deles.`]],
-  portaPaisNoite: [[`pensa:worried`, `Alguém ronca do outro lado. Um ronco grosso, molhado.`]],
-  portaDoPoraoNoite: [[`pensa`, `Puseram um cadeado novo na porta do porão. Brilhando.`]],
+  portaPaisNoite: [[`pensa:worried`, `Alguém ronca do outro lado.`]],
+  portaDoPoraoNoite: [[`pensa`, `Puseram um cadeado novo na porta do porão.`]],
   portaDoPoraoTrancadaDia: [[`pensa`, `Trancada de novo. O Pai deve ter a chave no bolso.`]],
   // a gaveta da estante, depois do Dia 1
   gavetaVazia: [[`pensa`, `A gaveta tá vazia. Ele levou o caderno.`]],
@@ -20,13 +20,13 @@ export const TEXTOS_CASA = {
   // ------------------------------------------------------------ alçapão
   alcapao: {
     semVara: [
-      [`pensa`, `Um alçapão no teto, com uma cordinha. Alta demais pra alcançar.`],
+      [`pensa`, `Um alçapão no teto, com uma cordinha.`],
       [`pensa`, `Com alguma coisa comprida dava pra puxar.`],
     ],
-    deDia: [[`pensa`, `De dia não. Essa escada range, a casa inteira ia ouvir.`]],
+    deDia: [[`pensa`, `De dia não. a casa inteira ia ouvir.`]],
     abre: [
-      [`narr`, `A vara engancha na cordinha. Ele puxa devagar.`],
-      [`narr`, `A escada desce rangendo, degrau por degrau.`],
+      [`narr`, `A vara engancha na cordinha.`],
+      [`narr`, `A escada desce rangendo.`],
     ],
     aberto: [[`pensa`, `O sótão. Daqui de baixo não dá pra ver nada lá em cima.`]],
   },
@@ -35,9 +35,9 @@ export const TEXTOS_CASA = {
   banheiro: {
     espelho: [
       [`pensa`, `O espelho tá coberto com uma toalha. Presa com fita.`],
-      [`pensa:worried`, `"Tirar o espelho." Tava escrito no caderno.`],
+      [`pensa:worried`, `Ele escreveu sobre no caderno.`],
     ],
-    armario: [[`pensa`, `Remédio pra dormir, pra acordar, pra não sentir nada no meio.`]],
+    armario: [[`pensa`, `Remédio pra dormir.`]],
     ralo: {
       vezes: [
         [[`pensa:worried`, `Tem cabelo enrolado no ralo. E um pedacinho de carne preso na grade.`]],
@@ -50,12 +50,12 @@ export const TEXTOS_CASA = {
         [
           [`pensa:worried`, `Uma mancha marrom no teto, bem em cima da banheira. Tá úmida.`],
           [`narr`, `Pinga. Uma gota no chão, do lado do pé dele.`],
-          [`pensa:worried`, `Cheiro de ferrugem. De açougue.`],
+          [`pensa:worried`, `Cheiro de ferrugem.`],
         ],
         [[`pensa:worried`, `Tá maior que antes.`]],
       ],
     },
-    banheira: [[`pensa`, `Anéis escuros na louça, um em cima do outro. Como se tivessem enchido de alguma coisa e esvaziado bem devagar.`]],
+    banheira: [[`pensa`, `Anéis escuros na louça, um em cima do outro.`]],
   },
 
   // ------------------------------------------------------- quarto dos pais
@@ -68,7 +68,7 @@ export const TEXTOS_CASA = {
         [[`pensa:worried`, `Embaixo do travesseiro dela tem uma fotinho de ultrassom. Duas manchas.`]],
       ],
     },
-    janela: [[`pensa`, `Pregaram tábuas por dentro. Entre uma e outra, só o escuro.`]],
+    janela: [[`pensa`, `Pregaram tábuas por dentro.`]],
     desenho: [[`pensa`, `Um desenho de criança, bem velho, emoldurado. Uma menina de mãos dadas com um bonequinho todo riscado de preto.`]],
     berco: {
       vezes: [
@@ -87,7 +87,7 @@ export const TEXTOS_CASA = {
   sotao: {
     escuro: [[`pensa:worried`, `Não dá pra ver nada. Nem minha mão.`]],
     caixas: [
-      [`pensa`, `Caixas de papelão. Escrito à mão, de canetão: ROUPINHAS. BRINQUEDOS. BEBÊ 1.`],
+      [`pensa`, `Caixas de papelão.`],
       [`pensa:worried`, `BEBÊ 2 tá lacrada com fita. Muita fita.`],
       // pista do cadeado do baú (puzzles.js → bau)
       [`pensa`, `Nas tampas, alguém desenhou uma lua, um olho e um triângulo. Nessa ordem, uma caixa em cima da outra.`],
@@ -98,8 +98,8 @@ export const TEXTOS_CASA = {
         [`pensa`, `Com alguma coisa pra fazer força, abre.`],
       ],
       semLencol: [
-        [`narr`, `Os pregos saem gemendo. O vento frio entra de uma vez.`],
-        [`pensa:worried`, `O telhado é alto. Muito alto. Se eu pular, quebro as pernas.`],
+        [`narr`, `Os pregos saem. O vento frio entra de uma vez.`],
+        [`pensa:worried`, `O telhado é alto. Se eu pular, quebro as pernas.`],
         [`pensa`, `Precisava de alguma coisa pra descer. Uma corda, um lençol…`],
       ],
       aberta: [[`pensa`, `O vento entra pela claraboia aberta.`]],
@@ -109,7 +109,7 @@ export const TEXTOS_CASA = {
         [
           [`pensa:worried`, `Tem alguma coisa grudada na viga. Parece… carne.`],
           [`pensa:worried`, `Tá quente.`],
-          [`narr`, `Pulsa. Bem devagar.`],
+          [`narr`, `Pulsa. Devagar.`],
         ],
         [[`pensa:worried`, `Não encosto nisso de novo.`]],
       ],

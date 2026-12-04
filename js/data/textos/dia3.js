@@ -6,7 +6,7 @@
 
 export const TEXTOS_DIA3 = {
   acorda: [
-    [`narr`, `Marteladas. Lá de baixo, bem lá de baixo.`],
+    [`narr`, `Marteladas. Lá de baixo.`],
     [`voz`, `Bom dia, querido. Hoje o papai tá ocupado, não atrapalha ele, tá?`],
     [`pensa`, `A porta ficou aberta de novo.`],
   ],
@@ -23,14 +23,14 @@ export const TEXTOS_DIA3 = {
   // tentou descer pelo buraco: o Pai aparece
   paiBarra: [
     [`pai:stare`, `Aí não.`],
-    [`pai`, `Ainda não tá pronto. Você vai ver quando estiver.`],
+    [`pai`, `Ainda não tá pronto.`],
     [`pai`, `Sobe.`],
   ],
   // ferramentas na prateleira: pé de cabra
   ferramentas: {
     acha: [
       [`pensa`, `As ferramentas que ele usou na parede. Martelo, talhadeira, um pé de cabra.`],
-      [`pensa`, `Ele tá lá embaixo. Não vai sentir falta agora.`],
+      [`pensa`, `Ele tá lá embaixo. Não vai sentir falta.`],
     ],
     depois: [[`pensa`, `Martelo, talhadeira. Pó de tijolo em tudo.`]],
   },
@@ -52,12 +52,12 @@ export const TEXTOS_DIA3 = {
     inicio: [
       [`clara`, `Lembra que eu falei que ia te mostrar uma coisa?`],
       [`narr`, `Ela tira de baixo do travesseiro uma foto pequena, amassada. Dois bebês num berço só.`],
-      [`clara`, `Essa sou eu. Esse era ele.`],
+      [`clara`, `Essa sou eu. Esse era o Artur.`],
       [`clara`, `Mamãe diz que eu sempre fui a mais quieta. Que ele chorava por nós dois.`],
       [`clara`, `Aí um dia ele parou de chorar.`],
     ],
-    pergunta: [`clara`, `Você acha que eu sou má?`],
-    opcoes: [`Não. Você não tem culpa.`, `Não sei.`, `Acho.`],
+    pergunta: [`clara`, `Você me acha ruim?`],
+    opcoes: [`Não.`, `Não sei.`, `Acho.`],
     confianca: [1, 0, -1],
     respostas: [
       [[`clara:stare`, `…`], [`clara`, `Ninguém nunca disse isso pra mim.`]],
@@ -81,15 +81,15 @@ export const TEXTOS_DIA3 = {
     opcoes: [`O que tem lá embaixo?`, `A senhora pode me ajudar?`, `Comi.`],
     respostas: [
       [[`mae:open`, `…`], [`mae`, `Lá embaixo é onde a gente espera.`], [`mae`, `Já esperei tanto que nem sei mais esperar outra coisa.`]],
-      [[`mae`, `Eu?`], [`mae`, `Querido, eu não consigo ajudar nem eu mesma.`], [`narr`, `Ela ri. Não tem graça nenhuma no riso.`]],
-      [[`mae`, `Que bom. Que bom.`]],
+      [[`mae`, `Eu?`], [`mae`, `Eu não consigo ajudar nem eu mesma.`], [`narr`, `Ela ri. Não tem graça nenhuma no riso.`]],
+      [[`mae`, `Que bom.`]],
     ],
     depois: [[`mae`, `Vai descansar. Amanhã é um dia longo.`]],
   },
 
   conversaPai: {
     vezes: [
-      [[`pai`, `Tá suado. Tá com medo?`], [`pai`, `Não precisa. O medo azeda.`]],
+      [[`pai`, `Tá suado. Tá com medo?`], [`pai`, `Não precisa.`]],
       [[`pai:stare`, `…`]],
     ],
   },

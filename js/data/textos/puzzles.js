@@ -10,7 +10,7 @@
 export const TEXTOS_PUZZLES = {
   // ------------------------------------------------------------ Noite 1
   respirarBox: {
-    antes: [[`narr`, `Ela senta no chão, encostada na banheira, a dois passos da cortina.`], [`pensa:worried`, `Não respira. Não respira.`]],
+    antes: [[`narr`, `Ela senta no chão, encostada na banheira, a dois passos da cortina.`], [`pensa:worried`, `Não respira.`]],
     quase: [[`mae:open`, `…?`], [`narr`, `Ela vira a cabeça na direção da cortina. Fica olhando.`]],
   },
   ralo: {
@@ -19,24 +19,24 @@ export const TEXTOS_PUZZLES = {
     puxou: [
       [`narr`, `Sai devagar, comprido, molhado. Um bolo de cabelo comprido.`],
       [`narr`, `Enrolado no meio, um dentinho de leite.`],
-      [`pensa:worried`, `De criança pequena. Bem pequena.`],
+      [`pensa:worried`, `De criança.`],
     ],
-    largou: [[`pensa`, `Escorregou de volta. Melhor assim.`]],
+    largou: [[`pensa`, `Escorregou de volta.`]],
   },
 
   // -------------------------------------------------------------- Dia 2
   caixinha: {
     acha: [
       [`pensa`, `Embaixo do travesseirinho tem uma caixinha de música. Trancada.`],
-      [`pensa`, `Quando eu giro a manivela ela toca umas notas e para. Como se esperasse eu responder.`],
+      [`pensa`, `Quando eu giro a manivela ela toca umas notas e para.`],
     ],
-    abriu: [[`narr`, `A tampa abre sozinha. A bailarina de dentro foi arrancada; só sobrou o pino.`], [`pensa`, `Tem alguma coisa guardada no fundo.`]],
+    abriu: [[`narr`, `A tampa abre sozinha. A bailarina de dentro foi arrancada;`], [`pensa`, `Tem alguma coisa guardada no fundo.`]],
     desistiu: [[`pensa`, `Ela parou de tocar.`]],
   },
   comprimidos: {
     pergunta: [`mae`, `Querido… me ajuda a separar meus remédios? Eu sempre erro a ordem.`],
     opcoes: [`Ajudo`, `Agora não`],
-    certo: [[`mae`, `Obrigada. Você é tão bonzinho.`], [`mae`, `Ele também ia ser.`]],
+    certo: [[`mae`, `Obrigada. Você é tão bom.`], [`mae`, `...`]],
     errado: [[`mae`, `Tudo bem. Eu também nunca acerto.`]],
     recusou: [[`mae`, `Tá bom.`]],
   },
@@ -52,23 +52,23 @@ export const TEXTOS_PUZZLES = {
     pergunta: [`pensa:worried`, `BEBÊ 2. Cortar a fita?`],
     opcoes: [`Cortar`, `Deixar`],
     abriu: [
-      [`narr`, `Roupinhas de menino. Um macacão azul, duro.`],
-      [`pensa:worried`, `Não é sujeira. É sangue seco. Muito.`],
-      [`narr`, `Embaixo das roupas, uma chupeta mordida até rasgar.`],
+      [`narr`, `Roupinhas de menino.`],
+      [`pensa:worried`, `Sangue seco.`],
+      [`narr`, `Uma chupeta mordida.`],
     ],
-    desistiu: [[`pensa`, `Deixa. Deixa.`]],
+    desistiu: [[`pensa`, `Deixa.`]],
     depois: [[`pensa:worried`, `Não vou abrir de novo.`]],
   },
   bau: {
     trancado: [[`pensa`, `Um baú de madeira com um cadeado de rodinhas. Em vez de números, desenhos.`]],
-    desistiu: [[`pensa`, `Os desenhos… eu já vi esses desenhos em algum lugar aqui em cima.`]],
+    desistiu: [[`pensa`, `Eu já vi esses desenhos em algum lugar aqui em cima.`]],
     abriu: [[`narr`, `Clique.`]],
   },
 
   // -------------------------------------------------------------- Dia 3
   foto: {
     acha: [[`pensa`, `Na gaveta da escrivaninha, uma foto rasgada em pedacinhos. Alguém juntou todos.`]],
-    montou: [[`pensa:worried`, `Duas pessoas de branco, um círculo de velas, um berço. A mesma foto do corredor.`], [`pensa:worried`, `Só que nessa o berço não tá vazio.`]],
+    montou: [[`pensa:worried`, `Duas pessoas de branco, a mesma foto do corredor.`], [`pensa:worried`, `...`]],
     claraViu: [[`clara:stare`, `…Você consertou.`], [`clara`, `Fui eu que rasguei. Faz tempo. Obrigada.`]],
     desistiu: [[`pensa`, `Depois eu monto.`]],
   },
@@ -95,19 +95,19 @@ export const TEXTOS_PUZZLES = {
 
   // -------------------------------------------------------------- Dia 4
   respirarBanho: {
-    antes: [[`mae`, `Fecha os olhos, querido. Tem que lavar tudo.`], [`narr`, `A mão dela empurra a cabeça dele pra baixo d'água.`]],
+    antes: [[`mae`, `Fecha os olhos.`], [`narr`, `A mão dela empurra a cabeça dele pra baixo d'água.`]],
     aguentou: [[`mae`, `Pronto. Limpinho.`]],
-    engasgou: [[`narr`, `Ele sobe tossindo. Ela não para de cantarolar.`], [`mae`, `Calma. Calma. Já acabou.`]],
+    engasgou: [[`narr`, `Ele sobe tossindo.`], [`mae`, `Calma. Calma. Já acabou.`]],
   },
   cuspir: {
-    antes: [[`narr`, `Cinco pratos. Quatro pessoas olhando ele comer.`], [`pensa:worried`, `Tem gosto amargo no fundo. Não engole.`]],
+    antes: [[`narr`, `Cinco pratos.`], [`pensa:worried`, `Tem gosto amargo no fundo. Não engole.`]],
     cuspiu: [[`pensa`, `Quase tudo pro guardanapo. Quase.`]],
-    comeu: [[`pensa:worried`, `Engoli. Engoli tudo.`]],
+    comeu: [[`pensa:worried`, `Engoli.`]],
   },
 
   // ------------------------------------------------------------ Vigília
   correias: {
-    antes: [[`pensa:worried`, `Correias. Nos pulsos e nos tornozelos.`], [`pensa:worried`, `Força. FORÇA.`]],
+    antes: [[`pensa:worried`, `Correias. Nos pulsos e nos tornozelos.`], [`pensa:worried`, `Força.`]],
     depois: [[`narr`, `O couro não cede. Ninguém nem olha pra ele.`]],
   },
   // a primeira fala da vigília muda se ele não comeu

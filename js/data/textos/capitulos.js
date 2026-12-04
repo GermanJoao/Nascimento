@@ -36,7 +36,7 @@ export const JANTARES = {
   d4: [
     `O jantar foi servido às nove.`,
     `Só ele comeu. Os outros ficaram olhando.`,
-    `A comida tinha um gosto amargo no fundo.`,
+    `tinha um gosto amargo no fundo.`,
   ],
 };
 
@@ -44,24 +44,24 @@ export const JANTARES = {
 export const PEGO = {
   mae: [
     [`mae:open`, `…Arthur.`],
-    [`mae`, `Não era pra você estar aqui, querido.`],
+    [`mae`, `Não era pra você ta acordado, arthur.`],
     [`mae`, `Volta pra cama. Eu não conto pra ninguém.`],
-    [`narr`, `Ela leva ele de volta pelo braço. A mão dela tá gelada.`],
+    [`narr`, `Ela leva pelo braço. A mão dela é delicada e machucada.`],
   ],
   pai: [
     [`pai:stare`, `De novo.`],
     [`arthur:worried`, `Eu só ia no banheiro.`],
     [`pai`, `Eu não perguntei nada.`],
-    [`narr`, `Ele arrasta o Arthur de volta pro quarto. Não aperta. Não precisa.`],
+    [`narr`, `Ele leva o Arthur pro quarto. sem apertar.`],
   ],
   // (pai) 1ª fala quando é a primeira vez que o Pai pega ele; a resposta do
   // Arthur fora do banheiro. O jogo troca sozinho.
-  paiPrimeiraVez: [`pai:stare`, `Onde você pensa que vai?`],
+  paiPrimeiraVez: [`pai:stare`, `Ta indo onde?`],
   paiDesculpaForaDoBanheiro: [`arthur:worried`, `Eu só tava com sede.`],
   clara: [
     [`clara:stare`, `Eu sabia que você ia sair.`],
-    [`clara`, `Volta. Se o papai te vê, ele fica bravo comigo também.`],
-    [`narr`, `Ela leva ele de volta, fecha a porta do quarto dele e fica do lado de fora. Dá pra ouvir ela respirando.`],
+    [`clara`, `Volta. Se o papai te vêr aqui, ele fica bravo comigo também.`],
+    [`narr`, `Ela leva ele, fecha a porta e fica do lado de fora. Dá pra ouvir ela respirando.`],
   ],
   apagou: [[`pensa`, `Ouvi a chave girar duas vezes.`]],
 };

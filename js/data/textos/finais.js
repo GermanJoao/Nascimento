@@ -13,7 +13,7 @@ export const TEXTOS_FINAIS = {
       `Arthur saiu pela porta da frente antes de amanhecer.`,
       `Estava de branco e não sentia frio.`,
       `Não olhou pra trás.`,
-      `Lá dentro, alguma coisa abriu os olhos pela primeira vez.`,
+      `arthur nunca mais vai estar sozinho, ele só não percebeu ainda.`,
     ],
   },
   // fugiu sozinho pelo telhado
@@ -21,7 +21,7 @@ export const TEXTOS_FINAIS = {
     nome: `Fuga`,
     linhas: [
       `Arthur desceu pelos lençóis e correu até a estrada.`,
-      `Um caminhoneiro parou. Não perguntou nada.`,
+      `Um caminhoneiro parou.`,
       `A polícia foi até a casa no dia seguinte. Estava vazia.`,
       `A família nunca foi encontrada.`,
     ],
@@ -38,9 +38,9 @@ export const TEXTOS_FINAIS = {
     nome: `Clara`,
     linhas: [
       `Arthur nunca mais viu a Clara.`,
-      `A polícia procurou por ela durante meses. Ninguém nunca mais a viu em lugar nenhum.`,
+      `A polícia procurou por ela durante meses.`,
       `Eu ainda tenho a sensação de que alguém me observa pela janela à noite.`,
-      `Mas é impossível isso. Eu moro no quinto andar.`,
+      `Como, se eu moro no quinto andar?`,
     ],
   },
 };

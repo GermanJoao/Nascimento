@@ -7,21 +7,21 @@
 
 export const TEXTOS_NOITE1 = {
   acorda: [
-    [`pensa:worried`, `Não dá pra dormir. Essa casa faz barulho demais pra uma casa onde todo mundo dorme.`],
+    [`pensa:worried`, `Não dá pra dormir. A casa faz barulho demais pra uma casa onde todo mundo dorme.`],
     [`narr`, `Um clique na fechadura.`],
-    [`narr`, `A porta abre um palmo. Do outro lado, ninguém.`],
-    [`pensa:worried`, `Alguém destrancou. E foi embora.`],
+    [`narr`, `A porta abre um palmo.`],
+    [`pensa:worried`, `Alguém destrancou.`],
   ],
   avisoPorta: `A porta ficou aberta.`,
 
   // corredor
-  banheiroAberto: [[`pensa`, `A porta do banheiro tá encostada. Escorre uma luz fraca por baixo.`]],
+  banheiroAberto: [[`pensa`, `A porta do banheiro tá encostada. Tem uma luz fraca por baixo.`]],
   alcapaoBarulho: [[`narr`, `Lá em cima, alguma coisa se arrasta. Para. Se arrasta de novo.`]],
 
   // banheiro (o resto do banheiro está em casa.js)
   achaGrampo: [
-    [`pensa`, `Remédio. Muito remédio. Quase tudo no nome de Nathália.`],
-    [`pensa`, `E um grampo de cabelo, entortado na ponta. Alguém já usou isso pra abrir alguma coisa.`],
+    [`pensa`, `Remédio. Quase tudo no nome de Nathália.`],
+    [`pensa`, `E um grampo de cabelo, entortado na ponta.`],
   ],
 
   // a ronda: a Mãe entra no banheiro
@@ -30,19 +30,19 @@ export const TEXTOS_NOITE1 = {
     [`narr`, `A Mãe entra. Não acende a luz.`],
     [`narr`, `Ela senta no chão, encostada na banheira, a dois passos da cortina.`],
     [`mae`, `…`],
-    [`mae`, `Semana que vem era aniversário deles. Dos dois.`],
-    [`mae`, `A Clara não lembra. Era pequena demais. Melhor assim.`],
-    [`mae`, `Eu lembro. Lembro do barulho que fez.`],
+    [`mae`, `Semana que vem iria ser aniversário deles.`],
+    [`mae`, `A Clara não lembra, claro.`],
+    [`mae`, `Eu lembro do barulho que fez.`],
     [`mae`, `…`],
-    [`mae`, `Às vezes eu acho que se eu ficar bem quietinha, ele me leva também. E aí acaba.`],
+    [`mae`, `Às vezes eu queria que ele me levasse também. E aí acaba... eu sei que você ta ai... você é um bom menino... não merecia isso.`],
     [`narr`, `Ela fica ali um tempo. Depois levanta, lava o rosto sem olhar pra cima e sai.`],
   ],
-  depoisDaRonda: [[`pensa:worried`, `Preciso voltar pro quarto antes que alguém perceba.`]],
+  depoisDaRonda: [[`pensa:worried`, `Preciso voltar pro quarto antes que o luiz acorde.`]],
 
   // fim da noite
   dormir: {
     pergunta: [`pensa`, `Deitar e fingir que dormiu?`],
     opcoes: [`Deitar`, `Ainda não`],
   },
-  deitou: [[`pensa`, `Fechei os olhos. Não dormi.`]],
+  deitou: [[`pensa`, `Fechei os olhos.`]],
 };

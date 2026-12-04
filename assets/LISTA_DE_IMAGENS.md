@@ -28,11 +28,11 @@ Poses extras seguem o mesmo esquema (ex.: o Arthur amarrado), na mesma tela e ta
 | `arthur/Arthur_Amarrado_OlhoAberto.png` / `Arthur_Amarrado_OlhoFechado.png` | Arthur sentado e amarrado no porão (1080×1080, provisório) |
 | `arthur/arthur_busto.png` | retrato do diálogo (512×561) |
 | `daughter/Clara_OlhoAberto.png` / `Clara_OlhoFechado.png` | Clara em pé (1080×1080, provisório) |
-| `daughter/clara_busto.png` | retrato do diálogo (512×560) |
-| `parents/mae_andar_1.png` | Mãe em pé (240×424); ainda sem versão de olho fechado |
+| `daughter/clara_busto.png` / `clara_busto_stare.png` | retrato do diálogo (512×560); normal e olhar fixo |
+| `parents/mae_OlhoAberto.png` / `mae_OlhoFechado.png` | Mãe em pé (1080×1080) |
 | `parents/mae_portrait.png` | retrato do diálogo (512×556) |
-| `parents/pai_andar_1.png` | Pai em pé (240×424); ainda sem versão de olho fechado |
-| `parents/pai_portrait.png` | retrato do diálogo (512×556) |
+| `parents/pai_OlhoAberto.png` / `pai_OlhoFechado.png` | Pai em pé (1080×1080) |
+| `parents/pai_portrait.png` / `pai_portrait_stare.png` | retrato do diálogo (512×556); normal e olhar fixo |
 
 As fichas de personagem (`Ficha…png`, `arthur_character_sheet.png`) são só referência e ficam fora do projeto, em `~/Documentos/Projeto/apocrifo-referencias/fichas/`.
 

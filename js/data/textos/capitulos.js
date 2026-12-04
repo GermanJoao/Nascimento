@@ -16,7 +16,7 @@ export const VIRADAS = {
   d2: [`Faltam três dias.`],
   n2: [`Segunda noite.`],
   d3: [`Faltam dois dias.`],
-  n3: [`Última noite.`],
+  n3: [`Terceira noite.`],
   d4: [`Falta um dia.`],
   vigilia: [`Nove horas.`],
 };
@@ -54,10 +54,14 @@ export const PEGO = {
     [`pai`, `Eu não perguntei nada.`],
     [`narr`, `Ele arrasta o Arthur de volta pro quarto. Não aperta. Não precisa.`],
   ],
+  // (pai) 1ª fala quando é a primeira vez que o Pai pega ele; a resposta do
+  // Arthur fora do banheiro. O jogo troca sozinho.
+  paiPrimeiraVez: [`pai:stare`, `Onde você pensa que vai?`],
+  paiDesculpaForaDoBanheiro: [`arthur:worried`, `Eu só tava com sede.`],
   clara: [
     [`clara:stare`, `Eu sabia que você ia sair.`],
     [`clara`, `Volta. Se o papai te vê, ele fica bravo comigo também.`],
-    [`narr`, `Ela fecha a porta do quarto e fica do lado de fora. Dá pra ouvir ela respirando.`],
+    [`narr`, `Ela leva ele de volta, fecha a porta do quarto dele e fica do lado de fora. Dá pra ouvir ela respirando.`],
   ],
   apagou: [[`pensa`, `Ouvi a chave girar duas vezes.`]],
 };

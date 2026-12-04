@@ -1,6 +1,7 @@
 // Estado do jogo (flags, itens, documentos lidos) e salvamento em localStorage.
 
-const SAVE_KEY = 'apocrifo_save_v1';
+// nome próprio do jogo completo: o save da demo (apocrifo_save_v1) não se mistura
+const SAVE_KEY = 'nascimento_save_v1';
 
 // Capítulos do jogo, em ordem (detalhes em js/data/capitulos.js).
 // As noites são furtivas (barra de barulho); os dias não.
@@ -75,7 +76,12 @@ export class GameState {
     }
   }
 
-  static hasSave() { return !!safeStorage((s) => s.getItem(SAVE_KEY)); }
+  /** Tem save que dá pra ler? (save corrompido conta como "não tem") */
+  static hasSave() {
+    const raw = safeStorage((s) => s.getItem(SAVE_KEY));
+    if (!raw) return false;
+    try { return !!JSON.parse(raw).room; } catch { return false; }
+  }
   static clearSave() { safeStorage((s) => s.removeItem(SAVE_KEY)); }
 
   static loadSettings() {

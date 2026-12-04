@@ -4,6 +4,7 @@
 //  falas, porVez         mostrar textos (iguais aos de story.js)
 //  virada                tela preta → próximo capítulo
 //  pegoDeNoite           alguém pegou o Arthur de noite: a noite acaba
+//  mudarConfianca        sobe/desce a confiança da Clara (nunca abaixo de 0)
 //  contarHora            de dia, a manhã vira tarde depois de N interações
 //  conversaComEscolha    conversa com uma pergunta (e confiança da Clara)
 //  dormir                deitar na cama (acaba a noite)
@@ -40,8 +41,12 @@ export async function virada(ctx, prox, { jantar } = {}) {
   if (jantar) await ctx.cartela(jantar);
   await ctx.cartela(VIRADAS[prox] || []);
   prepararCapitulo(ctx.state, prox);
-  ctx.state.save();
+  // salva já no lugar onde o capítulo novo começa (se fechar o jogo agora,
+  // o Continuar abre no cômodo certo)
   const c = CAPITULOS[prox].comeco;
+  ctx.state.room = c.room;
+  ctx.state.pos = { ...c.spawn };
+  ctx.state.save();
   await ctx.goto(c.room, c.spawn, { intro: true });
 }
 
@@ -57,14 +62,35 @@ export async function pegoDeNoite(ctx, who) {
   ctx.spawnNpc(who, who, x, 600, -from);
   ctx.facePlayerTo(x);
   await ctx.walkNpc(who, ctx.playerX() + from * 130, 610, 150);
-  await falas(ctx, PEGO[who] || PEGO.mae);
+  let linhas = PEGO[who] || PEGO.mae;
+  if (who === 'pai') {
+    // "De novo." só se o Pai já pegou ele antes (no prólogo ou numa noite)
+    const jaPegou = ctx.state.flags.pego_por === 'pai' || ctx.state.flag('pai_ja_pegou');
+    linhas = [jaPegou ? linhas[0] : PEGO.paiPrimeiraVez, ctx.roomId() === 'bathroom' ? linhas[1] : PEGO.paiDesculpaForaDoBanheiro, ...linhas.slice(2)];
+    ctx.state.set('pai_ja_pegou');
+  }
+  await falas(ctx, linhas);
   ctx.sfx('heartbeat');
   await ctx.darken(1, 1400);
   await falas(ctx, PEGO.apagou);
   // consequência: a Clara fica sabendo e confia menos
-  ctx.state.add('confianca_clara', -1);
+  mudarConfianca(ctx, -1);
   ctx.state.set(`pego_${ctx.cap()}`);
   await virada(ctx, proximoCap(ctx.cap()));
+}
+
+/**
+ * Sobe ou desce a confiança da Clara. Nunca fica abaixo de 0.
+ * Se ela chegar no mínimo do final (puzzles.js → finais) depois da conversa
+ * do Dia 3, a Clara decide ajudar (clara_oferta). Devolve true se foi agora.
+ */
+export function mudarConfianca(ctx, delta) {
+  const s = ctx.state;
+  s.flags.confianca_clara = Math.max(0, s.num('confianca_clara') + delta);
+  if (s.flag('clara_oferta') || !s.flag('falou_clara_d3')) return false;
+  if (s.num('confianca_clara') < PUZZLES.finais.confiancaDaClara) return false;
+  s.set('clara_oferta');
+  return true;
 }
 
 /**
@@ -90,7 +116,7 @@ export async function conversaComEscolha(ctx, id, T) {
   if (ctx.state.touch(id) > 1) { await falas(ctx, T.depois); return -1; }
   await falas(ctx, T.inicio);
   const i = await ctx.choose(T.pergunta[0], T.pergunta[1], T.opcoes);
-  if (T.confianca) ctx.state.add('confianca_clara', T.confianca[i] || 0);
+  if (T.confianca) mudarConfianca(ctx, T.confianca[i] || 0);
   await falas(ctx, T.respostas[i]);
   return i;
 }

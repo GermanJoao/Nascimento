@@ -1,5 +1,5 @@
 // ============================================================================
-//  NOITE 3 — a última chance
+//  NOITE 3 — terceira noite (a última chance de fugir antes da vigília)
 // ============================================================================
 //  Se a Clara confia nele (ver puzzles.js → finais), ela abre a porta:
 //    "Vou."  → FINAL CLARA
@@ -11,7 +11,7 @@
 //  Textos: textos/noite3.js e textos/casa.js
 // ============================================================================
 
-import { TEXTOS_NOITE3 as T } from '../textos.js';
+import { TEXTOS_NOITE3 as T, TEXTOS_NOITE2 as N2 } from '../textos.js';
 import { falas, dormir, pegoDeNoite, portaComGrampo, final } from './comum.js';
 
 export const N3 = {
@@ -20,6 +20,13 @@ export const N3 = {
     await falas(ctx, T.acorda);
     if (ctx.state.flag('clara_oferta')) await claraAbre(ctx);
     ctx.save();
+  },
+
+  // sótão sem fósforos: avisa (a caixa reserva fica no fogão da cozinha)
+  async aoEntrar(ctx, roomId) {
+    if (roomId !== 'attic' || ctx.state.has('fosforos')) return;
+    await ctx.wait(400);
+    await falas(ctx, N2.semFosforos);
   },
 
   interacoes: {

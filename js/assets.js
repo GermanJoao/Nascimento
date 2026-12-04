@@ -23,7 +23,8 @@ const props = {
   pia: [180, 242], vaso: [150, 202], banheira: [400, 262],
   cama_casal: [480, 242], berco: [240, 242], comoda: [220, 222], guarda_roupa_pais: [220, 342],
   caixas_sotao: [270, 212], bau: [260, 172], altar_vigilia: [420, 242], cadeiras_vigilia: [270, 172],
-  mae_pendurada: [160, 450],
+  // feita do desenho da Mãe (dos ombros pra baixo), não do gen_capitulos.py
+  mae_pendurada: [93, 248],
 };
 
 // efeitos de tela cheia (sangue tratado por tools/tratar_sangue.sh, aparição por tools/tratar_monstro.sh)

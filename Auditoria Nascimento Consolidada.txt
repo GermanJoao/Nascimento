@@ -1,0 +1,974 @@
+AUDITORIA COMPLETA — NASCIMENTO (jogo completo do Apocrifo)
+Repositório: GermanJoao/Nascimento, branch main
+Capítulos: prologo, d1, n1, d2, n2, d3, n3, d4, vigilia (9 capítulos)
+
+================================================================
+COMO USAR ESTE DOCUMENTO (para o Claude Code)
+================================================================
+Este texto consolida três auditorias independentes do mesmo repositório:
+  1) Técnica / código / assets / UI — 35 pontos
+  2) Sistemas / progressão / flags / puzzles / finais — 28 pontos
+  3) Narrativa / contexto / lore — 26 pontos na passada final, mais
+     achados estruturais únicos da primeira passada narrativa
+
+Depois de juntar as sobreposições (mesmo bug achado por duas ou
+três frentes) e remover os não-bugs, esta lista consolidada tem
+88 itens numerados, organizados por gravidade, mais 3 itens de
+adendo (A1–A3) no fim do arquivo — total 91 achados. Os 3 do
+adendo foram verificados por leitura direta no GitHub em
+2026-12-03 e faltavam na consolidação original.
+
+Para cada item: corrija o código/texto indicado, sem inventar
+comportamento novo onde o item pede apenas decisão de design.
+Onde o item está marcado como "decisão de design / narrativa",
+não "corrija" automaticamente — sinalize e aguarde definição,
+porque pode ser intencional.
+
+Correções que resolvem vários itens de uma vez (faça primeiro):
+  A) prepararCapitulo deve zerar também: seen, seen.paranoia,
+     pego_por, viu_mae, mae_no_sotao, sem_barulho e as flags de
+     puzzle do capítulo anterior. Ver itens 12, 13, 14 e 32.
+  B) Rechecar clara_oferta sempre que confianca_clara mudar,
+     não só dentro de talk_clara no Dia 3. Ver item 1.
+  C) Guardar ?cap=, window.__apocrifo e window.__irParaCapitulo
+     atrás de flag de teste/debug. Ver itens 5 e 62.
+  D) Dar variante por capítulo às interações base com objetos
+     (hoje reutilizam F2.* / TEXTOS_FASE2 em todos os capítulos)
+     ou, no mínimo, zerar seen por capítulo. Ver itens 10 e 11.
+  E) Validar save em load(): capítulo, cômodo, tipos, e dar
+     feedback quando o save estiver corrompido. Ver item 6.
+
+Correções a auditorias anteriores (já verificadas, NÃO são bugs):
+  - As conversas base com Clara/Mãe/Pai NÃO são reutilizadas depois
+    do Dia 1: talk_clara, talk_mae e talk_pai são sobrescritos em
+    d2, d3 e d4. O problema de contexto está nas interações com
+    OBJETOS e nos textos de NOITE, não nas conversas com NPCs.
+  - A cruz no cadeado do baú NÃO é contradição: é 1 dos 6 símbolos
+    distratores ['☾','✶','◉','△','✝','≈']; o código certo é
+    [0,2,3] = lua, olho, triângulo, que é a pista das caixas.
+  - O enigma do bilhete do relógio funciona: "primeiro o dia.
+    depois quantos à mesa" — dia 30 + 5 à mesa = código [3,0,5].
+  - As caixas "BEBÊ 1" e "BEBÊ 2" existem nos textos; o problema
+    não é faltar o Bebê 1, e sim o fio do gêmeo não ter payoff.
+    Ver item 20.
+
+================================================================
+ALTA GRAVIDADE (16 itens)
+================================================================
+
+[01] Final da Clara trava mesmo com a condição cumprida
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d3.js, js/data/roteiro/n3.js, js/data/puzzles.js
+clara_oferta só é setada dentro de talk_clara no Dia 3, quando
+confianca_clara >= PUZZLES.finais.confiancaDaClara (2). A foto
+rasgada (cr_desk) dá +1 de confiança, mas não recheca o limiar.
+Caminho: falar com a Clara em d3 com confiança 1, depois montar a
+foto com ela no quarto e chegar a 2. Na Noite 3, claraAbre nunca é
+chamado e o final Clara fica impossível mesmo com a condição ok.
+Correção sugerida: rechecar o limiar em toda mudança de confiança.
+
+[02] Ler documento inexistente trava o jogo para sempre
+Categoria: Técnica
+Arquivos: js/scenes/RoomScene.js, js/ui/ui.js
+ctx.read() faz: state.markDoc(id); await ui.reader.open(DOCS[id]);
+sem checar se o doc existe. Reader.open() acessa doc.title sem
+guarda. Se houver typo no id, lança TypeError, a Promise nunca
+resolve, reader.active fica true e isBusy() trava o jogo.
+main.js já tem a guarda (DOCS[id] && ...) — ctx.read não tem.
+
+[03] Arthur volta amarrado depois de se libertar
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+freePlayer() tira as cordas na tela (setTied(false)), mas não limpa
+a flag amarrado. Em create(), se roomId === 'basement' e a flag
+amarrado estiver setada, ele volta amarrado. Voltar ao porão ou
+recarregar o save depois de se libertar reverte a libertação.
+
+[04] Cartela de virada de capítulo atrás do fade preto
+Categoria: Técnica / UI
+Arquivos: js/ui/ui.js, style.css
+cartela() faz fade(1) e usa #ending (.screen, z-index 30), mas
+#fade tem z-index 40 e fica por cima até alguém chamar fade(0).
+O texto da virada de capítulo pode ficar invisível atrás do preto.
+
+[05] ?cap= quebra com valor inválido, vaza para o jogo normal
+     e se reaplica a cada reload
+Categoria: Sistemas / Técnica
+Arquivos: js/main.js, js/data/capitulos.js
+(a) ?cap=xyz: pularPara chama prepararCapitulo e depois acessa
+CAPITULOS[xyz].comeco — undefined, TypeError, jogo não começa.
+(b) Sem guarda de debug: ?cap=vigilia pula o jogo inteiro, apaga o
+save legítimo (clearSave()) e o estado pulado vira save "legítimo"
+porque RoomScene salva a cada cômodo.
+(c) O parâmetro fica na URL: F5 reexecuta o pulo e reseta o
+progresso para o início do capítulo.
+Extra: o setInterval que espera o TitleScene nunca morre se o
+título não ativar (ex.: Boot falhou).
+
+[06] Save corrompido / inválido: sem feedback e sem validação
+Categoria: Técnica / Sistemas
+Arquivos: js/systems/state.js, js/main.js
+hasSave() retorna true para save corrompido, então Continuar fica
+habilitado; load() retorna false em JSON inválido e o handler só
+retorna, sem mensagem. load() não valida cap contra os capítulos
+nem room contra ROOMS: save com room inexistente quebra
+RoomScene.create() em ROOMS[roomId] / room.props / room.lights.
+A chave é a mesma da demo (apocrifo_save_v1): um save da demo
+carrega no Nascimento como prologo/d1, com flags que o jogo novo
+nunca teria dado.
+
+[07] Nenhum $() tem guarda contra elemento ausente no HTML
+Categoria: Técnica
+Arquivos: js/ui/ui.js, js/main.js, js/scenes/BootScene.js, js/ui/touch.js
+_bindMenu($('title-menu')), $('volume').addEventListener,
+getElementById('btn-leve')/('btn-touch'), $('loading-fill'),
+document.getElementById('touch') — nenhum tem guarda. _bindMenu(null)
+lança em menu.addEventListener. Se faltar um id no HTML, o jogo
+quebra inteiro na inicialização.
+
+[08] Ronda da Mãe na Noite 1 não é aguardada nem cancelada
+Categoria: Sistemas
+Arquivos: js/data/roteiro/n1.js, js/scenes/RoomScene.js
+Em ba_armario: await ctx.wait(1200); rondaDaMae(ctx); — sem await
+(fire-and-forget). O único lugar que cancela a ronda é caught(),
+e mesmo assim só remove o timer principal, não o evento de passos
+(ver item 35). Se o jogador sair do banheiro ou deitar nos 6
+segundos (PUZZLES.ronda.segundosParaEsconder: 6) entre pegar o
+grampo e a Mãe chegar, a ronda dispara no cômodo errado ou no
+capítulo seguinte, com a Mãe spawnando onde o jogador estiver.
+
+[09] Sótão sem fósforo é softlock de conteúdo
+Categoria: Sistemas
+Arquivos: js/scenes/RoomScene.js, js/data/rooms.js,
+         js/data/roteiro/casa.js, js/data/roteiro/n2.js
+Cada fósforo dura 16s, 8 por caixa. No escuro sem luz, só as portas
+continuam interagíveis (_nearest pula tudo que não é door): caixas,
+baú, claraboia e viga somem. A reserva do fogão (kt_fogao_noite)
+funciona uma única vez (fosforos_fogao nunca é limpo). Em n3 nem
+existe o aviso "sem fósforos" (só N2.aoEntrar o tem) e o toast de
+"acabou" é suprimido ao entrar. Sem fósforo, o final Fuga fica
+impossível.
+
+[10] Calendário diz "Faltam quatro dias" em todos os capítulos
+Categoria: Narrativa / Contexto
+Arquivo: js/data/textos.js (F2.calendario), js/data/story.js (kt_calendar)
+Texto: "Começaram a riscar no dia que me trouxeram. Faltam quatro
+dias." kt_calendar não é sobrescrito em nenhum capítulo. Em n1
+faltam 3, em n3 falta 1, em d4 falta 1 — e continua dizendo 4.
+É o caso mais limpo do bug de contexto: errado em 7 dos 9 capítulos.
+
+[11] Objetos do Dia 1 reutilizados em d2/d3/d4 e nas noites,
+     sem variante por capítulo
+Categoria: Narrativa / Contexto / Sistemas
+Arquivos: js/data/story.js (INTERACTIONS), js/data/textos.js (F2.*)
+Só alguns ids são sobrescritos por capítulo. Todo o resto usa F2.*
+sempre: gr_window, gr_bed, gr_wardrobe, hw_photo_family,
+hw_sampler, hw_clock, kt_stove, kt_table, kt_jars, kt_fridge,
+lr_tv, lr_sofa, cr_bed, cr_shrine, cr_dollhouse.
+Exemplos: kt_stove diz "Uma panela enorme no fogo. Tá cheirando
+bem" de madrugada, quando ninguém cozinha. O bilhete da cadeira
+(F2.cadeira: "Jantar às nove. Use a Branca de algodão") continua
+lá em d2/d3/d4, inclusive no Dia 4 depois do banho, quando ele já
+está vestindo a roupa branca. A porta da frente diz "No primeiro
+dia eu bati nessa porta até minha mão sangrar" em n2/n3.
+Como seen nunca zera (item 12), porVez ainda mostra a ÚLTIMA
+versão do texto, não a primeira.
+
+[12] prepararCapitulo limpa só 8 flags; seen, paranoia e flags
+     de história persistem para sempre
+Categoria: Sistemas
+Arquivos: js/data/capitulos.js, js/systems/state.js
+prepararCapitulo limpa só: ending, pai_moved, fora_mae, fora_pai,
+fora_clara, alcapao_aberto, porta_quarto_aberta, claraboia_aberta.
+Não limpa: seen inteiro, notebook_found, relogio_aberto,
+porao_aberto, pista_subsolo, tentou_porta, books_all, cordas,
+amarrado, grampo_pego, ralo_puxado, bau_aberto, fita_cortada,
+caixinha_aberta, foto_montada, vara_pega, pe_de_cabra_pego,
+lencois_pegos, fosforos_pegos, comprimidos_feitos, jantar_d2/d3/d4,
+viu_mae, mae_no_sotao, sem_barulho, nao_comeu, pego_n1/n2/n3.
+Consequências: interações de "primeira vez" mostram texto do Dia 1
+nos dias seguintes; countSeen('gr_') fica >= 5 para sempre depois
+do Dia 1; e alcapao_aberto/claraboia_aberta SÃO apagados a cada
+virada, então o alçapão precisa ser reaberto com o puzzle da
+cordinha em n2 e de novo em n3, sem explicação narrativa.
+
+[13] A foto do corredor muda de conteúdo, sem comentário nem payoff
+Categoria: Narrativa
+Arquivos: js/data/textos.js (photo_vigil), js/data/textos/puzzles.js (foto.montou)
+Foto do corredor: "um berço vazio" / "vigília — primeira noite.
+(não veio)". Foto montada: "A mesma foto do corredor. Só que nessa
+o berço não tá vazio." O texto diz que é a MESMA foto, com o berço
+vazio numa e ocupado na outra. Se é pista sobrenatural, o jogo
+nunca comenta a impossibilidade; se é erro de continuidade, é erro.
+Em nenhum dos dois casos há payoff.
+
+[14] O gêmeo morto: fio central empilhado por 3 capítulos, sem payoff
+Categoria: Narrativa
+Arquivos: js/data/textos/casa.js, dia2.js, dia3.js, noite1.js,
+         js/data/textos/puzzles.js
+Evidências empilhadas: pulseiras "RN de Nathália — 1 — menina" e
+"— 2 — menino" ("A segunda foi cortada com tesoura"); "Dois bebês.
+Ela teve dois."; Clara: "Esse era ele. Aí um dia ele parou de
+chorar."; Mãe: aniversário "deles. Dos dois" e "Lembro do barulho
+que fez."; registros: "O menino foi devolvido."; caixas "BEBÊ 1" e
+"BEBÊ 2" com roupinha de menino, sangue seco e chupeta mordida até
+rasgar. O jogo nunca responde: como ele morreu, o que foi o
+barulho, quem é "o menino devolvido", nem se BEBÊ 2 é o gêmeo.
+Decisão de design/narrativa — não corrigir automaticamente.
+
+[15] A Mãe enforcada no sótão não tem setup nem reação
+Categoria: Narrativa
+Arquivos: js/data/rooms.js (prop mae_pendurada),
+         js/data/textos/noite3.js, js/data/roteiro/casa.js (at_mae)
+O texto só diz: "Os pés dela estão descalços. Um chinelo caiu no
+chão" / "Ela quieta. Bem quietinha." Nunca diz que ela está morta,
+enforcada, quando ou por quê. A única prévia é uma fala da Noite 1
+("se eu ficar bem quietinha, ele me leva também"). Arthur reage só
+com "Não volto pra aquela cama" — sem choque, sem uma linha sobre
+a morte dela. O final Fuga confirma ("No sótão, encontraram uma
+mulher") também sem detalhe.
+Decisão de design/narrativa — não corrigir automaticamente.
+
+[16] Leo: policial sem setup e sem payoff
+Categoria: Narrativa
+Arquivos: js/data/personagens.js, js/data/textos/dia4.js,
+         js/data/roteiro/vigilia.js
+"Leo" / "polícia" não aparecem em nenhum texto ou roteiro antes da
+vigília. Ninguém investiga a casa, ninguém sente falta do Arthur.
+Leo sabe o nome do Arthur, entra sozinho, sem reforço, e o Pai diz
+"Você chegou bem na hora" sem explicar se era esperado ou
+coincidência. Ele nunca é ligado ao Leonardo do ARG (leonardo.git):
+se é a mesma pessoa, o jogo não estabelece; se não é, há dois
+policiais Leo/Leonardo no mesmo universo sem distinção. Em
+personagens.js ele está marcado como PROVISÓRIO (desenho do Pai
+clareado) e sem retratos.
+Decisão de design/narrativa — não corrigir automaticamente.
+
+================================================================
+MÉDIA GRAVIDADE (39 itens)
+================================================================
+
+[17] Confiança da Clara pode negativar e ficar inalcançável
+Categoria: Sistemas
+Arquivos: js/data/roteiro/comum.js (pegoDeNoite), js/data/puzzles.js
+Ser pego de noite dá -1 sem piso em 0. Máximo ganhável: 3. Pego em
+n1 e n2, mesmo jogando perfeito em d2/d3, o teto é 1 — abaixo dos
+2 exigidos. O jogo nunca avisa que o final Clara já ficou
+impossível naquela run.
+
+[18] pularPara (?cap=) gera um estado que o jogo normal nunca teria
+Categoria: Sistemas
+Arquivo: js/data/capitulos.js
+pego_por é sempre 'mae' (falas que dependem de quem pegou caem
+sempre no ramo "mãe"); pular para d2 já dá grampo; pular para d3
+dá pe_de_cabra e lencois sem os puzzles; não seta falou_clara_d3,
+porao_aberto, books_all, nao_comeu, viu_mae etc. Um save feito a
+partir desse pulo herda as lacunas.
+
+[19] Paranoia fica permanentemente mais rápida
+Categoria: Sistemas
+Arquivo: js/scenes/RoomScene.js
+intensity = min(1, seen.paranoia / 8) e seen.paranoia nunca zera.
+Depois de 8 eventos, intensity fica em 1 para o resto do jogo.
+No Dia 4, cuja base já é rápida (25s), os eventos fortes disparam
+a cada ~12–24 segundos.
+
+[20] dormir() e portaComGrampo() usam sempre os textos da
+     Noite 1 / Noite 2
+Categoria: Sistemas / Narrativa
+Arquivo: js/data/roteiro/comum.js
+dormir() usa N1.dormir ("Deitar e fingir que dormiu?" / "Fechei os
+olhos. Não dormi.") em n1, n2 e n3. portaComGrampo() usa N2.porta
+em n2 e n3. Os textos são genéricos o bastante para não quebrar,
+mas não há nenhuma variante por noite.
+
+[21] pego_por nunca é atualizado depois do prólogo
+Categoria: Sistemas
+Arquivos: js/data/story.js, js/data/roteiro/comum.js
+pegoDeNoite seta pego_n1/n2/n3 (flag que nenhum arquivo lê), mas
+não atualiza pego_por. Se o Pai pegar o Arthur em n1/n2/n3, a
+conversa com o Pai no dia seguinte ainda usa quem pegou no
+prólogo. "Ser pego" não tem consequência narrativa além do -1 de
+confiança.
+
+[22] Jantar por contagem de interações: spam de cliques vira o dia
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d2.js, d3.js, d4.js, js/data/story.js
+contarHora incrementa a cada interação, sem deduplicação: 18
+cliques em qualquer coisa (até no mesmo objeto) disparam o jantar
+(10 em d4). Em d3, isso pode virar a noite sem pe_de_cabra e sem
+lencois — itens que só existem em d3 — e o final Fuga fica
+impossível sem aviso. O depois() também roda após interações que
+falharam ou desistiram de puzzle.
+
+[23] Virada de capítulo salva no cômodo antigo
+Categoria: Sistemas
+Arquivos: js/data/roteiro/comum.js (virada), js/main.js,
+         js/scenes/RoomScene.js
+virada() chama prepararCapitulo, depois save(), e só depois goto.
+O save fica com cap novo e room velho. Fechar o jogo durante a
+cartela/intro e dar Continuar abre o capítulo novo no cômodo
+velho, com a intro rodando no lugar errado. RoomScene.create()
+também salva a cada entrada de cômodo, congelando estados no meio
+de uma cena.
+
+[24] Intro seta a flag antes de rodar; aoEntrar do cômodo inicial
+     é perdido
+Categoria: Sistemas
+Arquivo: js/data/story.js
+EVENTS.intro seta intro_<cap> antes de rodar a intro: sair no meio
+faz o jogo considerar a intro feita. Em entrada com intro: true,
+aoEntrar nem é chamado; no wrapper, quando a intro ainda não
+rodou, o return pula o aoEntrar daquele cômodo.
+
+[25] Pai no sub-basement na manhã do Dia 3 é invisível
+Categoria: Sistemas / Narrativa
+Arquivos: js/data/rotina.js, js/data/roteiro/casa.js, js/data/rooms.js
+ROTINA.d3.manha coloca o Pai em sub_basement ("preparando a sala"),
+mas LUGARES só tem posição do Pai em livingroom e kitchen, e
+sub_basement não tem campo npcs. paiLaEmbaixo() diz que ele está
+lá, mas nenhum NPC aparece. O bloqueio do buraco em d3 é feito à
+mão (spawn manual), não pela rotina. Rotina e renderização divergem.
+
+[26] door_unlocked é resetado para !noite() a cada capítulo
+Categoria: Sistemas
+Arquivos: js/data/capitulos.js, js/data/rotina.js, js/data/story.js
+O flag significa "a Clara destrancou a porta do quarto no Dia 1",
+mas prepararCapitulo o força para true de dia e false de noite em
+todos os capítulos. Há dois flags para a mesma porta
+(door_unlocked e porta_quarto_aberta), com semânticas diferentes.
+Se um save/teste deixar door_unlocked true em d1, a visita da
+Clara (claraVisit) pode nunca acontecer por esse caminho.
+
+[27] Banho do Dia 4 não pode ser perdido
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d4.js, js/ui/minigames.js (_respirar)
+aoSerOuvido sempre retorna false, então respirar durante o perigo
+("ELA ESTÁ SEGURANDO") ou ficar sem ar nunca fecha como 'ouvido'.
+O único jeito de não dar 'ok' é apertar Esc. Indicador de perigo,
+texto semAr e perigoDura não têm consequência mecânica.
+
+[28] Correias da vigília: 40 acertos em 9s, contador só mostra 20
+Categoria: Sistemas / UI
+Arquivos: js/data/puzzles.js, js/ui/minigames.js (_mira),
+         js/data/roteiro/vigilia.js
+correias: 40 acertos em 9 segundos (~4,4/s, faixa de 12%). O
+comentário diz "não tem como vencer" e vigilia.js ignora o
+resultado — a impossibilidade é intencional. Mas a UI não comunica
+isso: o contador trava em 20 bolinhas, sem total, e o jogador não
+sabe se está perto ou se é roteiro.
+
+[29] Paranoia sem filtro de cômodo a partir de n1
+Categoria: Sistemas
+Arquivos: js/data/story.js (PARANOIA), js/data/paranoia.js
+A partir de n1, o único filtro por cômodo é o da TV. sangue,
+pessoa, chamado, respiracao, aparicao e tremor podem disparar no
+banheiro, no sótão escuro e no quarto dos pais — inclusive pessoa
+(spawn de NPC eco no sótão às escuras) e chamado (diálogo que trava
+o movimento até avançar). Em prologo/d1, a lista eventos de
+paranoia.js é ignorada: vale o pool por cômodo de story.js, e o
+evento 'tv' de d1 é código morto fora da sala.
+
+[30] error() nunca some
+Categoria: Técnica / UI
+Arquivo: js/ui/ui.js
+error(msg) mostra #error e nenhum arquivo tem hideError/clearError.
+Um erro transitório (ex.: asset faltando no Boot) deixa o banner
+na tela pela sessão inteira.
+
+[31] RoomScene.create() assume props/lights/interactables/start
+     sem guarda
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+for (const p of room.props), room.lights.map(...), for (const it
+of room.interactables), room.start — se um cômodo em rooms.js
+esquecer um campo (ou roomId for inválido), o jogo quebra na
+entrada do cômodo, sem mensagem tratada.
+
+[32] fase: 1 só vale para o prólogo, apesar de fase1 = "é noite"
+Categoria: Técnica / Sistemas
+Arquivo: js/scenes/RoomScene.js (_active)
+if (it.fase === 1) return st.cap === 'prologo'; — mas setCap()
+define flags.fase1 = noite() para n1, n2, n3 e vigilia. Um
+interagível copiado da demo com fase: 1 some nas outras noites
+sem aviso. É o mesmo padrão do bug de contexto dos itens 10/11.
+
+[33] setCap() do contexto não atualiza this.fase1 nem reconstrói
+     o cômodo
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setCap() atualiza state, scene.noite e furtivo, mas this.fase1
+fica com o valor antigo e props/lights/ambience/npcs (fotografados
+em create() com o capítulo antigo, inclusive a variante porCap)
+não mudam até trocar de cômodo.
+
+[34] setPhase2() é resíduo da demo e força o capítulo para d1
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setPhase2: () => { state.setCap('d1'); ... } — se algum roteiro
+ainda chamar, reseta o capítulo para d1 no meio de n2/d3/etc.
+Verificar se ainda é chamado; se for código morto, remover.
+
+[35] caught() não para os passos da ronda
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+iniciarRonda() cria dois timers (passos, com repeat, e o timer
+principal). caught() remove só o timer principal: o som de passos
+continua tocando durante o script de captura.
+
+[36] Áudio sem fallback: sons e ambientes somem em silêncio
+Categoria: Técnica
+Arquivo: js/systems/audio.js, js/data/audioManifest.js
+O mapa synth de play() só cobre parte dos sons: faltam door_close,
+creak e book, entre outros. playAmbient() só tem maker para
+amb_rain, amb_house, amb_fridge, amb_fire, amb_choir, amb_clock e
+music_title: amb_boil e amb_vigilia não têm. Se o arquivo falhar,
+o som/ambiente some sem aviso. _loadFiles() ainda descarta o erro
+e deixa volumes[name] indefinido quando todos os arquivos de um
+som falham.
+
+[37] Inventário só mostra 5 itens e corta o resto sem aviso
+Categoria: Técnica / UI
+Arquivo: js/ui/ui.js
+setInventory() usa slots = 5 e items.slice(0, 5). Dá para carregar
+mais de 5 ao mesmo tempo (fosforos, grampo, vara, pe_de_cabra,
+lencois, key, molho). Do 6º em diante fica invisível no HUD, sem
+indicador de overflow.
+
+[38] Ícone chave_pequena não existe no manifesto nem é pré-carregado
+Categoria: Técnica / Assets
+Arquivos: js/ui/ui.js, js/assets.js, js/scenes/BootScene.js
+ITEM_ICONS mapeia key -> 'chave_pequena', mas não há chave_pequena
+em props/BACKGROUNDS/efeitos de assets.js. Os ícones vivem em
+assets/interface/itens/ e não são carregados pelo BootScene. Um
+<img> quebrado aparece no HUD, sem onerror/fallback.
+
+[39] Texturas tex_* são obrigatórias, mas não estão no manifesto
+Categoria: Técnica / Assets
+Arquivo: js/scenes/BootScene.js
+sujeira_parede, veios_piso e manchas_piso são carregadas como
+tex_* fora de IMAGE_ASSETS e fora de optional. Se uma faltar, vai
+para failed, dispara o erro de arquivos e recebe placeholder
+genérico de 64x160 — tamanho errado para textura de parede/piso.
+
+[40] Segundo walkTo() deixa a Promise anterior pendurada
+Categoria: Técnica
+Arquivos: js/entities/Player.js, js/entities/Npc.js
+walkTo() guarda { x, y, resolve } em autoTarget/walking. Chamar de
+novo antes do primeiro terminar sobrescreve e descarta o resolve
+anterior: o await do roteiro nunca retorna e runScript() fica com
+locked incrementado para sempre. Vale também para walkNpc() e
+walkPlayer() do contexto.
+
+[41] flash()/tela()/darken() durante troca de cena prendem o script
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+Essas funções resolvem a Promise via delayedCall/tween da cena. Se
+goto()/scene.start acontecer no meio, o timer/tween é destruído
+com a cena, r() nunca é chamado e o script fica preso com locked.
+
+[42] minigames.abrir() com nome inválido quebra sem resolver
+Categoria: Técnica
+Arquivo: js/ui/minigames.js
+this.ativo = this[`_${nome}`](opcoes); — sem checar se o método
+existe. Typo no nome lança TypeError, a Promise nunca resolve, a
+caixinha fica visível com título vazio e o jogo trava no minigame.
+
+[43] Minigame do relógio ignora aoErrar() e usa mensagem fixa
+Categoria: Técnica
+Arquivo: js/ui/minigames.js (_relogio vs _mira/_puxar)
+_relogio faz aoErrar?.() e continua, mesmo se retornar true
+(barulho demais) — nunca fecha como 'ouvido', diferente de _mira e
+_puxar. E usa T.relogio?.errou fixo, não o texto customizado
+(this.tx.errou), então com textos customizados a mensagem é a errada.
+
+[44] Y do jogador é limitado por um WALK global, não pelo cômodo
+Categoria: Técnica
+Arquivo: js/entities/Player.js
+x usa os bounds do cômodo, mas y usa Phaser.Math.Clamp com
+WALK.yMin/WALK.yMax globais de rooms.js. Se um cômodo tiver faixa
+vertical diferente, o Arthur anda para fora do fundo ou fica preso
+antes da parede.
+
+[45] Porta da frente: 3 fechaduras no Dia 1, 5 trancas no Dia 4
+Categoria: Narrativa
+Arquivos: js/data/textos.js, js/data/textos/dia4.js, noite3.js
+Dia 1: "Três fechaduras e uma corrente." Dia 4: "Cinco trancas.
+Todas fechadas." Noite 3: a Clara abre "as cinco" com "a chave do
+papai" (singular). Nenhum texto explica a troca de 3 para 5.
+
+[46] Mãe diz "A porta tá aberta" no Dia 4; a porta diz o contrário
+Categoria: Narrativa
+Arquivo: js/data/textos/dia4.js
+acorda: "Pode andar pela casa. A porta tá aberta." No mesmo
+capítulo, portaDaFrente: "Cinco trancas. Todas fechadas." Pode ser
+a porta do quarto, mas o jogo nunca desambigua.
+
+[47] Pai revela o nome da Mãe (Nathália) no Dia 1, sem reação
+Categoria: Narrativa
+Arquivo: js/data/textos.js (F2.conversaPai)
+"Pai: Nathália disse que você andou sonâmbulo." — no Dia 1, o Pai
+usa o nome casualmente, o Arthur não reage ("quem é Nathália?") e
+o jogador só aprende o nome 2 capítulos depois, pelo armário do
+banheiro (n1) e pelas pulseiras (d2). O vazamento só ocorre se
+quem pegou o Arthur no prólogo NÃO foi o Pai.
+
+[48] Três fios de datas sem conexão
+Categoria: Narrativa
+Arquivos: js/data/textos.js, js/data/textos/noite1.js
+Aniversário do Arthur (o Pai pergunta a data no diário da Clara),
+aniversário dos gêmeos ("Semana que vem era aniversário deles") e
+o dia 30 circulado no calendário: nenhum texto conecta os três, e
+o jogo nunca ancora o mês. Se o dia 30 é o aniversário dos gêmeos,
+o jogo não diz. Decisão de design/narrativa.
+
+[49] "A carne" da viga e "algo grande embaixo": dois mistérios
+     sem resposta e sem conexão
+Categoria: Narrativa
+Arquivos: js/data/textos/casa.js (sotao.carne),
+         js/data/textos/noite2.js, js/data/paranoia.js (tremor)
+A carne na viga do sótão está quente e pulsa; na Noite 2 "alguma
+coisa se mexe. Grande" no sótão. A paranoia fala de "algo grande
+se mexendo embaixo" (tremor, já em n3/d4). São dois "algos grandes"
+em lugares opostos (sótão, em cima; subsolo, embaixo), nunca
+explicados nem conectados. Decisão de design/narrativa.
+
+[50] Adão já aparece antes de nascer
+Categoria: Narrativa / Lore
+Arquivos: js/data/story.js (PARANOIA aparicao),
+         js/data/textos.js (sussurros), js/data/textos/dia4.js
+Paranoia mostra um relance visível do Adão em n3/d4; o sussurro diz
+"ele cabe em você"; a vigília descreve o nascimento como "alguma
+coisa grande demais passando por um lugar pequeno demais".
+universo.md (regra 5) diz "Adão ainda não nasceu" e deixa em aberto
+como ele existe antes de nascer e por que Arthur é necessário. O
+jogo responde implicitamente (ele está dentro do Arthur e nasce
+através dele) sem apresentar isso como revelação. Atenuante: a
+paranoia é definida como coisas que "talvez não existam" — mas o
+texto da vigília não é paranoia, é a cena final.
+
+[51] Leo é devorado e ninguém menciona
+Categoria: Narrativa
+Arquivos: js/data/textos/dia4.js (leoEscuro), js/data/textos/finais.js
+"Um tiro. Outro. Depois, só o barulho de gente comendo." Quem come
+quem não é dito. O final verdadeiro só diz "Não sobrou ninguém" —
+sem corpo, sem tiro, sem consequência para o Leo.
+
+[52] Quatro cultistas surgem do nada na vigília
+Categoria: Narrativa
+Arquivo: js/data/roteiro/vigilia.js
+CULTISTAS = ['c1','c2','c3','c4'], "gente de branco sentada em
+volta, cantando baixinho" — sem nome, sem chegada, sem introdução.
+A porta da frente estava trancada até o Leo arrombá-la. Atenuante:
+os registros ("Cinco à mesa", "Seis à mesa") implicam participantes
+além da família em vigílias passadas — mas não a chegada deles
+naquela noite.
+
+[53] Clara morre fora de cena, sem uma linha
+Categoria: Narrativa
+Arquivos: js/data/textos/dia4.js, js/data/roteiro/vigilia.js,
+         js/data/textos/finais.js
+Clara promete "Eu vou estar lá. Do seu lado", está na vigília
+(LUGARES a coloca na sala), sua última fala é "Vocês prometeram
+que não iam machucar ele" — e depois some. Nenhum texto registra a
+morte dela, nenhuma reação do Arthur. A Mãe, na vigília, também só
+diz "(...)".
+
+[54] Final Fuga: a família some da noite para o dia, sem explicação
+Categoria: Narrativa
+Arquivo: js/data/textos/finais.js (fuga)
+"A polícia foi até a casa no dia seguinte. Estava vazia. A família
+nunca foi encontrada." Arthur foge na Noite 3 e a vigília seria na
+noite seguinte: a família some antes dela, sem explicação, e a
+casa já estar vazia no Dia 4 esvazia a contagem regressiva nesse
+caminho.
+
+[55] Quem destrancou a porta na Noite 1? Fio solto
+Categoria: Narrativa
+Arquivos: js/data/textos/noite1.js, noite2.js
+Noite 1: "A porta abre um palmo. Alguém destrancou. E foi embora."
+Noite 2 confirma: "Hoje ninguém destrancou nada." O jogo nunca
+revela quem foi. Na Noite 3 é a Clara, com a chave do Pai — mas a
+Noite 1 fica sem resposta. Decisão de design/narrativa.
+
+================================================================
+BAIXA GRAVIDADE / OBSERVAÇÕES (33 itens)
+================================================================
+
+[56] Grampo "quebrou" não quebra; falhas de puzzle não custam nada
+Categoria: Sistemas
+Arquivos: js/ui/minigames.js (_grampo), js/data/roteiro/comum.js,
+         js/data/roteiro/casa.js
+Quando o grampo "quebra", portaComGrampo só mostra o texto: o item
+continua no inventário, sem flag, e o minigame recomeça zerado. O
+mesmo vale para 'caiu' (puzzles de firmeza) e 'desistiu': nenhum
+consome item, tempo ou chance. Evita softlock, mas as falas de
+falha mentem e a tensão some.
+
+[57] Puzzles firme não fazem barulho à noite
+Categoria: Sistemas
+Arquivos: js/data/roteiro/comum.js (puzzle), js/data/puzzles.js,
+         js/ui/minigames.js (_firme)
+Nenhum puzzle firme (cabides, prateleira, descer) define
+barulhoAoSair, então aoSair fica undefined: errar no descer (n3,
+fuga pelo telhado) nunca enche a barra de barulho nem chama
+ninguém — só conta erros até 'caiu'. O mesmo padrão vale para
+barulhoAoEntortar do grampo, que puzzle() não mapeia.
+
+[58] Easter egg da Mãe no sótão: viu_mae persiste e a contagem
+     de conversas é generosa demais
+Categoria: Sistemas
+Arquivos: js/data/roteiro/casa.js, js/data/puzzles.js, js/data/story.js
+maeNoSotao exige ter falado com a Mãe em d1, d2 e d3
+(diasFalandoComAMae) + pe_de_cabra + lencois em n3. Problemas:
+viu_mae e mae_no_sotao não são limpos por prepararCapitulo — ser
+pego depois de ver a Mãe leva viu_mae para d4/vigília sem efeito e
+o final Fuga comAMae se perde; falou_mae_d2 é setado mesmo na
+conversa da cozinha (que pula a conversa completa) e falou_mae_d3
+é setado antes da conversa, então conversa recusada/interrompida
+também conta para o easter egg.
+
+[59] Conversa com a Mãe no Dia 2 à tarde bloqueia o puzzle dos
+     comprimidos, sem aviso
+Categoria: Sistemas
+Arquivo: js/data/roteiro/d2.js (talk_mae)
+À tarde a Mãe está na cozinha e a conversa vira só "Tô fazendo a
+janta", sem a pergunta e sem o puzzle dos comprimidos. Quem perder
+a manhã (Mãe no quarto dos pais) perde o puzzle naquele dia, sem
+outra chance e sem o jogo dizer isso. É opcional — não é softlock.
+
+[60] Fósforos e vara no Dia 2 dependem de a Mãe não estar olhando,
+     sem o jogo explicar a espera
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d2.js, js/data/roteiro/casa.js
+De manhã a Mãe está no quarto dos pais: a cozinha está livre para
+os fósforos, mas o guarda-roupa (vara) está bloqueado; à tarde
+inverte. A troca depende de contarHora (7 interações), que não é
+explicada — só há o toast "A luz mudou de lado. Já é de tarde"
+depois do fato.
+
+[61] window.__apocrifo e window.__irParaCapitulo expõem tudo
+Categoria: Sistemas / Técnica
+Arquivo: js/main.js
+Sem guarda de ambiente/debug: qualquer jogador abre o console,
+chama __irParaCapitulo('vigilia'), muda flags e dá itens. Junto
+com o ?cap= (item 05) e as páginas tools/testar_*.html no repo,
+não há separação entre ferramental de teste e build do jogador.
+
+[62] caught() sem vigia cai sempre na Mãe
+Categoria: Sistemas
+Arquivos: js/scenes/RoomScene.js, js/data/rooms.js
+who = by || room.vigia || 'mae'. guestroom, clara_room e
+sub_basement não definem vigia: ser pego por barulho no quarto de
+hóspedes ou no quarto da Clara sempre invoca a Mãe, mesmo que ela
+esteja em outro cômodo pela rotina. O vigia é por cômodo, não por
+capítulo/hora — outra falta de contexto.
+
+[63] Passagem para a sala de baixo some no Dia 4 e na Noite 3
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (basement, bs_buraco)
+O comentário diz "Dia 3 em diante", mas bs_buraco só existe em
+caps ['d3','vigilia']. Se o Arthur passar pelo porão em d4/n3, a
+parede já aberta não tem passagem — regressão de estado.
+
+[64] Escada do porão só existe no prólogo, no Dia 3 e na vigília
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (basement)
+bs_stairs tem fase: 1 e bs_escada tem caps ['d3','vigilia']: não há
+saída do porão para a cozinha em d1, n1, d2, n2, n3 nem d4. Se
+alguma cena do Dia 4 colocar o Arthur no porão, ele fica sem saída.
+
+[65] Portas do banheiro e do quarto dos pais sem restrição de
+     capítulo
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (hallway)
+hw_door_bath e hw_door_pais têm fases [1,2] e nenhum caps: existem
+em todos os capítulos, incluindo prólogo e Dia 1, embora o próprio
+arquivo as marque como conteúdo do "jogo completo". Se story.js
+não bloquear, dá para entrar antes da hora, com berço e ralo já lá.
+O mesmo vale para os interiores dos dois cômodos.
+
+[66] Alçapão do sótão inacessível no Dia 4 e na vigília
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (hallway, hw_alcapao)
+caps ['n1','d2','n2','d3','n3']: sem sótão em d4/vigília. Pode ser
+intencional (o final é na sala de baixo), mas conflita com o
+easter egg da Mãe no sótão se ele for esperado no final.
+
+[67] Número de vigílias passadas não fecha
+Categoria: Narrativa
+Arquivos: js/data/textos.js (notebook), js/data/textos/casa.js (registros)
+O caderno fala em 2 vigílias ("1ª vigília: não veio. 2ª vigília:
+não veio"); os registros mostram ao menos 3, com 5, 6 e 4 pessoas
+à mesa, sem datas para ordenar nem reconciliar.
+
+[68] Final verdadeiro inventa "quatro da manhã" e "descalço"
+Categoria: Narrativa
+Arquivo: js/data/textos/finais.js (verdadeiro)
+"Arthur saiu pela porta da frente às quatro da manhã. Estava
+descalço, de branco" — não há relógio, hora nem cena em que ele
+perca os sapatos na vigília. Detalhes inventados no cartão final.
+
+[69] Final Clara muda a voz narrativa e inventa onde Arthur morava
+Categoria: Narrativa
+Arquivo: js/data/textos/finais.js (clara)
+Os outros finais são em terceira pessoa; só o da Clara vira
+primeira pessoa: "Eu moro no quinto andar." É também a primeira
+informação sobre onde o Arthur morava (apartamento), sem setup. A
+insinuação final (alguém o observa pela janela) não tem payoff.
+
+[70] Promessa da Clara no Dia 3 depende de promessa que pode não
+     ter existido
+Categoria: Narrativa
+Arquivos: js/data/textos/dia2.js, dia3.js
+Clara só promete "Amanhã eu te mostro uma coisa" na SEGUNDA
+conversa do Dia 2. O Dia 3 abre com "Lembra que eu falei que ia te
+mostrar uma coisa?" sem checar se essa conversa aconteceu. Quem
+falou com ela uma vez só (ou nunca) em d2 ouve uma cobrança de algo
+que ela nunca disse naquela run.
+
+[71] Dia 4 repete conversas idênticas; comprimidos "cuspidos"
+     nunca foram mostrados
+Categoria: Narrativa
+Arquivos: js/data/roteiro/d4.js, js/data/textos/noite2.js,
+         js/data/textos.js (F2.criadoMudo)
+Em d4, talk_clara/mae/pai usam as falas direto, sem porVez nem
+variante: falar duas vezes repete tudo verbatim. E "Os comprimidos
+eu cuspi" (n2) nunca teve cena de tomar/cuspir; o criado-mudo
+continua mostrando "dois comprimidos" toda manhã, sem comentário.
+
+[72] Resposta do relógio (9:00) tem pista fraca
+Categoria: Narrativa / Puzzle
+Arquivos: js/data/puzzles.js (relogio: hora 9, minuto 0),
+         js/data/textos.js (F2.cadeira)
+A única pista para 9:00 é a palavra "nove" no bilhete da cadeira
+("Jantar às nove"). Nada enquadra isso como instrução de relógio —
+o jogador precisa adivinhar que a hora do jantar é a hora do relógio.
+
+[73] "Ele disse que passa" / "Ele" ambíguo
+Categoria: Narrativa (observação)
+Arquivo: js/data/textos/dia2.js (conversaMae)
+"Mas daqui a três dias passa. Ele disse que passa." — "Ele" pode
+ser o Pai ou o Adão, e o jogo nunca desambigua. Soma-se a outros
+"Ele" sem referente claro ("Que Ele encontre a casa pronta",
+bordado; "Ele precisa de alguém", Clara na Noite 3). Pode ser
+ambiguidade proposital.
+
+[74] Som de passo de concreto usa som de cerâmica
+Categoria: Técnica
+Arquivo: js/entities/Player.js
+onPasso toca step_wood se o piso for wood, step_tile para todo o
+resto — mas concrete (porão) tem taxa de barulho própria em
+NOISE_RATE. Inconsistência som x mecânica.
+
+[75] Fósforo novo gasto a cada entrada no cômodo escuro
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js (_criarBreu / _acenderFosforo)
+Entrar no sótão (ou voltar a ele) sempre consome um fósforo novo,
+mesmo que o anterior ainda estivesse aceso ao sair. O tempo
+restante não persiste entre cômodos.
+
+[76] useDoor() usa setTimeout do navegador para o som da porta
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setTimeout(() => audio.play('door_close'), 650) sobrevive à troca
+de cena: o som toca já no cômodo novo (e toca mesmo se pausar/sair).
+Deveria ser scene.time.delayedCall.
+
+[77] fantasma() tem temporização inconsistente
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+O tween com yoyo dura entra+fica+entra, mas o delayedCall usa
+entra+fica+sai+50. Se sai != entra, um dos dois destrói a imagem e
+resolve a Promise antes da hora — dupla destruição/resolução.
+
+[78] Controles de toque ficam visíveis sobre a pausa
+Categoria: Técnica / UI
+Arquivos: style.css, js/ui/ui.js
+show()/hide() calculam screenOpen só com title/ending/loading — a
+pausa não entra. Com toque ligado, os botões (z-index 60) ficam
+visíveis sobre o menu de pausa (z-index 30).
+
+[79] Dialogue.choose() com lista vazia e _pick() sem guarda
+Categoria: Técnica
+Arquivo: js/ui/ui.js
+Com options = [], Esc chama _pick(-1); _pick usa choiceResolve sem
+checar se é nulo — duplo clique/Enter após a escolha pode lançar.
+
+[80] Posição da janela acesa no título é fixa e frágil
+Categoria: Técnica
+Arquivo: js/scenes/TitleScene.js
+JANELA = { x: 0.609, y: 0.415 } em coordenadas relativas ao PNG
+title_bg. Se a arte do título for refeita, o brilho pisca no lugar
+errado sem nenhum aviso.
+
+[81] Nomes de áudio que pedem verificação na árvore do repo
+Categoria: Técnica / Assets
+Arquivo: js/data/audioManifest.js
+canto aponta para canto_2.wav (só existe _2, sem _1 — renomeado ou
+faltando?); amb_choir aponta para amb_porao.ogg; music_title
+reutiliza amb_casa.ogg, o mesmo arquivo de amb_house. Verificar
+existência e nome exato desses arquivos na árvore.
+
+[82] NPC vira para o Arthur só pela distância em X
+Categoria: Técnica
+Arquivo: js/entities/Npc.js
+lookAtPlayer compara só Math.abs(player.x - this.x): um NPC no
+fundo do cômodo vira para o Arthur a 500px de distância vertical.
+
+[83] Leo e cultista sem retratos; Personagem não protege id inválido
+Categoria: Técnica
+Arquivos: js/data/personagens.js, js/entities/Personagem.js
+leo e cultista têm retratos: {} (o diálogo fica sem retrato, ok).
+Mas spawnNpc() com type inexistente deixa dados undefined e
+atualizar() quebra em d.jeitoDeAndar; alturaDe(id) também não
+checa PERSONAGENS[id].
+
+[84] Botões de toque pequenos em celular em pé
+Categoria: Técnica / UI
+Arquivo: style.css
+#touch button usa 7.5cqw; como o stage é 16:9, em celular em pé o
+botão fica com ~28px num telefone de 375px, abaixo do alvo de toque
+confortável. Sem media query para retrato no trecho lido.
+
+[85] unlock() de áudio fora de gesto pode deixar o jogo em silêncio
+Categoria: Técnica
+Arquivo: js/systems/audio.js, js/main.js
+irParaCapitulo() chama audio.unlock() ao carregar ?cap=, sem
+clique. Pela política de autoplay, o AudioContext pode ficar
+suspended até o primeiro gesto, e os ambientes só tocam depois —
+o jogador entra no capítulo em silêncio até clicar.
+
+[86] Dia 4 sem variação de rotina (manhã = tarde)
+Categoria: Narrativa / Estrutura (observação)
+Arquivo: js/data/rotina.js
+d4 tem manha e tarde idênticas, diferente de d2/d3. Pode ser
+intencional (último dia, todos parados; banho e jantar são
+roteirizados), mas vale confirmar que não é tabela incompleta.
+
+[87] Comentário de puzzles.js comprime "Dia 4" e "vigília"
+Categoria: Estrutura (observação)
+Arquivo: js/data/puzzles.js
+O cabeçalho trata "Dia 4 vigília" como uma coisa só, mas são
+capítulos distintos, com puzzles próprios (respirarBanho/cuspir em
+d4, correias na vigília). Só um comentário, mas documenta a
+estrutura errada e pode confundir quem for mexer nos finais.
+
+[88] Mãe no banheiro na Noite 1 só existe via roteiro
+Categoria: Narrativa / Estrutura (observação)
+Arquivos: js/data/puzzles.js (respirarBox), js/data/rotina.js,
+         js/data/rooms.js (bathroom)
+A rotina retorna null à noite e o bathroom não tem campo npcs: a
+presença da Mãe no banheiro em n1 só existe via roteiro. Não é
+contradição (o esconderijo ba_box e o vigia 'mae' são coerentes),
+mas a consistência não é representável na rotina/rooms.
+
+================================================================
+VERIFICADO E SEM PROBLEMA (não "corrigir")
+================================================================
+- Ninguém fala "Adão" em voz alta no jogo — só escrito no caderno.
+  Coerente com os registros ("ninguém fala o nome dele em voz alta
+  antes da hora").
+- Escalada dos jantares: d2 a Mãe não come; d3 algo raspa a parede
+  lá embaixo; d4 só ele come, comida amarga, que paga na vigília
+  ("O que tinha na comida?"). Setup e payoff corretos.
+- "Cinco pratos / mesa posta pra cinco / cadeira vazia": coerente
+  em d1, d4 e no final do Dia 1.
+- O caderno paga na vigília: "Adão não tem lar... precisa de uma
+  casa aqui embaixo", "A sala de baixo está quase pronta" e
+  "Quando o relógio parar, é a noite".
+- Enigma do bilhete do relógio (gaveta): dia 30 + 5 à mesa = 305.
+  Correto — não confundir com o item 72, que é sobre a hora 9:00.
+- Código do cadeado do baú: lua, olho, triângulo (pista das caixas).
+  A cruz é só distratora. Correto.
+- Os 9 capítulos são consistentes entre rooms.js, paranoia.js,
+  puzzles.js e capitulos.js.
+- Coerência puzzles x cômodos no geral: fósforos de reserva no
+  fogão, grampo reserva no criado-mudo, berço com caixinha de
+  música, cordinha do alçapão, vigília silenciosa (semParanoia).
+- Nenhum TODO/FIXME/PLACEHOLDER e nenhum erro de português objetivo
+  nos textos lidos, além do registro coloquial intencional.
+
+================================================================
+LIMITES DESTA AUDITORIA (o que NÃO foi verificado)
+================================================================
+- O jogo não foi executado: tudo foi lido como texto/código-fonte.
+- Na frente técnica, não foram lidos: a segunda metade de
+  minigames.js (grampo, respirar, sequencia, firme, quebra-cabeça
+  foram cobertos pela frente de sistemas, não pela técnica), o
+  restante de style.css, as ferramentas em tools/ como código-fonte
+  e o HTML-fonte de index.html (IDs foram inferidos do JS).
+- O cruzamento completo asset referenciado x arquivo existente na
+  árvore do repo não foi feito (a API da árvore falhou com 429 na
+  primeira passada). Os itens 38, 39 e 81 são por contradição
+  interna entre arquivos, não pela árvore.
+- Itens marcados "decisão de design/narrativa" (14, 15, 16, 48,
+  49, 55, 73, 86) podem ser intencionais: não corrija sem a
+  definição do autor.
+
+================================================================
+RESUMO POR GRAVIDADE
+================================================================
+Alta:  itens 01–16  (16 itens)
+Média: itens 17–55  (39 itens)
+Baixa: itens 56–88  (33 itens)
+Total consolidado: 88 itens, já com as sobreposições entre as
+três frentes juntadas (principalmente nos itens 05/06, 10/11/12,
+25, 36, 50 e 58) e os não-bugs removidos para a seção própria.
+Adendo (2026-12-03): +3 itens (A1–A3, média / média-baixa),
+total geral 91 achados.
+
+================================================================
+ADENDO — 3 ITENS NARRATIVOS QUE FALTAVAM NA CONSOLIDAÇÃO
+================================================================
+Verificados por leitura direta dos arquivos no GitHub
+(raw.githubusercontent.com/GermanJoao/Nascimento/main) em
+2026-12-03. Não estavam na lista 01–88. Tratar como os demais
+itens: corrigir o código/texto indicado, sem inventar
+comportamento novo onde for decisão de design.
+
+[A1] "Última noite" — a Noite 3 não é a última noite (média)
+Categoria: Narrativa / contexto
+Arquivos: js/data/textos/capitulos.js, js/data/textos/noite3.js,
+js/data/roteiro/n3.js
+VIRADAS.n3 = ["Última noite."], e noite3.js L13 diz no acorda:
+"Última noite. Se eu não sair hoje, não saio mais." Mas depois
+da Noite 3 ainda vêm o Dia 4 inteiro e a vigília; n3.js L18 diz
+"Deitar → Dia 4 (o caminho do final verdadeiro)". Dormir na
+Noite 3 leva ao Dia 4, e no final verdadeiro o Arthur sai pela
+porta da frente às 4h da manhã — então "se eu não sair hoje,
+não saio mais" é falso até no caminho do final verdadeiro.
+Correção sugerida: trocar o cartão e a fala por algo como
+"Última noite que eu posso agir" ou "Última chance de fugir
+sozinho" — ou só "Terceira noite" se for manter literal.
+
+[A2] Noite 2 assume que o Arthur tem o grampo, mesmo sem ter
+pegado (média/baixa)
+Categoria: Narrativa / contexto
+Arquivos: js/data/textos/noite2.js, js/data/roteiro/n2.js
+noite2.js L15-18 — acorda: "Hoje ninguém destrancou nada. /
+Mas eu ainda tenho o grampo." n2.js L24-34 — a intro mostra
+T.acorda sem checar has('grampo'). O grampo é opcional na
+Noite 1 (só se o jogador for ao banheiro e abrir o armarinho);
+existe um grampo reserva no criado-mudo, mas ele só é
+acessível depois de abrir a porta — e a fala da intro já afirma
+a posse antes disso.
+Correção sugerida: só mostrar a 2ª linha se has('grampo');
+senão, algo como "Hoje ninguém destrancou nada. Preciso de
+alguma coisa fina pra porta."
+
+[A3] Textos de "pego de noite" do Pai são reutilizados sem
+contexto (média/baixa)
+Categoria: Narrativa / contexto
+Arquivos: js/data/textos/capitulos.js, js/data/roteiro/comum.js
+capitulos.js L97-107 (PEGO.pai): "De novo." + Arthur: "Eu só
+ia no banheiro." comum.js L95-127 (pegoDeNoite) usa PEGO[who]
+igual em n1, n2 e n3, sem checar capítulo nem cômodo onde ele
+foi pego. "De novo" está errado na primeira vez que o Pai pega
+o Arthur (Noite 1); "Eu só ia no banheiro" está errado se ele
+for pego no sótão, na sala ou no corredor. (O PEGO.clara tem o
+mesmo tipo de problema: "Ela fecha a porta do quarto" — qual
+quarto?)
+Correção sugerida: variantes por noite/cômodo, ou trocar por
+falas neutras ("De novo" → só a partir da 2ª vez; "só ia no
+banheiro" → "eu só tava andando").

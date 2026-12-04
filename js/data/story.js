@@ -16,7 +16,7 @@
 //    ctx.npc(id), ctx.spawnNpc, ctx.walkNpc, ctx.removeNpc, ctx.walkPlayer
 // ============================================================================
 
-import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA } from './textos.js';
+import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA, TEXTOS_OBJETOS } from './textos.js';
 import { PUZZLES } from './puzzles.js';
 import { PARANOIA_POR_CAPITULO } from './paranoia.js';
 // jogo completo: um roteiro por capítulo (js/data/roteiro/)
@@ -692,3 +692,17 @@ Object.assign(INTERACTIONS, {
     return falas(ctx, TEXTOS_CASA.gavetaVazia);
   },
 });
+
+// Objetos da casa depois do Dia 1: textos por capítulo (textos/objetos.js).
+// No prólogo e no Dia 1 continua o texto de sempre.
+for (const [id, V] of Object.entries(TEXTOS_OBJETOS)) {
+  const doDia1 = INTERACTIONS[id];
+  INTERACTIONS[id] = async (ctx) => {
+    const cap = ctx.cap();
+    const linhas = V[cap] || V[ctx.noite() ? 'noite' : 'dia'];
+    if (cap === 'prologo' || cap === 'd1' || !linhas) return doDia1(ctx);
+    ctx.state.touch(id);
+    if (V.ler) await ctx.read(V.ler);
+    await falas(ctx, linhas);
+  };
+}

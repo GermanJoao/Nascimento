@@ -383,7 +383,9 @@ export const ROOMS = {
     props: [
       { key: 'caixas_sotao', x: 470, y: 525, block: [250, 22] },
       { key: 'bau', x: 780, y: 535, block: [250, 24] },
-      { key: 'mae_pendurada', x: 1150, y: 520, depth: 300, when: (s) => s.flag('mae_no_sotao') },
+      // a Mãe (easter egg): dos ombros pra baixo, presa na viga do teto (y 152),
+      // os pés sem encostar no chão. y = onde ficam os pés (152 + 248 de altura).
+      { key: 'mae_pendurada', x: 960, y: 400, depth: 300, balanco: 1.2, when: (s) => s.flag('mae_no_sotao') },
     ],
     lights: [{ x: 1120, y: 170, r: 160, color: 0x6a88ff, alpha: 0.2 }],
     interactables: [
@@ -392,7 +394,7 @@ export const ROOMS = {
       { id: 'at_bau', fases: [1, 2], x: 780, y: 560, icon: [780, 320] },
       { id: 'at_claraboia', fases: [1, 2], x: 1120, y: 540, icon: [1120, 160] },
       { id: 'at_carne', fases: [1, 2], x: 1360, y: 540, icon: [1360, 110] },
-      { id: 'at_mae', fases: [1, 2], x: 1150, y: 560, icon: [1150, 60], when: (s) => s.flag('mae_no_sotao') },
+      { id: 'at_mae', fases: [1, 2], x: 960, y: 560, icon: [960, 110], when: (s) => s.flag('mae_no_sotao') },
     ],
     start: { x: 260, y: 600, face: 1 },
   },

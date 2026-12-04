@@ -15,6 +15,5 @@ node tools/pintar_cenario.mjs \
   objects/pia.svg objects/vaso.svg objects/banheira.svg \
   objects/cama_casal.svg objects/berco.svg objects/comoda.svg objects/guarda_roupa_pais.svg \
   objects/caixas_sotao.svg objects/bau.svg objects/altar_vigilia.svg objects/cadeiras_vigilia.svg \
-  objects/mae_pendurada.svg \
   interface/itens/grampo.svg interface/itens/fosforos.svg interface/itens/vara.svg \
   interface/itens/pe_de_cabra.svg interface/itens/lencois.svg

@@ -372,7 +372,7 @@ def objetos():
 
 
 def mae_pendurada():
-    """Placeholder do easter egg: corda na viga e um corpo de vestido, quieto."""
+    """ANTIGO (não é mais usado): a Mãe no sótão agora é feita do desenho dela."""
     b = [line(80, 0, 80, 120, "#c8b890", 4), ell(80, 128, 12, 6, "none", stroke="#c8b890", sw=4),
          ell(80, 150, 22, 26, "#1a1210", sw=TINTA),                                    # cabeça caída
          path("M 64 150 C 50 200 60 230 56 260", stroke="#140c0a", sw=10),               # cabelo
@@ -413,6 +413,5 @@ if __name__ == "__main__":
     sotao()
     sala_de_baixo()
     objetos()
-    mae_pendurada()
     icones()
     print("SVGs gerados em tools/svg_originais/assets/")

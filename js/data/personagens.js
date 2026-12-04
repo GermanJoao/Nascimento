@@ -141,7 +141,7 @@ export const PERSONAGENS = {
     sombra: 1,
     retratos: {
       normal: 'assets/characters/daughter/clara_busto.png',
-      stare: 'assets/characters/daughter/clara_busto.png', // olhar fixo (ainda sem desenho próprio)
+      stare: 'assets/characters/daughter/clara_busto_stare.png', // olhar fixo
     },
   },
 
@@ -151,9 +151,8 @@ export const PERSONAGENS = {
     tamanho: 'adulto',
     ajusteAltura: 1,
     desenhos: {
-      // ainda não existe o desenho de olho fechado: por enquanto é o mesmo arquivo
-      olhoAberto: 'assets/characters/parents/mae_andar_1.png',
-      olhoFechado: 'assets/characters/parents/mae_andar_1.png',
+      olhoAberto: 'assets/characters/parents/mae_OlhoAberto.png',
+      olhoFechado: 'assets/characters/parents/mae_OlhoFechado.png',
     },
     olhandoPara: 'direita',
     velocidade: 120,
@@ -174,9 +173,8 @@ export const PERSONAGENS = {
     tamanho: 'adulto grande',
     ajusteAltura: 1,
     desenhos: {
-      // ainda não existe o desenho de olho fechado: por enquanto é o mesmo arquivo
-      olhoAberto: 'assets/characters/parents/pai_andar_1.png',
-      olhoFechado: 'assets/characters/parents/pai_andar_1.png',
+      olhoAberto: 'assets/characters/parents/pai_OlhoAberto.png',
+      olhoFechado: 'assets/characters/parents/pai_OlhoFechado.png',
     },
     olhandoPara: 'direita',
     velocidade: 120,
@@ -187,13 +185,12 @@ export const PERSONAGENS = {
     sombra: 1.1,
     retratos: {
       normal: 'assets/characters/parents/pai_portrait.png',
-      stare: 'assets/characters/parents/pai_portrait.png', // olhar fixo (ainda sem desenho próprio)
+      stare: 'assets/characters/parents/pai_portrait_stare.png', // olhar fixo
     },
   },
 
   // -------------------------------------------------------------------- Leo
-  // O policial que invade a vigília. PROVISÓRIO: é o desenho do Pai clareado
-  // (tools: assets/characters/extras/leo.png). Troque pelo desenho dele.
+  // O policial que invade a vigília. Ainda só um desenho (sem olho fechado).
   leo: {
     nome: 'Leo',
     tamanho: 'adulto',
@@ -212,7 +209,7 @@ export const PERSONAGENS = {
   },
 
   // --------------------------------------------------------------- cultista
-  // As pessoas da vigília. PROVISÓRIO: silhueta escura feita do desenho do Pai.
+  // As pessoas da vigília (de capuz branco). Um desenho só, sem olho fechado.
   cultista: {
     nome: '',
     tamanho: 'adulto',

@@ -166,7 +166,7 @@ const CARTOES = [
     passos: [
       'A confiança sobe e desce com as respostas para a Clara no Dia 2 e no Dia 3.',
       'Montar a foto rasgada na escrivaninha dela (Dia 3) com ela no quarto dá +1. Precisa ser antes da conversa do Dia 3.',
-      'Cada vez que ele é pego de noite, perde 1.',
+      'Cada vez que ele é pego de noite, perde 1 (nunca fica abaixo de 0).',
       'No fim da conversa do Dia 3 ela avisa ("Se eu abrir a porta essa noite…").',
       'Se recusar, ela deixa a porta aberta e a noite continua (dá para fugir pelo sótão).',
     ],
@@ -241,7 +241,9 @@ encherSelect($('c_d2'), TEXTOS_DIA2.conversaClara);
 encherSelect($('c_d3'), TEXTOS_DIA3.conversaClara);
 
 function calcular() {
-  const conf = Number($('c_d2').value) + Number($('c_d3').value) + ($('c_foto').checked ? 1 : 0) - Number($('c_pego').value);
+  // a confiança nunca fica abaixo de 0 (aqui a conta é aproximada: o jogo
+  // aplica o piso a cada mudança, na ordem em que acontecem)
+  const conf = Math.max(0, Number($('c_d2').value) + Number($('c_d3').value) + ($('c_foto').checked ? 1 : 0) - Number($('c_pego').value));
   const falouDia3 = $('c_d3').selectedIndex < TEXTOS_DIA3.conversaClara.opcoes.length;
   const clara = falouDia3 && conf >= F.confiancaDaClara;
   const tem = (id) => $(id).checked;

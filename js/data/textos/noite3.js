@@ -5,14 +5,14 @@
 // ============================================================================
 
 export const TEXTOS_NOITE3 = {
-  acorda: [[`pensa:worried`, `Última noite. Se eu não sair hoje, não saio mais.`]],
+  acorda: [[`pensa:worried`, `Amanhã é o último dia. Se eu não sair hoje, depois não dá mais.`]],
 
   // a Clara aparece (só se a confiança dela estiver alta)
   clara: {
     chega: [
       [`narr`, `A chave gira, bem devagar. Quem abre é a Clara, descalça.`],
       [`clara`, `Shhh.`],
-      [`clara`, `Eu peguei a chave do papai. Ele dorme pesado depois do remédio.`],
+      [`clara`, `Eu peguei as chaves do papai. Ele dorme pesado depois do remédio.`],
     ],
     pergunta: [`clara`, `Vem comigo?`],
     opcoes: [`Vou.`, `Não confio em você.`],
@@ -24,7 +24,7 @@ export const TEXTOS_NOITE3 = {
     // ela leva ele até a porta da frente
     foram: [
       [`narr`, `Ela vai na frente, sem lanterna. Conhece cada tábua que range.`],
-      [`narr`, `A porta da frente tem cinco trancas. Ela abre as cinco.`],
+      [`narr`, `Três fechaduras e a corrente. Ela abre uma por uma, devagar, com as chaves do papai.`],
       [`clara`, `Vai.`],
       [`arthur:worried`, `Vem junto.`],
       [`clara`, `Não dá. Ele precisa de alguém.`],
@@ -36,7 +36,7 @@ export const TEXTOS_NOITE3 = {
   mae: [
     [`pensa:worried`, `…`],
     [`pensa:worried`, `Não.`],
-    [`narr`, `Os pés dela estão descalços. Um chinelo caiu no chão, logo embaixo.`],
+    [`narr`, `Os pés dela não encostam no chão. Balançam, bem devagar.`],
     [`pensa:worried`, `Ela quieta. Bem quietinha.`],
   ],
   // depois de ver a Mãe, ele não consegue descer de volta

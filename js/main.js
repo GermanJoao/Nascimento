@@ -7,7 +7,7 @@ import { GameState } from './systems/state.js';
 import { UI } from './ui/ui.js';
 import { DOCS, DOC_TITLES } from './data/story.js';
 import { ROOMS } from './data/rooms.js';
-import { pularPara } from './data/capitulos.js';
+import { pularPara, CAPITULOS } from './data/capitulos.js';
 import { services } from './services.js';
 import { setupTouch, isTouchDevice } from './ui/touch.js';
 import { TEXTOS_INTERFACE as TI } from './data/textos.js';
@@ -127,6 +127,7 @@ ui.on('new', async () => {
 //   lugar (opcional): { room, spawn, intro, ajustar(state) } começa num ponto
 //   específico do capítulo em vez do começo (ex.: já no sótão com tudo).
 async function irParaCapitulo(cap, extras = {}, lugar = null) {
+  if (!CAPITULOS[cap]) { console.warn(`[teste] capítulo não existe: ${cap}`); return; }
   audio.unlock();
   GameState.clearSave();
   const c = pularPara(state, cap, extras);
@@ -136,17 +137,33 @@ async function irParaCapitulo(cap, extras = {}, lugar = null) {
   else startRoom(c.room, c.spawn, true);
 }
 window.__irParaCapitulo = irParaCapitulo;
-if (params.get('cap')) {
+// ?cap= só vale com um capítulo que existe; depois de usado sai da barra de
+// endereço (assim o F5 não pula de novo e não apaga o progresso)
+if (params.get('cap') && CAPITULOS[params.get('cap')]) {
+  const cap = params.get('cap');
+  const extras = { clara: params.get('clara') ?? undefined, mae: params.get('mae') === '1' };
+  const resto = new URLSearchParams(location.search);
+  for (const k of ['cap', 'clara', 'mae']) resto.delete(k);
+  history.replaceState(null, '', location.pathname + (resto.toString() ? `?${resto}` : ''));
+  let tentativas = 0;
   const esperar = setInterval(() => {
+    if (++tentativas > 300) { clearInterval(esperar); return; } // ~1 min sem título: desiste
     if (!game.scene.isActive('TitleScene')) return;
     clearInterval(esperar);
-    irParaCapitulo(params.get('cap'), { clara: params.get('clara') ?? undefined, mae: params.get('mae') === '1' });
+    irParaCapitulo(cap, extras);
   }, 200);
 }
 
 ui.on('continue', async () => {
   audio.unlock();
-  if (!state.load()) return;
+  // save que não abre, ou com capítulo/cômodo que não existe: avisa e apaga
+  if (!state.load() || !CAPITULOS[state.cap] || !ROOMS[state.room]) {
+    GameState.clearSave();
+    state.reset();
+    ui.toast(TI.saveInvalido, 3500);
+    ui.showTitle(false);
+    return;
+  }
   await ui.fade(1, 700);
   startRoom(state.room, state.pos);
 });

@@ -59,6 +59,8 @@ export const TEXTOS_INTERFACE = {
   // {erro} é trocado pela mensagem técnica do erro
   erroEvento: `Erro no evento: {erro}`,
   erro: `Erro: {erro}`,
+  // o jogo salvo não deu pra abrir (corrompido ou de outra versão)
+  saveInvalido: `Não deu pra abrir o jogo salvo. Comece de novo.`,
 
   // tela inicial
   titulo: {
@@ -1089,6 +1091,7 @@ export { TEXTOS_NOITE3 } from './textos/noite3.js';
 export { TEXTOS_DIA4, TEXTOS_VIGILIA } from './textos/dia4.js';
 export { TEXTOS_FINAIS } from './textos/finais.js';
 export { TEXTOS_PUZZLES } from './textos/puzzles.js';
+export { TEXTOS_OBJETOS } from './textos/objetos.js';
 import { DOCUMENTOS_CASA } from './textos/casa.js';
 Object.assign(DOCUMENTOS, DOCUMENTOS_CASA);
 

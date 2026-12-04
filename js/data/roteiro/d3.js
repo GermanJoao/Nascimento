@@ -4,15 +4,16 @@
 //  Manhã: o Pai lá embaixo, quebrando a parede; o porão aberto
 //  (pé de cabra na prateleira). O guarda-roupa do quarto (lençóis).
 //  A conversa grande com a Clara: com confiança alta, ela vai ajudar.
-//  Tarde: o Pai sobe e tranca o porão.
-//  Jantar quando ele tiver os dois itens e falado com a Clara (ou depois
-//  de fazer muita coisa) → Noite 3.
+//  Tarde: o Pai sobe e tranca o porão (só depois que o Arthur pegou o pé de
+//  cabra; antes disso ele esquece aberto, pra não travar o jogo).
+//  Jantar quando ele tiver os dois itens e falado com a Clara, ou depois de
+//  fazer muita coisa — mas NUNCA sem os dois itens (sem eles não tem fuga):
+//  aí aparece um aviso (T.faltaAlgo) e o dia continua → Noite 3.
 //  Textos: textos/dia3.js
 // ============================================================================
 
 import { TEXTOS_DIA3 as T, TEXTOS_CASA as C, JANTARES, TEXTOS_PUZZLES as Z } from '../textos.js';
-import { PUZZLES } from '../puzzles.js';
-import { falas, porVez, virada, contarHora, conversaComEscolha, puzzle } from './comum.js';
+import { falas, porVez, virada, contarHora, conversaComEscolha, puzzle, mudarConfianca } from './comum.js';
 
 const ATE_O_JANTAR = 18;
 
@@ -43,7 +44,8 @@ export const D3 = {
   interacoes: {
     async kt_basement(ctx) {
       // de manhã aberto (o Pai está lá embaixo); de tarde, trancado
-      if (ctx.hora() >= 1) { ctx.sfx('door_locked'); return falas(ctx, C.portaDoPoraoTrancadaDia); }
+      const temPeDeCabra = ctx.state.has('pe_de_cabra') || ctx.state.flag('pe_de_cabra_pego');
+      if (ctx.hora() >= 1 && temPeDeCabra) { ctx.sfx('door_locked'); return falas(ctx, C.portaDoPoraoTrancadaDia); }
       if (ctx.state.touch('d3_porta_porao') === 1) await falas(ctx, T.poraoAberto);
       return ctx.useDoor();
     },
@@ -72,8 +74,10 @@ export const D3 = {
       ctx.sfx('page');
       await falas(ctx, F.montou);
       if (ctx.npc('clara')) {
-        ctx.state.add('confianca_clara', 1);
+        const agora = mudarConfianca(ctx, 1);
         await falas(ctx, F.claraViu);
+        // já tinham conversado e foi a foto que fez ela decidir
+        if (agora) await falas(ctx, T.conversaClara.oferece);
       }
     },
     async talk_clara(ctx) {
@@ -81,14 +85,14 @@ export const D3 = {
       if (ctx.state.times('d3_clara') > 0) {
         return falas(ctx, ctx.state.flag('clara_oferta') ? R.depois : R.fria);
       }
-      await conversaComEscolha(ctx, 'd3_clara', R);
       ctx.state.set('falou_clara_d3');
-      if (ctx.state.num('confianca_clara') >= PUZZLES.finais.confiancaDaClara) {
-        ctx.state.set('clara_oferta');
-        await falas(ctx, R.oferece);
-      } else {
-        await falas(ctx, R.fria);
-      }
+      // ela só cobra a promessa se prometeu (2ª conversa do Dia 2)
+      const prometeu = ctx.state.times('d2_clara') >= 2;
+      const conversa = prometeu ? R : { ...R, inicio: [R.semPromessa, ...R.inicio.slice(1)] };
+      await conversaComEscolha(ctx, 'd3_clara', conversa);
+      // mudarConfianca(0) só confere se ela já chegou no mínimo
+      if (ctx.state.flag('clara_oferta') || mudarConfianca(ctx, 0)) await falas(ctx, R.oferece);
+      else await falas(ctx, R.fria);
     },
     async talk_mae(ctx) {
       ctx.state.set('falou_mae_d3');
@@ -99,7 +103,12 @@ export const D3 = {
 
   async depois(ctx) {
     const n = contarHora(ctx, T.tarde);
-    const pronto = ctx.state.has('pe_de_cabra') && ctx.state.has('lencois') && ctx.state.flag('falou_clara_d3');
-    if (n >= ATE_O_JANTAR || pronto) await jantar(ctx);
+    const itens = ctx.state.has('pe_de_cabra') && ctx.state.has('lencois');
+    if (itens && (ctx.state.flag('falou_clara_d3') || n >= ATE_O_JANTAR)) return jantar(ctx);
+    // passou da hora sem os itens: avisa (uma vez) e o dia continua
+    if (n >= ATE_O_JANTAR && !ctx.state.flag('d3_avisou_itens')) {
+      ctx.state.set('d3_avisou_itens');
+      await falas(ctx, T.faltaAlgo);
+    }
   },
 };

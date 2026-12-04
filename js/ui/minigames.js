@@ -63,6 +63,10 @@ export class Minigames {
   /** Abre um minigame pelo nome: mira, puxar, relogio, cadeado, grampo. */
   abrir(nome, opcoes = {}) {
     if (this.ativo) this._fechar('desistiu');
+    if (typeof this[`_${nome}`] !== 'function') {
+      console.warn(`[minigame] não existe: ${nome}`);
+      return Promise.resolve('desistiu');
+    }
     const textos = T[opcoes.textos || nome] || {};
     this.box.querySelector('.mg-titulo').textContent = textos.titulo || '';
     this.box.querySelector('.mg-dica').textContent = textos.dica || '';

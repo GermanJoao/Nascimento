@@ -14,6 +14,8 @@ export const TEXTOS_DIA2 = {
   ],
   // muda da manhã pra tarde (depois de algumas coisas feitas)
   tarde: `A luz mudou de lado. Já é de tarde.`,
+  // passou muito tempo e ele ainda não pegou a vara
+  faltaAlgo: [[`pensa:worried`, `O alçapão do corredor é alto demais. Preciso de alguma coisa comprida pra puxar a cordinha. Antes do jantar.`]],
 
   // gaveta da cozinha: fósforos (de manhã, a Mãe está no quarto dela)
   fosforos: {

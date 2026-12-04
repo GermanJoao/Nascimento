@@ -14,7 +14,7 @@ export const N2 = {
   async intro(ctx) {
     await ctx.wait(800);
     ctx.sfx('door_locked');
-    await falas(ctx, T.acorda);
+    await falas(ctx, ctx.state.has('grampo') ? T.acorda : [T.acorda[0], ...T.acordaSemGrampo]);
     ctx.save();
   },
 

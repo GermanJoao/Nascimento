@@ -14,7 +14,7 @@ export const TEXTOS_DIA4 = {
   ],
   acorda: [
     [`mae`, `Pronto. Tá lindo.`],
-    [`mae`, `Hoje é um dia bom, querido. Pode andar pela casa. A porta tá aberta.`],
+    [`mae`, `Hoje é um dia bom, querido. Pode andar pela casa. A porta do quarto tá aberta.`],
     [`pensa:worried`, `A roupa tem cheiro de guardado. Como se tivesse esperado muito tempo numa gaveta.`],
   ],
 
@@ -32,7 +32,11 @@ export const TEXTOS_DIA4 = {
     [`pai`, `Hoje às nove.`],
     [`pai`, `Come alguma coisa antes. Ou não. Tanto faz agora.`],
   ],
-  portaDaFrente: [[`pensa`, `Cinco trancas. Todas fechadas.`]],
+  // da 2ª vez em diante
+  conversaClaraDepois: [[`clara:stare`, `…`], [`clara`, `Não me olha assim.`]],
+  conversaMaeDepois: [[`mae`, `Deixa eu arrumar sua gola.`], [`narr`, `Ela arruma. Não tinha nada torto.`]],
+  conversaPaiDepois: [[`pai`, `Nove horas, Arthur.`]],
+  portaDaFrente: [[`pensa`, `Três fechaduras e a corrente. Todas fechadas. Hoje mais do que nunca.`]],
   mesa: [[`pensa`, `A mesa já tá posta. Cinco pratos.`]],
   chamaJantar: [[`voz`, `Arthur. Tá na hora.`]],
 };

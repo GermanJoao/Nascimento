@@ -45,9 +45,10 @@ export const D4 = {
   },
 
   interacoes: {
-    async talk_clara(ctx) { await falas(ctx, T.conversaClara); },
-    async talk_mae(ctx) { await falas(ctx, T.conversaMae); },
-    async talk_pai(ctx) { await falas(ctx, T.conversaPai); },
+    // 1ª vez a conversa inteira; depois, as falas curtas (…Depois)
+    async talk_clara(ctx) { await falas(ctx, ctx.state.touch('d4_clara') === 1 ? T.conversaClara : T.conversaClaraDepois); },
+    async talk_mae(ctx) { await falas(ctx, ctx.state.touch('d4_mae') === 1 ? T.conversaMae : T.conversaMaeDepois); },
+    async talk_pai(ctx) { await falas(ctx, ctx.state.touch('d4_pai') === 1 ? T.conversaPai : T.conversaPaiDepois); },
     async lr_front_door(ctx) { ctx.sfx('door_locked'); await falas(ctx, T.portaDaFrente); },
     async kt_table(ctx) {
       await falas(ctx, T.mesa);

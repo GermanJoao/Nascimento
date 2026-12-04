@@ -424,7 +424,8 @@ h1 {
 #ending-lines p { opacity: 0; transition: opacity 2s ease; margin: .6em 0; }
 #ending-lines p.show { opacity: 1; }
 #ending-card { text-align: center; animation: fade-in 3s ease; }
-#ending.cartela { pointer-events: none; }
+/* a cartela fica por cima do #fade (z-index 40): o texto aparece sobre o preto */
+#ending.cartela { pointer-events: none; z-index: 45; background: transparent; }
 .ending-name { font-family: var(--font-type); color: #a8483a; letter-spacing: .2em; text-transform: lowercase; margin: .3em 0 0; }
 .creditos { font-family: var(--font-type); font-size: .55em; color: var(--bone-dim); opacity: .7; margin-top: 3em; line-height: 1.6; }
 .thanks { font-family: var(--font-type); color: var(--bone-dim); margin: 2em 0; }

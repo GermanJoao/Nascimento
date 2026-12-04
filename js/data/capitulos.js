@@ -8,7 +8,7 @@
 //  d2       dia     faltam três; o quarto dos pais
 //  n2       noite   o grampo, o alçapão, o sótão no escuro
 //  d3       dia     faltam dois; a parede do porão aberta
-//  n3       noite   última chance: Clara ou telhado
+//  n3       noite   terceira noite, a última chance de fugir: Clara ou telhado
 //  d4       dia     falta um; o banho, a roupa branca
 //  vigilia  noite   a sala de baixo
 //
@@ -40,7 +40,10 @@ export const CAPITULOS = {
  */
 export function prepararCapitulo(s, cap) {
   s.setCap(cap);
-  for (const f of ['ending', 'pai_moved', 'fora_mae', 'fora_pai', 'fora_clara', 'alcapao_aberto', 'porta_quarto_aberta', 'claraboia_aberta']) delete s.flags[f];
+  // fosforos_fogao: a caixa reserva do fogão volta a cada noite
+  for (const f of ['ending', 'pai_moved', 'fora_mae', 'fora_pai', 'fora_clara', 'alcapao_aberto', 'porta_quarto_aberta', 'claraboia_aberta', 'fosforos_fogao']) delete s.flags[f];
+  // a paranoia acelera dentro de cada capítulo (paranoia.js); a conta recomeça aqui
+  s.seen.paranoia = 0;
   // a chave de dar corda é só do Dia 1
   if (cap !== 'd1') s.take('key');
   s.flags.hora = 0;

@@ -11,6 +11,8 @@ export const TEXTOS_DIA3 = {
     [`pensa`, `A porta ficou aberta de novo.`],
   ],
   tarde: `A luz mudou de lado. As marteladas pararam.`,
+  // passou muito tempo e ele ainda não tem o pé de cabra e os lençóis
+  faltaAlgo: [[`pensa:worried`, `Daqui a pouco é o jantar. Antes disso eu preciso de alguma coisa pra arrancar os pregos lá de cima. E de alguma coisa pra descer.`]],
 
   // porão aberto de dia
   poraoAberto: [[`pensa:worried`, `A porta do porão tá aberta. As marteladas vêm de lá.`]],
@@ -45,6 +47,8 @@ export const TEXTOS_DIA3 = {
   // ----------------------------------------------------- conversa: Clara
   // Se a confiança dela for alta, ela oferece ajuda (Noite 3).
   conversaClara: {
+    // 1ª fala se a Clara NÃO prometeu nada no Dia 2 (troca a 1ª linha de "inicio")
+    semPromessa: [`clara`, `Vem cá. Quero te mostrar uma coisa.`],
     inicio: [
       [`clara`, `Lembra que eu falei que ia te mostrar uma coisa?`],
       [`narr`, `Ela tira de baixo do travesseiro uma foto pequena, amassada. Dois bebês num berço só.`],

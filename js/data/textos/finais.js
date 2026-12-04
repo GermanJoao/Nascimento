@@ -10,8 +10,8 @@ export const TEXTOS_FINAIS = {
   verdadeiro: {
     nome: `O Nascimento`,
     linhas: [
-      `Arthur saiu pela porta da frente às quatro da manhã.`,
-      `Estava descalço, de branco, e não sentia frio.`,
+      `Arthur saiu pela porta da frente antes de amanhecer.`,
+      `Estava de branco e não sentia frio.`,
       `Não olhou pra trás.`,
       `Lá dentro, alguma coisa abriu os olhos pela primeira vez.`,
     ],

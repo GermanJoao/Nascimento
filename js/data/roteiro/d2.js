@@ -3,7 +3,8 @@
 // ============================================================================
 //  Manhã: a Mãe deitada no quarto dela (conversa), a cozinha livre (fósforos).
 //  Tarde: a Mãe vai pra cozinha; o guarda-roupa dos pais fica livre (vara).
-//  Levar a vara pro quarto (ou fazer muita coisa) → jantar → Noite 2.
+//  Levar a vara pro quarto (ou fazer muita coisa, mas só se já tiver a vara:
+//  sem ela não dá pra subir no sótão; aí aparece T.faltaAlgo) → jantar → Noite 2.
 //  Textos: textos/dia2.js
 // ============================================================================
 
@@ -75,6 +76,11 @@ export const D2 = {
   // depois de cada interação: o tempo passa
   async depois(ctx) {
     const n = contarHora(ctx, T.tarde);
-    if (n >= ATE_O_JANTAR) await jantar(ctx);
+    if (n < ATE_O_JANTAR) return;
+    if (ctx.state.has('vara')) return jantar(ctx);
+    if (!ctx.state.flag('d2_avisou_vara')) {
+      ctx.state.set('d2_avisou_vara');
+      await falas(ctx, T.faltaAlgo);
+    }
   },
 };

@@ -58,6 +58,12 @@ export class RoomScene extends Phaser.Scene {
       if (p.when && !p.when(state)) continue;
       const img = this.add.image(p.x, p.y, p.key).setOrigin(0.5, 1).setDepth(p.depth ?? p.y).setScale((p.scale || 1) * refScale(this, p.key));
       if (p.flip) img.setFlipX(true);
+      // balanco: graus que balança pra cada lado, preso pelo alto (ex.: a Mãe no sótão)
+      if (p.balanco) {
+        img.setOrigin(0.5, 0).setY(p.y - img.displayHeight);
+        img.setAngle(-p.balanco);
+        this.tweens.add({ targets: img, angle: p.balanco, duration: 2800, ease: 'Sine.InOut', yoyo: true, repeat: -1 });
+      }
       if (p.block) {
         const [w, h] = p.block;
         this.blocks.push({ x1: p.x - w / 2, y1: p.y - h, x2: p.x + w / 2, y2: p.y });
@@ -360,7 +366,7 @@ export class RoomScene extends Phaser.Scene {
   caught(by) {
     if (this.catching) return;
     this.catching = true;
-    if (this.ronda) { this.ronda.timer?.remove(); this.ronda = null; }
+    if (this.ronda) { this.ronda.timer?.remove(); this.ronda.passos?.remove(); this.ronda = null; }
     const who = by || this.room.vigia || 'mae';
     const cap = services.state.cap;
     const pego = roteiroDoCapitulo(cap)?.pego;
@@ -507,6 +513,7 @@ export class RoomScene extends Phaser.Scene {
       talk: async (list) => { for (const [w, t] of list) await ui.dialogue.say(w, t); },
       choose: (who, text, options) => ui.dialogue.choose(who, text, options),
       read: async (id) => {
+        if (!DOCS[id]) { console.warn(`[documento] não existe: ${id}`); return; }
         state.markDoc(id);
         await ui.reader.open(DOCS[id]);
       },
@@ -566,8 +573,10 @@ export class RoomScene extends Phaser.Scene {
       /** Faz uma imagem aparecer devagar e sumir (alucinação). Apaga ela no fim. */
       fantasma: (img, { alpha = 0.8, entra = 500, fica = 900, sai = 900 } = {}) => new Promise((r) => {
         img.setAlpha(0);
-        scene.tweens.add({ targets: img, alpha, duration: entra, hold: fica, yoyo: true, onComplete: () => { img.destroy(); r(); } });
-        if (sai !== entra) scene.time.delayedCall(entra + fica + sai + 50, () => { if (img.active) img.destroy(); r(); });
+        // aparece (entra), fica parado (fica) e some (sai)
+        scene.tweens.add({ targets: img, alpha, duration: entra, onComplete: () => {
+          scene.tweens.add({ targets: img, alpha: 0, delay: fica, duration: sai, onComplete: () => { img.destroy(); r(); } });
+        } });
       }),
       spawnNpcMudo: (id, type, x, y, face) => { const n = scene.spawnNpc(id, type, x, y, face); n.mudo = true; return n; },
       travar: (sim) => { scene.locked += sim ? 1 : -1; },

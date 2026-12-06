@@ -1,0 +1,1215 @@
+NASCIMENTO — TUDO QUE ESTA ERRADO — TXT ATUALIZADO PARA O CLAUDE CODE
+Data: 2026-12-05
+Repo: GermanJoao/Nascimento, branch main, HEAD eabeb8c ("textos novos")
+Capitulos: prologo, d1, n1, d2, n2, d3, n3, d4, vigilia
+
+Fontes consolidadas neste arquivo (nada inventado; em conflito, o relatorio
+mais novo vence):
+1. Auditoria consolidada 2026-12-03 — 91 itens (01-88 + A1-A3)
+2. Re-auditoria 2026-12-04 — apos commits dea358e/a3a464f: 15 corrigidos,
+   15 parciais, 1 nao era bug, 60 ainda presentes, + bugs novos N1-N8
+3. Auditoria profunda de continuidade 2026-12-05 — 32 itens
+   (6 quebram a historia, 16 dao pra perceber jogando, 10 detalhes)
+4. Correcoes tecnicas 2026-12-05 — 4 patches mecanicos antes->depois,
+   conferidos contra eabeb8c
+
+================================================================
+REGRAS DO JOAO — NAO REABRIR, NAO "CORRIGIR" POR CONTA PROPRIA
+================================================================
+- Artur (gemeo da Clara) foi sacrificado como alimento para Adao, igual
+  a avo nos documentos do Leonardo. Leo e Leonardo Amaral. O pai e Luiz.
+  Final verdadeiro: "arthur nunca mais vai estar sozinho, ele so nao
+  percebeu ainda."
+- O setup de Artur/Leo ja esta tratado nos textos editados pelo Joao
+  (commit eabeb8c). NAO inventar linhas novas, setup novo nem dialogo
+  novo para Artur/Leo, nem para a mae no sotao. Correcoes de
+  continuidade sao codigo/flag/spawn/selecao de linha existente.
+- Os erros pequenos nos textos do Joao sao deliberados (mais humano).
+  NAO corrigir typos/minusculas dele e NAO introduzir erros novos.
+- "..." nos textos significa silencio. Manter literalmente.
+- Arthur de camisa branca: a arte revisada, mais escura, ainda NAO foi
+  aprovada pelo Joao. Os sprites sao orfaos no codigo (N7/A-P1), mas
+  NAO ligar como final sem aprovacao dele. Item pendente, ver fim.
+- Contribuidores: ninguem alem do Joao. Trabalhar localmente / entregar
+  arquivos para ele commitar com o usuario dele. Nada de push como
+  Claude ou Icaro.
+- Playtest: nenhuma correcao deste arquivo foi playtestada aqui
+  (auditorias foram somente leitura, sem executar o jogo). Depois de
+  aplicar, rodar o jogo e confirmar cada caminho citado.
+
+COMO LER / DEDUPLICACAO
+- Secao A: continuidade (32 itens, piores primeiro, mae n3->d4 primeiro).
+- Secao B: itens da auditoria de 91 ainda presentes/parciais (75 itens,
+  numeros originais mantidos). Os 15 corrigidos e o 1 nao-bug NAO estao
+  aqui; estao na lista curta no fim. Item da Secao B que e a mesma raiz
+  de um item da Secao A/C/D vira registro curto com remissao — corrigir
+  uma vez so, pelo detalhe mais novo.
+- Secao C: bugs novos N1-N8 da re-auditoria, deduplicados contra A/B.
+- Secao D: os 4 patches mecanicos literais (sao a implementacao de
+  08, 02-parcial, N3 e N4 — nao sao itens novos alem de B/C).
+- Contagem: A=32, B=75 registros (13 alta, 32 media, 29 baixa, A3),
+  C=8 registros, D=4 patches. Registros nao sao itens unicos: apos
+  deduplicar remissoes e fechar 14/16 por decisao do autor, os itens
+  acionaveis unicos sao os da Secao A mais os itens da Secao B/C sem
+  remissao de mesma raiz. Severidade de cada item esta no seu titulo/
+  secao de origem.
+
+Correcoes estruturais que resolvem varios itens (fazer primeiro, com
+cuidado para nao quebrar gates anti-softlock):
+  A) mae_no_sotao terminal + selecao de final Fuga por mae_no_sotao (A-Q1/Q2).
+  B) Gate de capitulo nos handlers da demo/fase1 que voltam na vigilia
+     (A-Q3/Q4) e entradas vigilia/noite em textos/objetos.js reutilizando
+     linhas existentes.
+  C) prepararCapitulo / flags: limpar ou ligar flags mortas sem apagar
+     claraboia/alcapao de forma silenciosa (B-12, A-P11, A-D1/D2).
+  D) Guardar ?cap= e window.__apocrifo/__irParaCapitulo atras de debug
+     (B-05 parcial, B-61).
+  E) Validar save em load() por tipo/cap/room (B-06 parcial, C-N6).
+
+================================================================
+SECAO A — CONTINUIDADE (32 itens: 6 quebram a historia,
+16 dao pra perceber jogando, 10 detalhes)
+Fonte: continuidade-2026-12-05.txt, HEAD eabeb8c. Reproduzida abaixo
+sem os itens ja verificados consistentes ao final dela serem tratados
+como erro (estao marcados como nao-erro na propria fonte).
+================================================================
+
+======================================================================
+CASO PRINCIPAL TRACADO INTEIRO — A MAE: NOITE 3 -> DIA 4 -> VIGILIA
+======================================================================
+
+Como ela "morre" no codigo:
+- js/data/roteiro/casa.js:19-22 maeNoSotao(s): em n3, com pe_de_cabra +
+  lencois e falou_mae_d1/d2/d3, seta mae_no_sotao. E chamada em
+  hw_alcapao (casa.js:37,47) ANTES de entrar — nem precisa entrar no sotao.
+- js/data/rooms.js:388 prop mae_pendurada when flag mae_no_sotao;
+  rooms.js:397 interacao at_mae na mesma flag.
+- js/data/roteiro/casa.js:179-183 at_mae seta viu_mae e toca
+  textos/noite3.js:36-41, terminando [`narr`, `Ela nao sofre mais.`].
+- js/data/roteiro/casa.js:184-189 at_alcapao so bloqueia descer se viu_mae.
+- prepararCapitulo (js/data/capitulos.js:44) NAO limpa mae_no_sotao nem
+  viu_mae, NAO seta fora_mae. ondeEsta (js/data/rotina.js:60-73) nao tem
+  nenhum check de morte. Grep: mae_no_sotao/viu_mae so sao lidos em
+  rooms.js:388,397 e casa.js:177 (variante fuga),186 (alcapao).
+  Nenhum arquivo de d4/vigilia le essas flags.
+
+Tres rotas da mae morta no sotao para a mae viva no d4/vigilia:
+Rota A — ve, nao clica, desce: o sprite balanca na frente do jogador
+(balanco: 1.2), mas viu_mae so seta no clique em at_mae. Sem clicar, desce
+pelo alcapao, dorme (roteiro/n3.js:34 gr_dormir) ou e pego, e acorda no d4.
+Pior: abrir o alcapao e nem entrar ja seta mae_no_sotao.
+Rota B — clica, depois e pego no sotao: sotao e sala furtiva, vigia pai
+(rooms.js:382). Correr, errar pregos ou cair em descer (casa.js:174,
+noise 0.3) chama caught -> pegoDeNoite (roteiro/comum.js:57-80), sem check
+de viu_mae, Pai aparece no sotao com falas genericas PEGO.pai sem reagir a
+esposa enforcada no mesmo comodo, e virada vai para d4. O comentario
+casa.js:185 ("depois de ver a Mae ele nao volta pra cama") e furado pelo
+sistema de ser pego. Se os fosforos acabarem la em cima, a claraboia some
+no escuro (RoomScene.js:310) e a unica saida e fazer barulho e ser pego.
+Rota C — a propria mae pega ele na mesma noite: vigia estatico 'mae' em
+porao/cozinha/banheiro (rooms.js:40,267,308) nunca checa mae_no_sotao.
+Saiu do sotao sem clicar e fez barulho num desses, a mae morta spawna viva
+(comum.js:62) falando "Volta pra cama. Eu nao conto pra ninguem."
+(textos/capitulos.js:48), e vira d4.
+
+Tudo que toca incondicionalmente no d4/vigilia depois disso:
+1. Banho, textos/dia4.js:11-13: "A Mae encheu a banheira de manha." /
+   "Lavou o cabelo dele com as maos, devagar." / "Depois vestiu nele uma
+   roupa branca de algodao."
+2. Puzzle do banho, textos/puzzles.js:97-100: [`mae`, `Fecha os olhos.`],
+   [`mae`, `Pronto. Limpinho.`], [`mae`, `Calma. Calma. Ja acabou.`].
+3. Spawn no quarto, roteiro/d4.js:38-42 spawnNpcMudo mae, anda, remove.
+4. textos/dia4.js:16-17 [`mae`, `Pronto.`], [`mae`, `Hoje vai ser um bom
+   dia. Pode andar pela casa.`].
+5. Rotina d4, rotina.js:33-36: mae na cozinha manha e tarde.
+6. talk_mae roteiro/d4.js:50; conversaMae dia4.js:27-30; repetida
+   conversaMaeDepois dia4.js:37 "Deixa eu arrumar sua gola."
+7. Jantar: mesa cinco pratos dia4.js:40, chamaJantar, JANTARES.d4
+   textos/capitulos.js:36-40 "So ele comeu. Os outros ficaram olhando."
+8. Vigilia: spawn mae [960,640] roteiro/vigilia.js:20,37-39; fala
+   [`mae`, `...`] dia4.js:57; removida so em vigilia.js:100 com todos.
+9. O sotao fica inacessivel em d4/vigilia (hw_alcapao caps ate n3,
+   rooms.js:163): o corpo some do mundo enquanto ela vive la embaixo.
+
+Conclusao do caso: nao e so "ela volta viva". O codigo tem DOIS estados
+desconectados: mae_no_sotao (o corpo existe) e viu_mae (o jogador clicou),
+e nenhum dos dois fecha as saidas que levam ao d4. A correcao menor nao e
+tirar a mae do banho/rotina/vigilia (isso exigiria um d4 inteiro sem ela):
+e tornar mae_no_sotao terminal — setar so ao entrar no sotao, tratar como
+vista na entrada, bloquear alcapao e ser-pego nessa estado, e selecionar
+a variante fuga por mae_no_sotao. Sem falas novas.
+
+======================================================================
+QUEBRA A HISTORIA (6)
+======================================================================
+
+[Q1] n3->d4/vigilia — Mae enforcada volta viva (caso acima)
+Capitulos: n3, d4, vigilia. Arquivos: roteiro/casa.js:19-22,177,179-189;
+rooms.js:388,397; roteiro/d4.js:38-42,50; rotina.js:33-36;
+roteiro/vigilia.js:20,37-39; textos/dia4.js:11-17,27-30,37,57.
+Jogador ve: corpo balancando no sotao, no dia seguinte banho, conversa,
+gola arrumada, vigilia. Contradiz: morte sem consequencia em nenhum check.
+Correcao menor: mae_no_sotao terminal (entrada = vista, sem descer, sem
+caught no sotao, vigia mae remapeado), como no caso principal.
+
+[Q2] n3 fuga — policia acha a mulher so se clicou nela
+roteiro/casa.js:177 final fuga variante por viu_mae. Fugir passando pelo
+corpo sem clicar da textos/finais.js:22-27 "Estava vazia. A familia nunca
+foi encontrada." em vez de :29-34 "No sotao, encontraram uma mulher."
+Correcao: variante por mae_no_sotao, nao viu_mae.
+
+[Q3] vigilia — Clara ressuscita no quarto de hospedes
+capitulos.js:52 door_unlocked = !noite (vigilia tranca); story.js:671-675
+porta do corredor entra livre; story.js:146-151 gr_door fallback sem check
+de capitulo: countSeen('gr_')>=4 -> EVENTS.claraVisit, spawna Clara e
+repete a visita do Dia 1 (textos.js:506 em diante). Quase garantido: sair
+do quarto no d1 exigiu tocar 4+ objetos gr_, e seen nunca zera. Casa vazia
+pos-massacre (vigilia.js:108) com Clara viva destrancando a porta.
+Correcao: gate claraVisit/gr_door fallback a cap==='d1'; vigilia useDoor.
+
+[Q4] vigilia — casa "viva" pelos fallbacks de noite/Dia 1
+roteiro/casa.js:30-34 porta dos pais de noite: textos/casa.js:14 "Alguem
+ronca do outro lado."; story.js:531-535 porta da Clara de noite:
+textos.js:412-415 "Tem luz por baixo da porta. Ela esta acordada." /
+"Ouco ela falando baixinho. Com quem?"; calendario sem entrada vigilia
+(textos/objetos.js:23-31) cai no Dia 1 (story.js:698-703): textos.js:713
+"Faltam quatro dias." na noite do nascimento; cadeira sem entrada
+vigilia/noite (objetos.js:39-42) volta a roupa branca dobrada com bilhete
+enquanto ele veste branco. Correcao: gate vigilia nessas interacoes;
+entrada vigilia em objetos reutilizando linha d4 existente.
+
+[Q5] n3 — Pai dorme pesado de remedio, mas pega o Arthur
+textos/noite3.js:15 Clara: "Eu peguei as chaves do papai. Ele dorme pesado
+depois do remédio." Mesmo assim pai e vigia estatico em sala/quarto dos
+pais/sotao (rooms.js:230,343,382). Recusou a Clara (n3.js:61-65, porta
+aberta), explorou e fez barulho: Pai acorda, anda, fala PEGO.pai, acaba a
+noite. So contradiz no caminho clara_oferta, onde a fala tocou. A Clara
+tambem e vigia do corredor (rooms.js:126): a menina que ofereceu fuga e
+deixou a porta aberta pode pegar ele com PEGO.clara e encerrar a fuga.
+Correcao: apos a oferta em n3, remapear/desligar vigia pai e clara.
+
+[Q6] vigilia — Leo, Pai e cultistas somem ANTES do nascimento; sem corpos
+roteiro/vigilia.js:64-72: cultistas+Pai vao pro Leo, tela preta, remove
+leo+cultistas+pai em :72, antes da sequencia do nascimento :76-97. So mae
+e Clara restam para Adao "matar", removidas :100. Comentario :6-9 diz Leo
+devorado e "Adao mata todos", mas no codigo Pai e os 4 cultistas ja
+sumiram. Depois so decals de sangue (:25-31,101): nenhum corpo de Leo,
+cultista, Pai, Mae ou Clara. Leo: textos/dia4.js:77-81 "Um tiro." "Outro."
+"carne rasgando." contra 5 atacantes removidos no mesmo beat; quem atirou
+nunca e estabelecido; Leo nunca e mencionado depois (dia4.js:90-95,
+finais.js:12-17). Cultistas: so existem aqui; porta da frente trancada no
+d4 (d4.js:52), jantar de cinco pratos, Leo arromba a porta — ja estavam
+dentro, sem entrada mostrada/flag. Correcao: atrasar remocoes :72 para o
+lote :100 (ainda no escuro); decals nas posicoes. Sem falas novas.
+
+======================================================================
+DA PRA PERCEBER JOGANDO (16)
+======================================================================
+
+[P1] d4 — roupa branca: prop nunca esvazia, Arthur nunca veste branco
+rooms.js:87 chair_clothes sem when; objetos.js:40-41 texto diz cadeira
+vazia no d4 mas prop desenhado; personagens.js:101-112 so normal/amarrado,
+sem variante camisa branca nem troca por capitulo em RoomScene. Textos e
+final dizem branco (dia4.js:13,23; finais.js:14), sprite normal d4/vigilia.
+Fonte dupla: cadeira com bilhete d1-d3 (textos.js:498-501, objetos.js:40)
+vs mae d4:28 "Eu tirei a roupa da gaveta hoje de manha."
+Correcao: prop when fora d4/vigilia; registrar/selecionar desenhos brancos
+por capitulo/flag como amarrado. Gaveta vs cadeira: decisao de texto.
+
+[P2] vigilia — Arthur "amarrado" em pe, correias nunca desamarradas
+dia4.js:52 "Nao consigo mexer as pernas.", puzzles.js:110 correias,
+dia4.js:84 deitado na pedra; spawn em pe {750,660} capitulos.js:34,
+sprite normal, setTied so no porao com amarrado. Depois anda livre
+(vigilia.js:102-105). Drogado tambem sem flag de sprite/velocidade.
+Correcao: pose amarrada/oculto na intro vigilia; flag de roupa (P1).
+
+[P3] d3 tarde — Pai "la embaixo" e teleporta, rotina diz sala
+rotina.js:28-32 d3 tarde pai livingroom, manha sub_basement sem entrada em
+LUGARES (invisivel la embaixo); textos/dia3.js:32-33 "Ele ta la embaixo.";
+roteiro/casa.js:210-222 bs_buraco em d3 sempre spawna Pai no porao sem
+check de hora — helper paiLaEmbaixo casa.js:246 existe e nunca e chamado.
+Tarde sem pe de cabra (porta so tranca se ja pegou, d3.js:45-48): ve Pai
+na sala, desce, Pai surge no porao "Sobe.", some, volta pra sala.
+Correcao: gate spawn/texto em hora<1 ou paiLaEmbaixo.
+
+[P4] d4 jantar — "So ele comeu" mesmo cuspindo; jantar e vigilia as nove
+roteiro/d4.js:15-25 cuspir ok seta nao_comeu, virada incondicional com
+JANTARES.d4 textos/capitulos.js:36-40 "O jantar foi servido as nove." /
+"So ele comeu. Os outros ficaram olhando."; cartela vigilia :21 "Nove
+horas."; Pai dia4.js:32 "Hoje as nove." Cuspiu quase tudo e a tela preta
+diz que so ele comeu; 21h jantar = 21h vigilia, sem intervalo.
+Correcao: selecionar/omitir linha por nao_comeu; uma so cartela das nove.
+
+[P5] Timeline intra-dia e contagem final
+d3 jantar pode disparar de manha (d3.js:104-107 itens+Clara, hora 0);
+d4 sentar na mesa na 1a interacao = jantar (d4.js:53-56); caderno d1 =
+jantar. Manha vira "jantar as nove" na mesma tela. Contagem: cartela d4
+"Falta um dia." capitulos.js:20 vs calendario d4 "Hoje e o dia."
+objetos.js:30 vs "Hoje as nove."; n3 "Amanha e o ultimo dia." noite3.js:8;
+mae d2 "Mas daqui a tres dias passa." dia2.js:61 so fecha se nascimento
+apos meia-noite. Ordem dos capitulos esta certa; hora interna nao.
+Correcao: gate jantar d3/d4 em hora>=1/contagem; alinhar selecao d4.
+
+[P6] n2/n3 fosforos — reserva esgotada manda pro fogao vazio
+casa.js:234-242 reserva da 8 e seta fosforos_fogao; rooms.js:295 esconde
+reserva usada; textos/noite2.js:37 semFosforos sempre "Vi uma caixa de
+fosforos perto do fogao..." mesmo sem ter entrado na cozinha e mesmo com
+reserva ja gasta; RoomScene.js:168-177 acende a cada entrada/expiracao,
+item some no 0; gaveta cozinha d3/d4 descreve fosforos (textos.js:680)
+nunca pegaveis. Sotao escuro perde claraboia (ver Q1 rota B).
+Correcao: selecionar linhas por fosforos_fogao; refill gaveta/fogao no 0.
+
+[P7] Clara promessa/foto pulaveis, d4 ela promete incondicional
+Gate da promessa d2 esta certo (2a conversa, d3.js:89-91 semPromessa).
+Mas jantar d3 so exige itens + (falar Clara OU 18 interacoes), foto nunca
+exigida, clara_oferta exige falou_clara_d3 (comum.js:90). Nunca falou com
+Clara: d4 talk_clara incondicional dia4.js:25 "Eu vou estar la. Do seu
+lado. Prometo." e vigilia "Vai machucar ele." idem.
+Correcao: selecionar conversa d4 por clara_oferta/falou_clara_d3,
+reutilizando conversaClaraDepois.
+
+[P8] Ser pego/dormir quase sem consequencia no dia seguinte
+comum.js:76-79 so confianca -1 e pego_<cap> (nunca lido); ouviu_mae_n1
+(n1.js:83, mae sabe que ele ta ai) nunca lido. Intros/conversas seguintes
+genericas; kit de fuga nunca confiscado: pego no sotao com pe+lencois+
+vara+grampo acorda d4 carregando tudo, ninguem menciona. Desculpa do Pai
+so checa banheiro (comum.js:69): pego no sotao/quarto/sala, "Eu so tava
+com sede." capitulos.js:60.
+Correcao: ler flags existentes p/ selecionar linhas depois; guardar/
+restaurar kit na virada sem softlock.
+
+[P9] Comprimidos — escondidos de noite, de volta de dia
+textos/noite2.js:26 criado de noite "Escondi os comprimidos." sem acao/
+flag; objetos.js:45-47 de dia sempre dois comprimidos d3/d4;
+comprimidos_pediu/feitos so d2 (d2.js:62-68); Clara n3 remedio do Pai
+incondicional, sem ligacao com puzzle da mae.
+Correcao: gate entrada diurna apos n2 reutilizando linha vazio.
+
+[P10] d3 — "pregos la de cima" assume sotao visto em n2
+textos/dia3.js:15 faltaAlgo nomeia pregos/descida, disparado d3.js:104-112
+sem flag de sotao/claraboia visto. Dormiu n2 ou foi pego antes: nunca viu,
+Arthur sabe o plano exato. Correcao: gate em flag visto-claraboia;
+suprimir linha se nao viu.
+
+[P11] n3 claraboia — repetir replaya "os pregos saem"; reset silencioso
+casa.js:159-177 com claraboia_aberta + lencois cai em N3.sai noite3.js:46
+"Os pregos saem." a cada retry; branches aberta/semLencol inalcancaveis
+(jantar d3 exige os dois itens). capitulos.js:44 apaga claraboia_aberta e
+alcapao_aberto todo capitulo: abriu teto n3 e dormiu/foi pego, d4 escada
+some, sotao inacessivel, ninguem menciona. Alcapao aberto n2->d3 idem.
+Correcao: pular 1a linha se ja aberta; nao apagar claraboia_aberta n3->d4.
+
+[P12] n1 grampo pulado — some do banheiro, nasce no criado-mudo
+n1 ba_armario da grampo; pulou/foi pego antes, depois ba_armario generico
+"Remedio pra dormir." casa.js:53/textos/casa.js:40, nunca da; reserva
+criado n2/n3 casa.js:226-233. Progressao segura, objeto nao.
+Correcao: ba_armario tardio da grampo se nao pego, reutilizando linhas.
+
+[P13] Gaveta/fogao/molho de chaves — visivel mas intocavel
+Gaveta cozinha d3/d4 "Talheres, barbante, fosforos. Mais nada." mesmo se
+pegou d2, nunca pegavel. semFosforos assume reserva vista (P6). Prop
+molho_chaves rooms.js:265 aparece toda noite/vigilia, kt_hook so prologo
+rooms.js:287: chaves penduradas na cozinha, porta pede chaves, sem prompt;
+Clara n3 pegou chaves do papai com molho ainda pendurado.
+Correcao: fallback gaveta pos-d2 reutilizar linha depois; prop so prologo.
+
+[P14] d3 foto — assume foto do corredor vista; expira no d4
+puzzles.js:70-72 "a mesma foto do corredor" com hw_photo_old opcional;
+pulou/desistiu, d4 cr_desk so diario (story.js:225-230), foto rasgada
+some; montou, foto_montada so lido d3, paradeiro nao dito; foto do
+corredor continua intacta (segunda copia implicita).
+Correcao: gate clausula em times(hw_photo_old)>0; manter handler d4.
+
+[P15] Sotao bau/caixas — pista assumida e depois irrecuperavel
+puzzles.js:64 bau desistiu "Eu ja vi esses desenhos..." mesmo indo direto
+ao bau sem caixas; apos fita_cortada, caixas so "Nao vou abrir de novo."
+puzzles.js:60, pista lua/olho/triangulo nunca relivel.
+Correcao: gate em times(at_caixas)>0; repetir linha-pista existente.
+
+[P16] Kit de fuga carregado aberto de dia, no jantar e na vigilia
+So esconderijo e vara dia2.js:36 "Debaixo do colchao.", item fica no
+inventario; prepararCapitulo so tira key; inventario visivel de dia
+(RoomScene.js:143). Jantares/banho/vigilia com vara, grampo, fosforos,
+pe de cabra, lencois, NPCs nao reagem. Correcao: guardar/restaurar por
+tipo de capitulo mantendo gates anti-softlock.
+
+======================================================================
+DETALHE (10)
+======================================================================
+
+[D1] Flags mortas: notebook_found, pego_em, tentou_porta, intro_done,
+pego_n1/n2/n3, ouviu_mae_n1, fora_* (limpos/lidos, nunca setados);
+foto_montada/comprimidos_* persistem sem leitura posterior. Reserva vara
+n2/n3 inalcancavel (porta pais trancada de noite, jantar d2 ja exige).
+Correcao: remover ou ligar a selecao de linhas existentes.
+
+[D2] Alcapao some toda manha, puzzle cordinha repete n3 sem registro
+(capitulos.js:44, casa.js:35-48). Plausivel alguem fechar, mas silencioso.
+Claraboia reapregada so logica, sotao inacessivel d4.
+
+[D3] Rotina d4 manha = tarde identicas (rotina.js:33-36) e hora nunca
+avanca no d4 (d4.js:59-61 so conta interacoes, sem contarHora). Casa
+estatica o ultimo dia; tabela identica mascara a hora que nao anda.
+
+[D4] Textos fallback/contador: relogio de noite "parado" apos abrir d1;
+guarda-roupa d4 repete "roupas novas" d1 apos lencois; mesa noite limpa
+incrementa contador da mesa posta de dia e pula linha; menu estante
+"A gaveta trancada" apos pegar caderno; porVez repete ultima linha d1 o
+jogo todo. Gate por flag/contador existente.
+
+[D5] Portas menores: frente n1-n3 texto prologo semChaves + barulho,
+molho nunca recuperado; porta Clara toda noite luz/falando, inclusive n3
+depois que ela saiu do quarto dele; quarto dos pais livre de dia d2-d4
+inclusive mae na cama d2 manha. Maioria plausivel, registrado.
+
+[D6] Espelho "Tambem coberto. Com um lencol." textos/casa.js:83 assume
+espelho anterior visto; quarto dos pais alcancavel d2 sem banheiro n1.
+Gate em times espelho ou aceitar. Espelhos em si consistentes.
+
+[D7] Mancha banheiro "Ta maior que antes." textos/casa.js:55 por contagem,
+repete na 2a olhada minutos depois e pos-vigilia; decal por capitulo
+(casa.js:255-258) esta certo, texto nao.
+
+[D8] Berco/caixinha: 1a olhada "como se alguem fosse deitar hoje" ainda
+toca se 1a vez no d4; caixinha aberta para sempre, ninguem fecha/reage.
+Logica de flags certa. Berco vazio da foto vigilia vs dois travesseiros
+vs foto Clara dois bebes: referentes distintos, sem contradicao. BEBE 1
+nunca nomeado, so BEBE 2 e pulseirinhas 1/2 — par implicito, sem estado.
+
+[D9] Refeicoes: cafes/almocos nunca acontecem; d1 quem comeu nao dito;
+d3 jantar so "Ninguem falou."; mae d3 "Voce comeu?" com opcao "Comi."
+incondicional; d4 Pai "Come alguma coisa antes." mas mesa = jantar.
+Sem correcao so-codigo, decisao de texto. Caso d4 e P4.
+
+[D10] Pop-ins/poses: mae d4 spawna apos fade voltar (d4.js:37-38) em vez
+de ja estar la; Leo fade-in a vista vigilia.js:59; Clara d1 teleporta
+atras dele; mae d2 "nao levantei hoje" com sprite em pe, comentario
+"sentada" rotina.js:43. Cosmetico: spawn antes do fade/na porta.
+Paranoia eco mae/pai/clara d3/n3/d4 (story.js:587-597) pode duplicar mae
+viva ou ecoar mae morta n3/d4 — lido como alucinacao, intencional; filtro
+opcional por mae_no_sotao.
+
+======================================================================
+VERIFICADO CONSISTENTE (nao e erro)
+======================================================================
+Ordem prologo->d1->n1->d2->n2->d3->n3->d4->vigilia e viradas dormir/pego/
+jantar sem pular dia. Grampo n1 pulado tem variante sem-grampo e reserva.
+Confissao mae n1 nunca assumida depois; Artur reestabelecido d2/d3.
+Foto d3 pulada nao e assumida depois. Sotao n3 pulado sem abrir alcapao:
+d4 nao assume nada. Sotao n2 feito e volta n3: fita/bau/carne/claraboia
+por flag corretos. Berco/caixinha, espelhos, parede nova (parede_aberta
+d3+, buraco gateado), mesa cinco pratos, calendario ate d4, ralo: estados
+seguram no capitulo mostrado, fora nits acima. Promessa Clara d2 so 2a
+conversa com troca semPromessa certa. Gates anti-softlock vara/pe+lencois/
+grampo reserva/fosforos reserva. Leo nunca vivo apos vigilia; cultistas
+nunca antes; Artur morto pre-jogo; Adao so aparicao ate nascimento.
+
+======================================================================
+TABELA PERSONAGEM x CAPITULO (no codigo)
+======================================================================
+P presente/visivel · O vivo fora de cena (vigia/voz/rotina) · A ausente
+D morto · † condicional · E eco paranoia possivel
+
+Personagem | prologo | d1 | n1 | d2 | n2 | d3 | n3 | d4 | vigilia(+depois)
+Arthur     | P amarrado | P livre | P furtivo | P | P furtivo | P | P furtivo | P branco so texto, sprite normal | P em pe/amarrado so texto -> livre, sai final verdadeiro
+Mae        | O, P se desce/pego | P cozinha | P ronda banheiro, O vigia | P pais->cozinha | O vigia | P cozinha | †D corpo sotao se condicoes+sotao, senao O vigia e pode pegar viva | P banho/spawn/cozinha/conversa/gola incondicional | P spawn, "...", removida :100; ausente depois (mas "ronca" Q4)
+Pai (Luiz) | O vigia, pego roteirizado | P sala->cozinha | O vigia | P sala | O vigia | O sub_basement manha invisivel, P sala tarde + spawn porao | O vigia apesar remedio | P sala, conversa | P spawn/falas, ataca Leo, removido pre-nascimento :72
+Clara      | O vigia corredor | P visita/quarto/final | O vigia corredor | P quarto | O vigia | P quarto | †P oferta, senao O vigia; pode pegar apos recusar | P quarto, promessa | P spawn, ultima fala, removida :100 sem corpo/mencao; †ressuscita quarto Q3
+Leo        | A | A | A | A | A | A | A | A | P spawn/dialogo, removido :72, devorado implicito, nunca mencionado depois
+Cultistas4 | A | A | A | A | A | A | A | A fora jantar 5 pratos | P spawn cantando, atacam Leo, removidos pre-nascimento :72
+Artur      | D pre-jogo | D | D | D | D | D foto mostrada | D | D | D
+Adao       | nao nasceu | nao nasceu | nao nasceu | nao nasceu | nao nasceu, carne sotao responde | nao nasceu | nao nasceu E | nao nasceu E | nasce no escuro, so flashes
+
+Eco: Mae/Pai/Clara E possivel d3, n3, d4, inclusive mae morta n3/d4.
+
+================================================================
+SECAO B — AUDITORIA 91 ITENS: AINDA PRESENTES / PARCIAIS (75)
+Numeros originais mantidos. Status = re-auditoria 2026-12-04, atualizado
+pelos textos do Joao em eabeb8c e pela continuidade 2026-12-05 quando
+indicado. Itens com remissao de mesma raiz sao registro curto: o
+detalhe acionavel esta na secao indicada, nao corrigir duas vezes.
+================================================================
+
+[02] Ler documento inexistente trava o jogo para sempre
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA CORRECAO QUE A SECAO D, item D-2 (patch literal). Nao corrigir duas vezes.
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[05] ?cap= quebra com valor inválido, vaza para o jogo normal
+     e se reaplica a cada reload
+Categoria: Sistemas / Técnica
+Arquivos: js/main.js, js/data/capitulos.js
+(a) ?cap=xyz: pularPara chama prepararCapitulo e depois acessa
+CAPITULOS[xyz].comeco — undefined, TypeError, jogo não começa.
+(b) Sem guarda de debug: ?cap=vigilia pula o jogo inteiro, apaga o
+save legítimo (clearSave()) e o estado pulado vira save "legítimo"
+porque RoomScene salva a cada cômodo.
+(c) O parâmetro fica na URL: F5 reexecuta o pulo e reseta o
+progresso para o início do capítulo.
+Extra: o setInterval que espera o TitleScene nunca morre se o
+título não ativar (ex.: Boot falhou).
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[06] Save corrompido / inválido: sem feedback e sem validação
+Categoria: Técnica / Sistemas
+Arquivos: js/systems/state.js, js/main.js
+hasSave() retorna true para save corrompido, então Continuar fica
+habilitado; load() retorna false em JSON inválido e o handler só
+retorna, sem mensagem. load() não valida cap contra os capítulos
+nem room contra ROOMS: save com room inexistente quebra
+RoomScene.create() em ROOMS[roomId] / room.props / room.lights.
+ATUALIZADO (re-auditoria): chave agora nascimento_save_v1, hasSave exige .room,
+Continue valida cap/room; resta load() sem checar tipos e saves antigos orfaos (C-N6).
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[07] Nenhum $() tem guarda contra elemento ausente no HTML
+Categoria: Técnica
+Arquivos: js/ui/ui.js, js/main.js, js/scenes/BootScene.js, js/ui/touch.js
+_bindMenu($('title-menu')), $('volume').addEventListener,
+getElementById('btn-leve')/('btn-touch'), $('loading-fill'),
+document.getElementById('touch') — nenhum tem guarda. _bindMenu(null)
+lança em menu.addEventListener. Se faltar um id no HTML, o jogo
+quebra inteiro na inicialização.
+
+[08] Ronda da Mãe na Noite 1 não é aguardada nem cancelada
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA CORRECAO QUE A SECAO D, item D-1 (patch literal). Nao corrigir duas vezes.
+
+[09] Sótão sem fósforo é softlock de conteúdo
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-P6 (fosforos/reserva) e item 75 abaixo. Detalhe atualizado: Secao A, P6. Softlock maior = fora de escopo/playtest no fim; nao listar de novo como item separado.
+
+[10] Calendário diz "Faltam quatro dias" em todos os capítulos
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q4 e C-N1/N8 (calendario/fallback vigilia). Detalhe atualizado: Secao A, Q4. Nao corrigir duas vezes.
+
+[11] Objetos do Dia 1 reutilizados em d2/d3/d4 e nas noites,
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q4 e A-D4 (fallbacks Dia 1/noite). Detalhe atualizado: Secao A. Objetos ainda so-Dia-1 citados na re-auditoria: gr_window, gr_bed, hw_photo_family, kt_stove, lr_tv etc.
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[12] prepararCapitulo limpa só 8 flags; seen, paranoia e flags
+     de história persistem para sempre
+Categoria: Sistemas
+Arquivos: js/data/capitulos.js, js/systems/state.js
+ATUALIZADO (re-auditoria): prepararCapitulo acrescentou fosforos_fogao e seen.paranoia=0;
+o resto abaixo continua sem limpar. Limpa: ending, pai_moved, fora_mae, fora_pai,
+fora_clara, alcapao_aberto, porta_quarto_aberta, claraboia_aberta.
+Não limpa: seen inteiro, notebook_found, relogio_aberto,
+porao_aberto, pista_subsolo, tentou_porta, books_all, cordas,
+amarrado, grampo_pego, ralo_puxado, bau_aberto, fita_cortada,
+caixinha_aberta, foto_montada, vara_pega, pe_de_cabra_pego,
+lencois_pegos, fosforos_pegos, comprimidos_feitos, jantar_d2/d3/d4,
+viu_mae, mae_no_sotao, sem_barulho, nao_comeu, pego_n1/n2/n3.
+Consequências: interações de "primeira vez" mostram texto do Dia 1
+nos dias seguintes; countSeen('gr_') fica >= 5 para sempre depois
+do Dia 1; e alcapao_aberto/claraboia_aberta SÃO apagados a cada
+virada, então o alçapão precisa ser reaberto com o puzzle da
+cordinha em n2 e de novo em n3, sem explicação narrativa.
+
+[13] A foto do corredor muda de conteúdo, sem comentário nem payoff
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-D8 e A-P14 (foto/berco). A continuidade de 2026-12-05 diz: referentes distintos, sem contradicao no berco; o que resta e o da foto montada/corredor. Nao inventar payoff.
+
+[14] O gêmeo morto: fio central empilhado por 3 capítulos, sem payoff
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: FECHADO POR DECISAO DO JOAO (2026-12-04): Artur foi sacrificado como alimento para Adao, igual a avo nos documentos do Leonardo. Setup ja tratado nos textos editados por ele. NAO inventar falas/setup novos. Nao e item acionavel.
+
+[15] A Mãe enforcada no sótão não tem setup nem reação
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q1/Q2 (mae no sotao). Texto atual em eabeb8c ja e o editado pelo Joao (ex.: 'Ela nao sofre mais.'); o problema acionavel e continuidade de estado/morte, nao setup nem fala nova. Ver Secao A, caso principal.
+
+[16] Leo: policial sem setup e sem payoff
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: FECHADO POR DECISAO DO JOAO (2026-12-04): Leo e Leonardo Amaral. Setup ja tratado nos textos editados por ele. NAO inventar falas/setup novos. O que resta de codigo sobre Leo esta em A-Q6.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[18] pularPara (?cap=) gera um estado que o jogo normal nunca teria
+Categoria: Sistemas
+Arquivo: js/data/capitulos.js
+pego_por é sempre 'mae' (falas que dependem de quem pegou caem
+sempre no ramo "mãe"); pular para d2 já dá grampo; pular para d3
+dá pe_de_cabra e lencois sem os puzzles; não seta falou_clara_d3,
+porao_aberto, books_all, nao_comeu, viu_mae etc. Um save feito a
+partir desse pulo herda as lacunas.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[20] dormir() e portaComGrampo() usam sempre os textos da
+     Noite 1 / Noite 2
+Categoria: Sistemas / Narrativa
+Arquivo: js/data/roteiro/comum.js
+dormir() usa N1.dormir ("Deitar e fingir que dormiu?" / "Fechei os
+olhos. Não dormi.") em n1, n2 e n3. portaComGrampo() usa N2.porta
+em n2 e n3. Os textos são genéricos o bastante para não quebrar,
+mas não há nenhuma variante por noite.
+
+[21] pego_por nunca é atualizado depois do prólogo
+Status: AINDA PRESENTE, estreitado na re-auditoria (sem misfire vivo depois do D1)
+Deduplicacao: RELACIONADO A A-P8 (ser pego sem consequencia) e A3. Ver A-P8 para o estado atual.
+
+[22] Jantar por contagem de interações: spam de cliques vira o dia
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-P4/P5 (jantar/hora interna) e C-N2. Contagem em si inalterada; jantar D2/D3 agora por itens, D4 so contagem >=10 (re-auditoria).
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[24] Intro seta a flag antes de rodar; aoEntrar do cômodo inicial
+     é perdido
+Categoria: Sistemas
+Arquivo: js/data/story.js
+EVENTS.intro seta intro_<cap> antes de rodar a intro: sair no meio
+faz o jogo considerar a intro feita. Em entrada com intro: true,
+aoEntrar nem é chamado; no wrapper, quando a intro ainda não
+rodou, o return pula o aoEntrar daquele cômodo.
+
+[25] Pai no sub-basement na manhã do Dia 3 é invisível
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-P3 (Pai sub_basement/sala). Detalhe atualizado: Secao A, P3.
+
+[26] door_unlocked é resetado para !noite() a cada capítulo
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-Q3 (door_unlocked/claraVisit na vigilia). Ver A-Q3.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[27] Banho do Dia 4 não pode ser perdido
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d4.js, js/ui/minigames.js (_respirar)
+aoSerOuvido sempre retorna false, então respirar durante o perigo
+("ELA ESTÁ SEGURANDO") ou ficar sem ar nunca fecha como 'ouvido'.
+O único jeito de não dar 'ok' é apertar Esc. Indicador de perigo,
+texto semAr e perigoDura não têm consequência mecânica.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[28] Correias da vigília: 40 acertos em 9s, contador só mostra 20
+Categoria: Sistemas / UI
+Arquivos: js/data/puzzles.js, js/ui/minigames.js (_mira),
+         js/data/roteiro/vigilia.js
+correias: 40 acertos em 9 segundos (~4,4/s, faixa de 12%). O
+comentário diz "não tem como vencer" e vigilia.js ignora o
+resultado — a impossibilidade é intencional. Mas a UI não comunica
+isso: o contador trava em 20 bolinhas, sem total, e o jogador não
+sabe se está perto ou se é roteiro.
+
+[29] Paranoia sem filtro de cômodo a partir de n1
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-D10 (eco de paranoia, inclusive mae morta). Filtro opcional citado la; nao duplicar.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[30] error() nunca some
+Categoria: Técnica / UI
+Arquivo: js/ui/ui.js
+error(msg) mostra #error e nenhum arquivo tem hideError/clearError.
+Um erro transitório (ex.: asset faltando no Boot) deixa o banner
+na tela pela sessão inteira.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[31] RoomScene.create() assume props/lights/interactables/start
+     sem guarda
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+for (const p of room.props), room.lights.map(...), for (const it
+of room.interactables), room.start — se um cômodo em rooms.js
+esquecer um campo (ou roomId for inválido), o jogo quebra na
+entrada do cômodo, sem mensagem tratada.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[32] fase: 1 só vale para o prólogo, apesar de fase1 = "é noite"
+Categoria: Técnica / Sistemas
+Arquivo: js/scenes/RoomScene.js (_active)
+if (it.fase === 1) return st.cap === 'prologo'; — mas setCap()
+define flags.fase1 = noite() para n1, n2, n3 e vigilia. Um
+interagível copiado da demo com fase: 1 some nas outras noites
+sem aviso. É o mesmo padrão do bug de contexto dos itens 10/11.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[33] setCap() do contexto não atualiza this.fase1 nem reconstrói
+     o cômodo
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setCap() atualiza state, scene.noite e furtivo, mas this.fase1
+fica com o valor antigo e props/lights/ambience/npcs (fotografados
+em create() com o capítulo antigo, inclusive a variante porCap)
+não mudam até trocar de cômodo.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[34] setPhase2() é resíduo da demo e força o capítulo para d1
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setPhase2: () => { state.setCap('d1'); ... } — se algum roteiro
+ainda chamar, reseta o capítulo para d1 no meio de n2/d3/etc.
+Verificar se ainda é chamado; se for código morto, remover.
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[36] Áudio sem fallback: sons e ambientes somem em silêncio
+Categoria: Técnica
+Arquivo: js/systems/audio.js, js/data/audioManifest.js
+O mapa synth de play() só cobre parte dos sons: faltam door_close,
+creak e book, entre outros. playAmbient() só tem maker para
+amb_rain, amb_house, amb_fridge, amb_fire, amb_choir, amb_clock e
+music_title: amb_boil e amb_vigilia não têm. Se o arquivo falhar,
+o som/ambiente some sem aviso. _loadFiles() ainda descarta o erro
+e deixa volumes[name] indefinido quando todos os arquivos de um
+som falham.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[37] Inventário só mostra 5 itens e corta o resto sem aviso
+Categoria: Técnica / UI
+Arquivo: js/ui/ui.js
+setInventory() usa slots = 5 e items.slice(0, 5). Dá para carregar
+mais de 5 ao mesmo tempo (fosforos, grampo, vara, pe_de_cabra,
+lencois, key, molho). Do 6º em diante fica invisível no HUD, sem
+indicador de overflow.
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[38] Ícone chave_pequena não existe no manifesto nem é pré-carregado
+Categoria: Técnica / Assets
+Arquivos: js/ui/ui.js, js/assets.js, js/scenes/BootScene.js
+ITEM_ICONS mapeia key -> 'chave_pequena', mas não há chave_pequena
+em props/BACKGROUNDS/efeitos de assets.js. Os ícones vivem em
+assets/interface/itens/ e não são carregados pelo BootScene. Um
+<img> quebrado aparece no HUD, sem onerror/fallback.
+
+Status: PARCIAL (re-auditoria 2026-12-04)
+[39] Texturas tex_* são obrigatórias, mas não estão no manifesto
+Categoria: Técnica / Assets
+Arquivo: js/scenes/BootScene.js
+sujeira_parede, veios_piso e manchas_piso são carregadas como
+tex_* fora de IMAGE_ASSETS e fora de optional. Se uma faltar, vai
+para failed, dispara o erro de arquivos e recebe placeholder
+genérico de 64x160 — tamanho errado para textura de parede/piso.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[40] Segundo walkTo() deixa a Promise anterior pendurada
+Categoria: Técnica
+Arquivos: js/entities/Player.js, js/entities/Npc.js
+walkTo() guarda { x, y, resolve } em autoTarget/walking. Chamar de
+novo antes do primeiro terminar sobrescreve e descarta o resolve
+anterior: o await do roteiro nunca retorna e runScript() fica com
+locked incrementado para sempre. Vale também para walkNpc() e
+walkPlayer() do contexto.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[41] flash()/tela()/darken() durante troca de cena prendem o script
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+Essas funções resolvem a Promise via delayedCall/tween da cena. Se
+goto()/scene.start acontecer no meio, o timer/tween é destruído
+com a cena, r() nunca é chamado e o script fica preso com locked.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[43] Minigame do relógio ignora aoErrar() e usa mensagem fixa
+Categoria: Técnica
+Arquivo: js/ui/minigames.js (_relogio vs _mira/_puxar)
+_relogio faz aoErrar?.() e continua, mesmo se retornar true
+(barulho demais) — nunca fecha como 'ouvido', diferente de _mira e
+_puxar. E usa T.relogio?.errou fixo, não o texto customizado
+(this.tx.errou), então com textos customizados a mensagem é a errada.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[44] Y do jogador é limitado por um WALK global, não pelo cômodo
+Categoria: Técnica
+Arquivo: js/entities/Player.js
+x usa os bounds do cômodo, mas y usa Phaser.Math.Clamp com
+WALK.yMin/WALK.yMax globais de rooms.js. Se um cômodo tiver faixa
+vertical diferente, o Arthur anda para fora do fundo ou fica preso
+antes da parede.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[47] Pai revela o nome da Mãe (Nathália) no Dia 1, sem reação
+Categoria: Narrativa
+Arquivo: js/data/textos.js (F2.conversaPai)
+"Pai: Nathália disse que você andou sonâmbulo." — no Dia 1, o Pai
+usa o nome casualmente, o Arthur não reage ("quem é Nathália?") e
+o jogador só aprende o nome 2 capítulos depois, pelo armário do
+banheiro (n1) e pelas pulseiras (d2). O vazamento só ocorre se
+quem pegou o Arthur no prólogo NÃO foi o Pai.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[48] Três fios de datas sem conexão
+Categoria: Narrativa
+Arquivos: js/data/textos.js, js/data/textos/noite1.js
+Aniversário do Arthur (o Pai pergunta a data no diário da Clara),
+aniversário dos gêmeos ("Semana que vem era aniversário deles") e
+o dia 30 circulado no calendário: nenhum texto conecta os três, e
+o jogo nunca ancora o mês. Se o dia 30 é o aniversário dos gêmeos,
+o jogo não diz. Decisão de design/narrativa.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[49] "A carne" da viga e "algo grande embaixo": dois mistérios
+     sem resposta e sem conexão
+Categoria: Narrativa
+Arquivos: js/data/textos/casa.js (sotao.carne),
+         js/data/textos/noite2.js, js/data/paranoia.js (tremor)
+A carne na viga do sótão está quente e pulsa; na Noite 2 "alguma
+coisa se mexe. Grande" no sótão. A paranoia fala de "algo grande
+se mexendo embaixo" (tremor, já em n3/d4). São dois "algos grandes"
+em lugares opostos (sótão, em cima; subsolo, embaixo), nunca
+explicados nem conectados. Decisão de design/narrativa.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[50] Adão já aparece antes de nascer
+Categoria: Narrativa / Lore
+Arquivos: js/data/story.js (PARANOIA aparicao),
+         js/data/textos.js (sussurros), js/data/textos/dia4.js
+Paranoia mostra um relance visível do Adão em n3/d4; o sussurro diz
+"ele cabe em você"; a vigília descreve o nascimento como "alguma
+coisa grande demais passando por um lugar pequeno demais".
+universo.md (regra 5) diz "Adão ainda não nasceu" e deixa em aberto
+como ele existe antes de nascer e por que Arthur é necessário. O
+jogo responde implicitamente (ele está dentro do Arthur e nasce
+através dele) sem apresentar isso como revelação. Atenuante: a
+paranoia é definida como coisas que "talvez não existam" — mas o
+texto da vigília não é paranoia, é a cena final.
+
+[51] Leo é devorado e ninguém menciona
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q6 (Leo removido/devorado, nunca mencionado depois; texto atual: 'carne rasgando.'). Sem falas novas.
+
+[52] Quatro cultistas surgem do nada na vigília
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q6 (cultistas ja dentro, removidos antes do nascimento). Sem falas novas.
+
+[53] Clara morre fora de cena, sem uma linha
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q6 (Clara removida sem corpo/mencao; ultima fala atual: 'Vai machucar ele.'). Sem falas novas.
+
+[54] Final Fuga: a família some da noite para o dia, sem explicação
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-Q2 (final Fuga / mulher no sotao so se clicou). Ver A-Q2.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[55] Quem destrancou a porta na Noite 1? Fio solto
+Categoria: Narrativa
+Arquivos: js/data/textos/noite1.js, noite2.js
+Noite 1: "A porta abre um palmo. Alguém destrancou. E foi embora."
+Noite 2 confirma: "Hoje ninguém destrancou nada." O jogo nunca
+revela quem foi. Na Noite 3 é a Clara, com a chave do Pai — mas a
+Noite 1 fica sem resposta. Decisão de design/narrativa.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[56] Grampo "quebrou" não quebra; falhas de puzzle não custam nada
+Categoria: Sistemas
+Arquivos: js/ui/minigames.js (_grampo), js/data/roteiro/comum.js,
+         js/data/roteiro/casa.js
+Quando o grampo "quebra", portaComGrampo só mostra o texto: o item
+continua no inventário, sem flag, e o minigame recomeça zerado. O
+mesmo vale para 'caiu' (puzzles de firmeza) e 'desistiu': nenhum
+consome item, tempo ou chance. Evita softlock, mas as falas de
+falha mentem e a tensão some.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[57] Puzzles firme não fazem barulho à noite
+Categoria: Sistemas
+Arquivos: js/data/roteiro/comum.js (puzzle), js/data/puzzles.js,
+         js/ui/minigames.js (_firme)
+Nenhum puzzle firme (cabides, prateleira, descer) define
+barulhoAoSair, então aoSair fica undefined: errar no descer (n3,
+fuga pelo telhado) nunca enche a barra de barulho nem chama
+ninguém — só conta erros até 'caiu'. O mesmo padrão vale para
+barulhoAoEntortar do grampo, que puzzle() não mapeia.
+
+[58] Easter egg da Mãe no sótão: viu_mae persiste e a contagem
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-Q1/Q2 (mae_no_sotao/viu_mae). Re-auditoria: maeNoSotao agora exige n3+pe_de_cabra+lencois; falou_mae_d2/d3 ainda setados antes da conversa.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[59] Conversa com a Mãe no Dia 2 à tarde bloqueia o puzzle dos
+     comprimidos, sem aviso
+Categoria: Sistemas
+Arquivo: js/data/roteiro/d2.js (talk_mae)
+À tarde a Mãe está na cozinha e a conversa vira só "Tô fazendo a
+janta", sem a pergunta e sem o puzzle dos comprimidos. Quem perder
+a manhã (Mãe no quarto dos pais) perde o puzzle naquele dia, sem
+outra chance e sem o jogo dizer isso. É opcional — não é softlock.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[60] Fósforos e vara no Dia 2 dependem de a Mãe não estar olhando,
+     sem o jogo explicar a espera
+Categoria: Sistemas
+Arquivos: js/data/roteiro/d2.js, js/data/roteiro/casa.js
+De manhã a Mãe está no quarto dos pais: a cozinha está livre para
+os fósforos, mas o guarda-roupa (vara) está bloqueado; à tarde
+inverte. A troca depende de contarHora (7 interações), que não é
+explicada — só há o toast "A luz mudou de lado. Já é de tarde"
+depois do fato.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[61] window.__apocrifo e window.__irParaCapitulo expõem tudo
+Categoria: Sistemas / Técnica
+Arquivo: js/main.js
+Sem guarda de ambiente/debug: qualquer jogador abre o console,
+chama __irParaCapitulo('vigilia'), muda flags e dá itens. Junto
+com o ?cap= (item 05) e as páginas tools/testar_*.html no repo,
+não há separação entre ferramental de teste e build do jogador.
+
+[62] caught() sem vigia cai sempre na Mãe
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-Q5 (vigia estatico pai/clara/mae na n3). Ver A-Q5.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[63] Passagem para a sala de baixo some no Dia 4 e na Noite 3
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (basement, bs_buraco)
+O comentário diz "Dia 3 em diante", mas bs_buraco só existe em
+caps ['d3','vigilia']. Se o Arthur passar pelo porão em d4/n3, a
+parede já aberta não tem passagem — regressão de estado.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[64] Escada do porão só existe no prólogo, no Dia 3 e na vigília
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (basement)
+bs_stairs tem fase: 1 e bs_escada tem caps ['d3','vigilia']: não há
+saída do porão para a cozinha em d1, n1, d2, n2, n3 nem d4. Se
+alguma cena do Dia 4 colocar o Arthur no porão, ele fica sem saída.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[65] Portas do banheiro e do quarto dos pais sem restrição de
+     capítulo
+Categoria: Narrativa / Estrutura
+Arquivo: js/data/rooms.js (hallway)
+hw_door_bath e hw_door_pais têm fases [1,2] e nenhum caps: existem
+em todos os capítulos, incluindo prólogo e Dia 1, embora o próprio
+arquivo as marque como conteúdo do "jogo completo". Se story.js
+não bloquear, dá para entrar antes da hora, com berço e ralo já lá.
+O mesmo vale para os interiores dos dois cômodos.
+
+[66] Alçapão do sótão inacessível no Dia 4 e na vigília
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-Q1 (sotao inacessivel d4/vigilia, corpo some). Ver caso principal.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[67] Número de vigílias passadas não fecha
+Categoria: Narrativa
+Arquivos: js/data/textos.js (notebook), js/data/textos/casa.js (registros)
+O caderno fala em 2 vigílias ("1ª vigília: não veio. 2ª vigília:
+não veio"); os registros mostram ao menos 3, com 5, 6 e 4 pessoas
+à mesa, sem datas para ordenar nem reconciliar.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[69] Final Clara muda a voz narrativa e inventa onde Arthur morava
+Categoria: Narrativa
+Arquivo: js/data/textos/finais.js (clara)
+Os outros finais são em terceira pessoa; só o da Clara vira
+primeira pessoa: "Eu moro no quinto andar." É também a primeira
+informação sobre onde o Arthur morava (apartamento), sem setup. A
+insinuação final (alguém o observa pela janela) não tem payoff.
+
+[71] Dia 4 repete conversas idênticas; comprimidos "cuspidos"
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-P9 (comprimidos). Re-auditoria: conversa repetida D4 corrigida com variantes; resta cena de esconder/cuspir nao mostrada e objetos.js 'Toda manha aparecem de novo' — texto atual editado pelo Joao ja nao tem essa segunda frase; nao reintroduzir.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[72] Resposta do relógio (9:00) tem pista fraca
+Categoria: Narrativa / Puzzle
+Arquivos: js/data/puzzles.js (relogio: hora 9, minuto 0),
+         js/data/textos.js (F2.cadeira)
+A única pista para 9:00 é a palavra "nove" no bilhete da cadeira
+("Jantar às nove"). Nada enquadra isso como instrução de relógio —
+o jogador precisa adivinhar que a hora do jantar é a hora do relógio.
+
+[73] "Ele disse que passa" / "Ele" ambíguo
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: ATUALIZADO PELOS TEXTOS DO JOAO (eabeb8c): a linha virou 'Mas daqui a tres dias passa.' — o 'Ele disse que passa' saiu. Resta so ambiguidade generica de 'Ele' em outros lugares, se houver; nao corrigir texto dele.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[74] Som de passo de concreto usa som de cerâmica
+Categoria: Técnica
+Arquivo: js/entities/Player.js
+onPasso toca step_wood se o piso for wood, step_tile para todo o
+resto — mas concrete (porão) tem taxa de barulho própria em
+NOISE_RATE. Inconsistência som x mecânica.
+
+[75] Fósforo novo gasto a cada entrada no cômodo escuro
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE item 09 / A-P6. Nao corrigir duas vezes.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[76] useDoor() usa setTimeout do navegador para o som da porta
+Categoria: Técnica
+Arquivo: js/scenes/RoomScene.js
+setTimeout(() => audio.play('door_close'), 650) sobrevive à troca
+de cena: o som toca já no cômodo novo (e toca mesmo se pausar/sair).
+Deveria ser scene.time.delayedCall.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[78] Controles de toque ficam visíveis sobre a pausa
+Categoria: Técnica / UI
+Arquivos: style.css, js/ui/ui.js
+show()/hide() calculam screenOpen só com title/ending/loading — a
+pausa não entra. Com toque ligado, os botões (z-index 60) ficam
+visíveis sobre o menu de pausa (z-index 30).
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[79] Dialogue.choose() com lista vazia e _pick() sem guarda
+Categoria: Técnica
+Arquivo: js/ui/ui.js
+Com options = [], Esc chama _pick(-1); _pick usa choiceResolve sem
+checar se é nulo — duplo clique/Enter após a escolha pode lançar.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[80] Posição da janela acesa no título é fixa e frágil
+Categoria: Técnica
+Arquivo: js/scenes/TitleScene.js
+JANELA = { x: 0.609, y: 0.415 } em coordenadas relativas ao PNG
+title_bg. Se a arte do título for refeita, o brilho pisca no lugar
+errado sem nenhum aviso.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[82] NPC vira para o Arthur só pela distância em X
+Categoria: Técnica
+Arquivo: js/entities/Npc.js
+lookAtPlayer compara só Math.abs(player.x - this.x): um NPC no
+fundo do cômodo vira para o Arthur a 500px de distância vertical.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[83] Leo e cultista sem retratos; Personagem não protege id inválido
+Categoria: Técnica
+Arquivos: js/data/personagens.js, js/entities/Personagem.js
+leo e cultista têm retratos: {} (o diálogo fica sem retrato, ok).
+Mas spawnNpc() com type inexistente deixa dados undefined e
+atualizar() quebra em d.jeitoDeAndar; alturaDe(id) também não
+checa PERSONAGENS[id].
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[84] Botões de toque pequenos em celular em pé
+Categoria: Técnica / UI
+Arquivo: style.css
+#touch button usa 7.5cqw; como o stage é 16:9, em celular em pé o
+botão fica com ~28px num telefone de 375px, abaixo do alvo de toque
+confortável. Sem media query para retrato no trecho lido.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[85] unlock() de áudio fora de gesto pode deixar o jogo em silêncio
+Categoria: Técnica
+Arquivo: js/systems/audio.js, js/main.js
+irParaCapitulo() chama audio.unlock() ao carregar ?cap=, sem
+clique. Pela política de autoplay, o AudioContext pode ficar
+suspended até o primeiro gesto, e os ambientes só tocam depois —
+o jogador entra no capítulo em silêncio até clicar.
+
+[86] Dia 4 sem variação de rotina (manhã = tarde)
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+Deduplicacao: MESMA RAIZ QUE A-D3 (rotina d4 manha=tarde, hora nao avanca). Ver A-D3.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[87] Comentário de puzzles.js comprime "Dia 4" e "vigília"
+Categoria: Estrutura (observação)
+Arquivo: js/data/puzzles.js
+O cabeçalho trata "Dia 4 vigília" como uma coisa só, mas são
+capítulos distintos, com puzzles próprios (respirarBanho/cuspir em
+d4, correias na vigília). Só um comentário, mas documenta a
+estrutura errada e pode confundir quem for mexer nos finais.
+
+Status: AINDA PRESENTE (re-auditoria 2026-12-04)
+[88] Mãe no banheiro na Noite 1 só existe via roteiro
+Categoria: Narrativa / Estrutura (observação)
+Arquivos: js/data/puzzles.js (respirarBox), js/data/rotina.js,
+         js/data/rooms.js (bathroom)
+A rotina retorna null à noite e o bathroom não tem campo npcs: a
+presença da Mãe no banheiro em n1 só existe via roteiro. Não é
+contradição (o esconderijo ba_box e o vigia 'mae' são coerentes),
+mas a consistência não é representável na rotina/rooms.
+
+[A3] Textos de "pego de noite" do Pai são reutilizados sem
+Status: PARCIAL (re-auditoria 2026-12-04)
+Deduplicacao: RELACIONADO A A-P8. Re-auditoria: variante do Pai implementada (paiPrimeiraVez / paiDesculpaForaDoBanheiro), mas PEGO.pai[2-3] igual em qualquer comodo, PEGO.clara inalterado, pego_em gravado e nunca usado. Textos atuais sao os editados pelo Joao; correcao e selecao por comodo/flag, nao fala nova.
+
+================================================================
+SECAO C — BUGS NOVOS N1-N8 (re-auditoria 2026-12-04), DEDUPLICADOS
+================================================================
+
+[N1] Medio — objetos.js cai no texto do Dia 1 nos casos nao cobertos
+MESMA RAIZ QUE A-Q4 e B-10/B-11. story.js:698-708 fallback doDia1;
+kt_calendar sem vigilia mostra "Faltam quatro dias" na vigilia
+(cozinha alcancavel via bs_escada, rooms.js:70); kt_table so noite,
+gr_nightstand so dia. Reproducao: vigilia -> porao -> cozinha ->
+calendario. Corrigir pelo A-Q4, nao duas vezes.
+
+[N2] Baixo/medio — D2/D3 podem rodar sem orientacao
+d2.js:77-85 e d3.js:104-113: passado ATE_O_JANTAR sem os itens, so um
+aviso unico (d2_avisou_vara / d3_avisou_itens); depois depois() nao
+faz nada a cada interacao. Nao e softlock duro (vara sempre obtivel;
+cadeado do porao no D3 a tarde so tranca depois de ja ter o
+pe-de-cabra, d3.js:47-48), mas sem lembrete do que falta.
+Relacionado a A-P5 (hora interna/jantar), sem ser o mesmo item.
+
+[N3] Baixo — aviso do sotao na N3 repete e dispara apos queimar fosforo
+MESMA CORRECAO QUE A SECAO D, item D-3 (patch literal, flag sugerida
+aviso_sotao_n3). Resta a ordem: _criarBreu (RoomScene.js:146) roda
+antes de aoEntrar (:151), entao entrar com fosforos gasta um antes da
+logica de "sem fosforos" — fora do patch mecanico, ver fim.
+
+[N4] Baixo — falou_clara_d3 setado antes da conversa
+MESMA CORRECAO QUE A SECAO D, item D-4 (patch literal). Mesmo padrao
+de B-58 para falou_mae_d2/d3.
+
+[N5] Baixo — +1 de confianca da foto e perdivel
+d3.js (cr_desk): mudarConfianca(ctx, 1) so if (ctx.npc('clara'));
+montar a foto com a Clara em outro comodo seta foto_montada e depois
+cr_desk so abre o diario — a chance some para sempre. Relacionado a
+A-P14 (foto), item distinto de confianca/final Clara.
+
+[N6] Baixo — saves antigos orfaos
+MESMA RAIZ QUE B-06 (save). state.js: chave mudou para
+nascimento_save_v1; saves da versao auditada sao ignorados
+silenciosamente, sem aviso. Migracao = fora de escopo/playtest, ver fim.
+
+[N7] Baixo — sprites orfaos da camisa branca
+RELACIONADO A A-P1. arthur_camisa_branca_OlhoAberto.png,
+..._OlhoFechado.png e arthur_camisa_branca_portrait.png existem na
+arvore com 0 referencias no codigo. PENDENTE DA APROVACAO DO JOAO
+(arte revisada mais escura ainda nao aprovada): nao ligar como final
+sem ele aprovar. Ver fim.
+
+[N8] Baixo — calendario "riscou" vs contagem
+MESMA RAIZ QUE A-Q4/B-10. objetos.js:25-26,28: frase implica um risco
+a mais que a contagem (contagens batem com VIRADAS). Textos atuais sao
+os editados pelo Joao, sem a segunda frase de contagem em varios
+capitulos; nao reescrever texto dele para "consertar" isto.
+
+================================================================
+SECAO D — 4 CORRECOES TECNICAS MECANICAS, ANTES -> DEPOIS LITERAL
+Fonte: correcoes-tecnicas-2026-12-05.txt, conferido contra eabeb8c.
+Sao a implementacao de B-08, B-02 (parcial), C-N3 e C-N4.
+================================================================
+
+1) Ronda da Mãe na Noite 1 sem await — item 08 da auditoria
+Arquivo: js/data/roteiro/n1.js, linha 50 (dentro de ba_armario, linhas 41-51)
+================================================================
+ANTES:
+      await ctx.wait(1200);
+      rondaDaMae(ctx);
+    },
+
+DEPOIS:
+      await ctx.wait(1200);
+      await rondaDaMae(ctx);
+    },
+
+Por quê: ba_armario já é async e a ronda é assíncrona; sem o await a função
+termina e a ronda corre solta (o caught() da RoomScene remove o timer, mas a
+sequência de passos da ronda não é mais esperada por ninguém).
+
+================================================================
+2) Reader.open sem guarda — item 02 (parcial) da auditoria
+Arquivo: js/ui/ui.js, open(doc) linhas 187-199
+================================================================
+ANTES:
+  open(doc) {
+    return new Promise((resolve) => {
+      this.doc = doc;
+
+DEPOIS:
+  open(doc) {
+    if (!doc) return Promise.resolve();
+    return new Promise((resolve) => {
+      this.doc = doc;
+
+Por quê: RoomScene já tem guarda (linhas 515-518), mas Reader.open acessa
+doc.style/doc.title direto; chamar open com doc inexistente quebra a tela.
+A guarda resolve sem abrir nada, sem mudar nenhum comportamento normal.
+
+================================================================
+3) Aviso do sótão na N3 repetindo a cada entrada — bug novo N3
+Arquivo: js/data/roteiro/n3.js, aoEntrar linhas 25-30
+================================================================
+ANTES:
+  async aoEntrar(ctx, roomId) {
+    if (roomId !== 'attic' || ctx.state.has('fosforos')) return;
+    await ctx.wait(400);
+    await falas(ctx, N2.semFosforos);
+  },
+
+DEPOIS:
+  async aoEntrar(ctx, roomId) {
+    if (roomId !== 'attic' || ctx.state.has('fosforos')) return;
+    if (ctx.state.flag('aviso_sotao_n3')) return;
+    ctx.state.set('aviso_sotao_n3');
+    await ctx.wait(400);
+    await falas(ctx, N2.semFosforos);
+  },
+
+Por quê: hoje o aviso dispara toda vez que o Arthur entra no sótão sem
+fósforos. Com a flag, ele avisa uma vez só por run. O nome da flag é sugestão —
+pode renomear seguindo o padrão das outras flags do state.
+
+================================================================
+4) falou_clara_d3 setado antes da conversa — bug novo N4
+Arquivo: js/data/roteiro/d3.js, talk_clara linhas 83-92+
+================================================================
+ANTES:
+        ctx.state.set('falou_clara_d3');
+        // ela só cobra a promessa se prometeu (2ª conversa do Dia 2)
+        const prometeu = ctx.state.times('d2_clara') >= 2;
+        const conversa = prometeu ? R : { ...R, inicio: [R.semPromessa, ...R.inicio.slice(1)] };
+        await conversaComEscolha(ctx, 'd3_clara', conversa);
+
+DEPOIS:
+        // ela só cobra a promessa se prometeu (2ª conversa do Dia 2)
+        const prometeu = ctx.state.times('d2_clara') >= 2;
+        const conversa = prometeu ? R : { ...R, inicio: [R.semPromessa, ...R.inicio.slice(1)] };
+        await conversaComEscolha(ctx, 'd3_clara', conversa);
+        ctx.state.set('falou_clara_d3');
+
+Por quê: a flag deve marcar a conversa FEITA. Setada antes, ela fica marcada
+mesmo se o jogador sair no meio, e qualquer leitura posterior trata como se
+a conversa tivesse acontecido.
+
+Conferência: os 4 trechos foram lidos no HEAD eabeb8c em 2026-12-05 07:14 (-03).
+Se o repo andar antes de aplicar, confira se as linhas ainda batem — os trechos
+ANTES acima são literais, dá pra localizar por busca no arquivo mesmo se a
+numeração mudar.
+
+================================================================
+JA CORRIGIDO — NAO REFAZER (15 itens + 1 nao-bug)
+================================================================
+01 Final da Clara destravado (mudarConfianca, comum.js:87-95; d3.js:77,93-94)
+04 Cartela atras do fade (style.css #ending.cartela z45 > #fade z40)
+17 Confianca abaixo de 0 (piso 0 em mudarConfianca)
+19 Reset da paranoia (capitulos.js:46 seen.paranoia=0)
+23 Virada salvava no lugar errado (room/pos+save antes do goto)
+35 caught() nao parava a ronda (RoomScene.js:369 remove timers)
+42 minigames.abrir nome invalido (guarda typeof, minigames.js:66-69)
+45 Fechaduras 3 vs 5 (agora tres fechaduras e a corrente)
+46 Mae "porta ta aberta" D4 desambiguado (textos atuais do Joao)
+68 Final verdadeiro "4h/descalco" removido
+70 Promessa da Clara D3 (gate 2a conversa + semPromessa)
+77 Fantasma timing duplo (tweens sequenciais, RoomScene.js:573-578)
+81 Nomes de audio verificados na arvore (canto_2.wav etc.)
+A1 "Ultima noite" N3 corrigido
+A2 N2 assumia grampo corrigido (intro condicional)
+03 NAO ERA BUG: Arthur amarrado — story.js:392-402 limpa amarrado
+   antes de freePlayer(); fragil se surgir outro chamador, caminho
+   real certo.
+Sprites ja ligados na re-auditoria: Mae/Pai piscam com arquivos
+distintos; Clara stare e Pai stare com retratos distintos; mae
+pendurada reposicionada com balanco. Nao desfazer.
+
+================================================================
+FORA DE ESCOPO / PENDENTE DE DECISAO DO JOAO OU DE PLAYTEST
+================================================================
+- Narrativa/setup Artur e Leo: fechado pelo Joao, sem linhas novas.
+  Itens B-14 e B-16 nao sao acionaveis.
+- Arthur camisa branca (C-N7 / A-P1): arte revisada ainda nao aprovada.
+  Nao ligar sprites orfaos como final sem aprovacao; a parte de codigo
+  de A-P1 (prop cadeira/roupa branca) so com essa aprovacao.
+- Softlock dos fosforos maior (B-09/A-P6): queimar 8+8 e perder a Fuga,
+  _criarBreu/_acenderFosforo a cada entrada, _nearest so-portas no
+  escuro. Precisa playtest e decisao de design, nao patch cego.
+- Guardas de DOM maiores (B-07, B-31): latentes, IDs atuais existem.
+  Mudanca ampla precisa playtest.
+- Migracao de save antigo (B-06/C-N6) e validacao completa de tipos em
+  load(): precisa decisao/playtest.
+- Ordem aviso sotao vs _criarBreu (C-N3, resto): fora do patch mecanico.
+- Itens de decisao de design sem correcao so-codigo citados nas fontes
+  (ex.: A-D9 refeicoes, B-48 datas, B-49 carne/algo grande, B-50 Adao
+  antes de nascer, B-55 quem destrancou na N1, B-67 contagem de
+  vigilias, B-72 pista do relogio): registrar para o Joao decidir;
+  nao inventar resposta/linha nova.
+- Verificado consistente / nao e bug (continuidade 2026-12-05 e
+  re-auditoria): ordem dos capitulos e viradas; grampo reserva;
+  confissao da mae N1 nao assumida depois; foto D3 pulada nao assumida;
+  sotao N3 pulado sem abrir alcapao nao assumido no D4; textos/puzzles.js
+  existe; "as chaves do papai" plural consistente; D4 tres fechaduras
+  consistente. Nao "corrigir" isto.
+
+FIM — Nascimento, tudo atualizado, 2026-12-05, HEAD eabeb8c.

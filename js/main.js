@@ -116,7 +116,11 @@ function roomScene() {
   return s && (s.scene.isActive() || s.scene.isPaused()) ? s : null;
 }
 
+// Começar/Continuar: um clique só vale (durante o escurecer da tela os botões
+// ainda estão lá; ui.iniciando trava até o título aparecer de novo)
 ui.on('new', async () => {
+  if (ui.iniciando) return;
+  ui.iniciando = true;
   audio.unlock();
   GameState.clearSave();
   state.reset();
@@ -161,6 +165,8 @@ if (modoTeste && params.get('cap') && CAPITULOS[params.get('cap')]) {
 }
 
 ui.on('continue', async () => {
+  if (ui.iniciando) return;
+  ui.iniciando = true;
   audio.unlock();
   // save que não abre, ou com capítulo/cômodo que não existe: avisa e apaga
   if (!state.load() || !CAPITULOS[state.cap] || !ROOMS[state.room]) {
@@ -182,7 +188,9 @@ ui.on('fullscreen', () => {
 
 ui.on('escape', () => {
   const rs = roomScene();
-  if (!rs || ui.dialogue.active || ui.reader.active) return;
+  // no meio de uma troca de cômodo/capítulo ou de um final não abre a pausa
+  // (senão "Voltar ao título" seria desfeito pela transição que continua)
+  if (!rs || rs.leaving || ui.dialogue.active || ui.reader.active) return;
   if (ui.pauseOpen) {
     ui.closePause();
     rs.scene.resume();

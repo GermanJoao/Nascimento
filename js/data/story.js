@@ -16,7 +16,7 @@
 //    ctx.npc(id), ctx.spawnNpc, ctx.walkNpc, ctx.removeNpc, ctx.walkPlayer
 // ============================================================================
 
-import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA, TEXTOS_OBJETOS, TEXTOS_NOITE2 } from './textos.js';
+import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA, TEXTOS_OBJETOS, TEXTOS_NOITE2, TEXTOS_DIA2 } from './textos.js';
 import { PUZZLES } from './puzzles.js';
 import { PARANOIA_POR_CAPITULO } from './paranoia.js';
 // jogo completo: um roteiro por capítulo (js/data/roteiro/)
@@ -275,10 +275,14 @@ export const INTERACTIONS = {
   async lr_bookshelf(ctx) {
     const T = F2.estante;
     if (ctx.state.touch('lr_bookshelf') === 1) await falas(ctx, T.primeiraVez);
+    // depois do Dia 1 a gaveta já foi aberta: a opção "A gaveta trancada" sai do menu
+    const semGaveta = ctx.cap() !== 'd1';
+    const opcoes = semGaveta ? T.opcoes.filter((_, k) => k !== 4) : T.opcoes;
     let done = false;
     while (!done) {
       // opções: 0–3 livros, 4 gaveta, 5 sair (a ordem de textos.js importa)
-      const i = await ctx.choose(T.pergunta[0], T.pergunta[1], T.opcoes);
+      let i = await ctx.choose(T.pergunta[0], T.pergunta[1], opcoes);
+      if (semGaveta && i >= 4) i += 1; // sem a gaveta, "Sair" vira o 4
       if (i === 0) await ctx.read('book_edda');
       else if (i === 1) await ctx.read('book_kojiki');
       else if (i === 2) await ctx.read('book_shanhaijing');
@@ -392,7 +396,11 @@ Object.assign(EVENTS, {
     ctx.spawnNpc(who, who, x, 600, -from);
     ctx.facePlayerTo(x);
     await ctx.walkNpc(who, ctx.playerX() + from * 130, 610, 150);
-    await falas(ctx, F1.pego[who] || F1.pego.mae);
+    let pegoLinhas = F1.pego[who] || F1.pego.mae;
+    // "Solta a porta." e "Solta." (1ª e 3ª falas do Pai) só se ele foi pego
+    // tentando a porta da frente
+    if (who === 'pai' && !ctx.state.flag('tentou_porta')) pegoLinhas = pegoLinhas.filter((_, k) => k !== 0 && k !== 2);
+    await falas(ctx, pegoLinhas);
     ctx.sfx('heartbeat');
     await ctx.darken(1, 1400);
     await falas(ctx, F1.pego.apagou);
@@ -452,15 +460,19 @@ Object.assign(INTERACTIONS, {
     ctx.noise(0.08);
     if (ctx.state.has('jornal') && ctx.state.has('arame')) {
       const P = PUZZLES.portaPorao;
-      await falas(ctx, T.truque1);
-      ctx.sfx('page');
-      await falas(ctx, T.truque2);
-      // PUZZLE 1: empurrar a chave com o arame (errar faz barulho)
-      const r1 = await ctx.minigame('mira', { ...P.mira, aoErrar: () => ctx.noise(P.mira.barulhoAoErrar) });
-      if (r1 === 'ouvido') return; // fez barulho demais: alguém desceu
-      if (r1 !== 'ok') return falas(ctx, T.desistiu);
-      ctx.sfx('unlock');
-      await falas(ctx, T.chaveCaiu);
+      // a chave já caiu no jornal numa tentativa anterior: volta direto pro puxar
+      if (!ctx.state.flag('chave_no_jornal')) {
+        await falas(ctx, T.truque1);
+        ctx.sfx('page');
+        await falas(ctx, T.truque2);
+        // PUZZLE 1: empurrar a chave com o arame (errar faz barulho)
+        const r1 = await ctx.minigame('mira', { ...P.mira, aoErrar: () => ctx.noise(P.mira.barulhoAoErrar) });
+        if (r1 === 'ouvido') return; // fez barulho demais: alguém desceu
+        if (r1 !== 'ok') return falas(ctx, T.desistiu);
+        ctx.sfx('unlock');
+        ctx.state.set('chave_no_jornal');
+        await falas(ctx, T.chaveCaiu);
+      }
       // PUZZLE 2: puxar o jornal devagar (rápido demais a chave escorrega)
       const r2 = await ctx.minigame('puxar', { ...P.puxar, aoEscorregar: () => ctx.noise(P.puxar.barulhoAoEscorregar) });
       if (r2 === 'ouvido') return;
@@ -704,6 +716,10 @@ Object.assign(INTERACTIONS, {
   // a chave e o caderno são do Dia 1
   async kt_drawer(ctx) {
     if (ctx.cap() === 'd1') return doDia1.kt_drawer(ctx);
+    // já pegou os fósforos (Dia 2): a gaveta sem eles
+    if (ctx.state.flag('fosforos_pegos')) return falas(ctx, TEXTOS_DIA2.fosforos.depois);
+    // ainda estão lá: no Dia 3 dá pra pegar (como no Dia 2, se a Mãe não estiver olhando)
+    if (ctx.cap() === 'd3') return D2.interacoes.kt_drawer(ctx);
     return falas(ctx, F2.gavetaCozinha.depois);
   },
   async lr_drawer(ctx) {

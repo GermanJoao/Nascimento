@@ -657,6 +657,7 @@ export class RoomScene extends Phaser.Scene {
         scene.scene.start('RoomScene', { room, spawn, intro: !!opts.intro });
       },
       ending: async (lines, nomeDoFinal) => {
+        scene.leaving = true; // (a pausa não abre durante o final)
         await ui.fade(1, 1800);
         audio.setAmbience(['amb_rain']);
         services.state.acabou = true;

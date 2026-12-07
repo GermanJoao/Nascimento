@@ -1,0 +1,277 @@
+NASCIMENTO — ANÁLISE COM OLHAR LIMPO
+Commit analisado: 2788eb3 ("Correções da verificação 60bd432 e técnicas restantes", 2026-12-07)
+Data da análise: 2026-12-07
+
+Critério desta análise (pedido do João): esquecer as listas de erros anteriores.
+Só entra aqui o que está demonstrablemente errado no código atual, com reprodução
+concreta que um jogador veria: crash/travamento, softlock, conteúdo obrigatório
+inalcançável, referência quebrada, erro de sintaxe, contradição de estado visível
+ou diálogo que contradiz fato já estabelecido na mesma partida.
+Não entra: escolha de design, "podia explicar mais / podia ter setup", melhoria
+parcial que funciona, preferência estética, os mini erros deliberados dos textos
+nem "..." (silêncio). Ambíguo ou possivelmente intencional ficou fora da lista de
+erros (seção final, separada, não contada).
+
+Resultado, sem inflar: nenhum erro que quebre o jogo. São 3 itens que o jogador
+percebe e 9 menores. Nenhum softlock, crash, conteúdo obrigatório inalcançável,
+personagem vivo depois de morto ou referência quebrada foi encontrado jogando
+mentalmente prologo → d1 → n1 → d2 → n2 → d3 → n3 → d4 → vigilia (incluindo ser
+pego em cada noite, fuga na n3, caminho da Clara e pular itens opcionais).
+Checagens mecânicas: sintaxe OK nos 45 arquivos JS (node --check); referências
+de imagem/retrato/personagem (74 IMAGE_ASSETS; 95 caminhos únicos) e de áudio
+(45 caminhos únicos do manifesto) conferidas contra a árvore do repositório,
+0 faltantes.
+
+================================================================================
+ERROS REAIS — do pior para o menor
+================================================================================
+
+--------------------------------------------------------------------------------
+1. [jogador percebe] Pausar durante a transição de final/capítulo e voltar ao
+   título não cancela a transição: ela termina por baixo da tela inicial
+Capítulo/cômodo: qualquer transição com fade (ex.: final da fuga na n3; virada
+de capítulo)
+Onde: js/main.js:183-193 (Esc abre a pausa sem checar transição em andamento),
+js/main.js:107-112 (goToTitle não cancela nada pendente),
+js/scenes/RoomScene.js:652-666 (goto/ending aguardam ui.fade e depois executam)
+Trecho:
+  ui.on('escape', () => {
+    const rs = roomScene();
+    if (!rs || ui.dialogue.active || ui.reader.active) return;
+    if (ui.pauseOpen) { ... }
+    else if (!ui.screenOpen) { rs.scene.pause(); ui.openPause(...); }
+  });
+  ending: async (lines, nomeDoFinal) => {
+    await ui.fade(1, 1800);
+    ...
+    await ui.ending(lines, nomeDoFinal);
+  }
+Reprodução: concluir a fuga descendo pelos lençóis na n3; enquanto a tela
+escurece (fade de 1800 ms), apertar Esc e clicar "Voltar ao título" antes de o
+fade acabar. O título aparece, mas o final pendente continua e abre por cima/
+por baixo dele. Variante: na virada de capítulo, apertar Esc durante o fade de
+entrada do capítulo novo (1200 ms) e voltar ao título; o cômodo novo é iniciado
+por baixo do menu inicial, com screenOpen ligado (Arthur não se mexe).
+Por que é erro: a escolha "voltar ao título" é desfeita pela transição antiga,
+que nunca é invalidada. É recuperável pelo menu, mas o estado fica quebrado
+até lá. (Durante a cartela o Esc não abre a pausa, porque a tela de cartela
+conta como screenOpen; o problema é o fade fora dela.)
+
+--------------------------------------------------------------------------------
+2. [jogador percebe] Dia 3 à tarde: "as marteladas pararam" e logo depois
+   "as marteladas vêm de lá"
+Capítulo/cômodo: d3, cozinha, porta do porão (kt_basement)
+Onde: js/data/textos/dia3.js:13, js/data/textos/dia3.js:18,
+js/data/roteiro/d3.js:56-62
+Trechos:
+  tarde: `A luz mudou de lado. As marteladas pararam.`
+  poraoAberto: [[`pensa:worried`, `A porta do porão tá aberta. As marteladas vêm de lá.`]]
+    if (ctx.hora() >= 1 && temPeDeCabra) { ... porta trancada ... }
+    if (ctx.state.touch('d3_porta_porao') === 1) await falas(ctx, T.poraoAberto);
+Reprodução: no d3, não tocar na porta do porão de manhã; fazer interações até
+virar tarde (aviso de que as marteladas pararam; Pai já está na sala); ainda
+sem o pé de cabra, clicar na porta do porão pela primeira vez. O texto diz que
+as marteladas vêm de lá.
+Por que é erro: a fala da primeira vez na porta não checa a hora, e contradiz o
+estado que o próprio jogo acabou de estabelecer (marteladas paradas, Pai fora
+do porão). A fala das ferramentas já faz essa checagem; esta não.
+
+--------------------------------------------------------------------------------
+3. [jogador percebe] Gaveta da cozinha: os fósforos pegos no Dia 2 voltam a
+   ser listados no Dia 3/4
+Capítulo/cômodo: d3/d4, cozinha, gaveta (kt_drawer)
+Onde: js/data/story.js:705-708, js/data/textos.js:680,
+js/data/textos/dia2.js:21-25
+Trechos:
+    async kt_drawer(ctx) {
+      if (ctx.cap() === 'd1') return doDia1.kt_drawer(ctx);
+      return falas(ctx, F2.gavetaCozinha.depois);
+    }
+  depois: [[`pensa`, `Talheres, barbante, fósforos. Mais nada.`]]   (textos.js:680)
+  depois: [[`pensa`, `Talher, pano de prato, elástico de dinheiro.`]] (dia2.js:24)
+Reprodução: na manhã do d2, abrir a gaveta da cozinha e pegar a caixa de
+fósforos; abrir de novo e confirmar que não são mais listados. Avançar até o
+d3 (ou d4) e abrir a mesma gaveta: "Talheres, barbante, fósforos. Mais nada."
+Por que é erro: depois do d1 a gaveta cai no texto genérico do Dia 1, que lista
+de novo o item já pego. (Espelho: quem não pegou no d2 lê no d3/d4 que os
+fósforos estão lá, mas não consegue pegá-los da gaveta.)
+
+--------------------------------------------------------------------------------
+4. [menor] Sequência/quebra-cabeça concluídos viram "desistiu" se apertar Esc
+   na fração de segundo antes de fechar
+Capítulo/cômodo: d2 (caixinha, comprimidos), d3 (nós, foto da Clara)
+Onde: js/ui/minigames.js:458, js/ui/minigames.js:572, js/ui/minigames.js:59
+Trechos:
+  if (rodada >= rodadas) { setTimeout(() => this._fechar('ok'), 500); ... }
+  if (ordem.every((v, i) => v === i)) { desenhar(); setTimeout(() => this._fechar('ok'), 600); ... }
+  if (e.code === 'Escape') return this._fechar('desistiu');
+Reprodução: acertar o último símbolo da sequência (ou encaixar a última peça
+da foto) e apertar Esc dentro dos 500/600 ms seguintes. O resultado entregue
+ao roteiro é 'desistiu', não 'ok' — o puzzle conta como não feito. Na foto,
+também dá para trocar peças de volta nesse intervalo e mesmo assim receber
+'ok'.
+Por que é erro: o minigame já foi vencido, mas continua "ativo" até o timer
+disparar, então o Esc (ou uma troca) ainda muda o resultado.
+
+--------------------------------------------------------------------------------
+5. [menor] Prólogo: Pai diz "Solta a porta" mesmo longe da porta
+Capítulo/cômodo: prologo, sala (livingroom)
+Onde: js/data/textos.js:438, js/data/rooms.js:234 (vigia: 'pai' na sala),
+js/data/story.js:386-394 (caught usa F1.pego[who] sem checar cômodo/ação)
+Trecho:
+  pai: [
+    [`pai`, `Solta a porta.`],
+    ...
+Reprodução: escapar do porão no prólogo e, na sala, fazer barulho no sofá/TV/
+mesinha/retrato (não na porta da frente) até ser pego pelo Pai. O diálogo abre
+com "Solta a porta."
+Por que é erro: a fala só faz sentido na tentativa da porta da frente; o texto
+de pego pelo Pai é o mesmo em qualquer lugar da sala.
+
+--------------------------------------------------------------------------------
+6. [menor] Alçapão: "a escada desce" toca antes do puzzle que decide se ela desce
+Capítulo/cômodo: n2/n3, corredor, alçapão (hw_alcapao)
+Onde: js/data/textos/casa.js:27-30, js/data/roteiro/casa.js:52-56,
+js/data/textos/puzzles.js:49
+Trechos:
+  abre: [
+    [`narr`, `A vara engancha na cordinha.`],
+    [`narr`, `A escada desce rangendo.`],
+  ]
+    await falas(ctx, T.abre);
+    const r = await puzzle(ctx, 'cordinha');
+    if (r !== 'ok') return falas(ctx, Z.cordinha.desistiu);
+Reprodução: n2/n3 com a vara, interagir com o alçapão: as duas falas de "abre"
+tocam, o puzzle da cordinha começa, apertar Esc. Vem a fala de desistiu
+("Devagar. Se essa escada cair...") e o alçapão continua fechado; interagir de
+novo repete "A escada desce rangendo."
+Por que é erro: a narração de sucesso toca antes do puzzle que decide o
+sucesso, e se repete a cada tentativa.
+
+--------------------------------------------------------------------------------
+7. [menor] Prólogo: chave já caída no jornal volta para a fechadura ao tentar
+   de novo
+Capítulo/cômodo: prologo, porão, escada/porta (bs_stairs)
+Onde: js/data/textos.js:371, js/data/textos.js:374,
+js/data/story.js:455-467
+Trechos:
+  truque1: [[`pensa`, `A chave está na fechadura, do outro lado. Passo o jornal por baixo da porta…`]]
+  chaveCaiu: [[`pensa`, `Caiu. Caiu em cima do jornal. Agora puxa devagar.`]]
+Reprodução: com jornal e arame, vencer o minigame de mira (a chave cai no
+jornal), apertar Esc no minigame de puxar e interagir com a escada de novo. O
+texto volta a dizer que a chave está na fechadura e o truque recomeça do zero.
+Por que é erro: o estado estabelecido (chave em cima do jornal, embaixo da
+porta) é silenciosamente resetado no texto.
+
+--------------------------------------------------------------------------------
+8. [menor] Dia 3 à tarde: voz pergunta "É você aí em cima?" para quem está no
+   porão, embaixo de todo mundo
+Capítulo/cômodo: d3 à tarde, porão, ferramentas (bs_ferramentas)
+Onde: js/data/textos/puzzles.js:75-77, js/data/roteiro/casa.js:232-239,
+js/data/rotina.js:28-32
+Trecho:
+  prateleira: {
+    caiu: [[`narr`, `Uma talhadeira cai no chão de cimento. O barulho ecoa.`],
+            [`voz`, `Arthur? É você aí em cima?`], ...]
+  }
+Reprodução: no d3, deixar o pé de cabra para a tarde (Pai na sala, Mãe na
+cozinha, Clara no quarto — todos acima do porão; a porta do porão continua
+aberta enquanto o pé de cabra não foi pego), tentar as ferramentas e falhar no
+puzzle da prateleira (resultado 'caiu'). A voz pergunta se ele está "aí em
+cima".
+Por que é erro: a direção só está certa de manhã, quando o Pai está na sala de
+baixo. A fala de "acha" já é filtrada por paiLaEmbaixo; a de 'caiu' não.
+
+--------------------------------------------------------------------------------
+9. [menor] Estante: menu continua dizendo "A gaveta trancada" depois do Dia 1,
+   mas a gaveta está vazia/aberta
+Capítulo/cômodo: d2/d3/d4, sala, estante (lr_bookshelf → lr_drawer)
+Onde: js/data/textos.js:638, js/data/story.js:709-712,
+js/data/textos/casa.js:18
+Trechos:
+  opcoes: [`Edda Poética`, `Kojiki`, `Clássico das Montanhas e dos Mares`,
+           `Rigveda`, `A gaveta trancada`, `Sair`]
+    async lr_drawer(ctx) {
+      if (ctx.cap() === 'd1') return doDia1.lr_drawer(ctx);
+      return falas(ctx, TEXTOS_CASA.gavetaVazia);
+    }
+  gavetaVazia: [[`pensa`, `A gaveta tá vazia. Ele levou o caderno.`]]
+Reprodução: terminar o d1 (caderno pego), no d2 em diante usar a estante e
+escolher "A gaveta trancada". A resposta é que a gaveta está vazia.
+Por que é erro: o rótulo do menu é o texto estático do Dia 1 e não acompanha o
+estado pós-Dia 1 que o próprio resultado descreve.
+
+--------------------------------------------------------------------------------
+10. [menor] Inventário e barra de barulho vazam para a tela inicial
+Capítulo/cômodo: qualquer noite (ou carregando itens) → pausa → título
+Onde: js/ui/ui.js:367-373 (showTitle não esconde #inventory/#noise),
+js/scenes/RoomScene.js:156-157, style.css:152-156 (fundo do título é
+translúcido), style.css:506-535 (HUD em z-index 15, abaixo da tela)
+Trecho:
+  showTitle(hasSave) {
+    $('btn-continue').disabled = !hasSave;
+    this.hide('loading');
+    this.hide('pause');
+    this.hide('ending');
+    this.show('title');
+  }
+Reprodução: à noite (ou com itens no inventário), apertar Esc e escolher
+"Voltar ao título". Os slots/ícones do inventário (canto superior esquerdo) e,
+à noite, a barra de barulho (canto inferior esquerdo) continuam visíveis
+através do degradê translúcido da tela inicial.
+Por que é erro: nada esconde o HUD ao mostrar o título; ele só é resetado
+quando um cômodo carrega de novo.
+
+--------------------------------------------------------------------------------
+11. [menor] Slider de volume não aceita setas: a navegação de menu rouba as
+    teclas
+Capítulo/cômodo: menu de pausa (Esc)
+Onde: index.html:78 (input type=range#volume), js/ui/ui.js:337-338
+Trecho:
+  if (['ArrowDown', 'KeyS', 'ArrowRight'].includes(e.code)) { e.preventDefault(); buttons[(i + 1) % buttons.length].focus(); return; }
+  if (['ArrowUp', 'KeyW', 'ArrowLeft'].includes(e.code)) { e.preventDefault(); buttons[(i - 1 + buttons.length) % buttons.length].focus(); return; }
+Reprodução: abrir a pausa, clicar/Tab até focar o slider de Volume e apertar
+←/→. O preventDefault impede o slider de mexer e o foco pula para um botão do
+menu; o volume não muda. Arrastar com o mouse funciona.
+Por que é erro: quem joga só no teclado não consegue ajustar o volume; o
+handler de navegação não isenta o input focado.
+
+--------------------------------------------------------------------------------
+12. [menor] "Começar"/"Continuar" aceitam clique duplo e corrida entre si
+    durante o fade de 700 ms
+Capítulo/cômodo: tela inicial
+Onde: js/main.js:119-128, js/main.js:163-175
+Trechos:
+  ui.on('new', async () => {
+    ...
+    GameState.clearSave();
+    state.reset();
+    ...
+    await ui.fade(1, 700);
+    startRoom('basement', ROOMS.basement.start, true);
+  });
+Reprodução: clicar duas vezes em "Começar" (ou Enter duas vezes): o cômodo do
+prólogo é iniciado duas vezes e a intro reinicia. Ou clicar "Começar" e logo
+"Continuar" dentro dos 700 ms: o save já foi apagado mas o botão não foi
+desabilitado, então o Continuar mostra o aviso de save inválido e reexibe o
+título, e em seguida o jogo novo começa com o aviso por cima.
+Por que é erro: o menu inicial continua totalmente interativo durante o fade
+de transição, sem trava de "já clicou".
+
+================================================================================
+INCERTO, PROVAVELMENTE INTENCIONAL (não contado como erro)
+================================================================================
+
+- Dia 4, Mãe: "Eu tirei a roupa da gaveta hoje de manhã" (textos/dia4.js:28),
+  mas a roupa branca estava dobrada na cadeira do quarto nos dias anteriores e
+  a cadeira amanhece vazia no d4 (textos/objetos.js:44-45). Pode ser a Mãe
+  tendo movido a roupa, ou mentindo; não dá para provar contradição.
+- Porta da frente, 2º clique: "No primeiro dia eu bati nessa porta até minha
+  mão sangrar" (textos.js, portaDaFrente) pode disparar ainda no d1 ou só
+  numa noite seguinte se nunca clicada antes. Pode se referir a tempo fora de
+  cena; ambíguo.
+- Vigília, mesa da cozinha: "A mesa tá limpa" (textos/objetos.js:39) depois do
+  jantar do d4 com cinco pratos. Pode ter sido tirada fora de cena entre o
+  jantar e a vigília; não demonstrável.
+
+Nenhum arquivo do repositório foi editado ou enviado; análise somente leitura.

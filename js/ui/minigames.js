@@ -56,6 +56,8 @@ export class Minigames {
   /** Chamado pela interface a cada tecla apertada enquanto um minigame está aberto. */
   tecla(e) {
     if (!this.ativo) return;
+    // já venceu (esperando a pausinha antes de fechar): nenhuma tecla muda o resultado
+    if (this.vencendo) return;
     if (e.code === 'Escape') return this._fechar('desistiu');
     this.ativo.apertou(e);
   }
@@ -83,9 +85,18 @@ export class Minigames {
     });
   }
 
+  /** Venceu: espera um pouquinho (pra ver o acerto) e fecha com 'ok'. */
+  _vencer(ms) {
+    this.vencendo = true;
+    clearTimeout(this.limite); // o tempo-limite não vira 'tempo' depois de vencer
+    this.timerVitoria = setTimeout(() => this._fechar('ok'), ms);
+  }
+
   _fechar(resultado) {
     const a = this.ativo;
     if (!a) return;
+    this.vencendo = false;
+    clearTimeout(this.timerVitoria);
     this.ativo = null;
     cancelAnimationFrame(this.raf);
     clearTimeout(this.limite);
@@ -455,7 +466,7 @@ export class Minigames {
         if (pos >= tamanhoInicial + rodada) {
           rodada++;
           desenharContas();
-          if (rodada >= rodadas) { setTimeout(() => this._fechar('ok'), 500); mostrando = true; return; }
+          if (rodada >= rodadas) { this._vencer(500); mostrando = true; return; }
           this._aviso(this.tx.acertou ?? '');
           setTimeout(() => this.ativo && mostrar(), 600);
           mostrando = true;
@@ -569,7 +580,7 @@ export class Minigames {
             [ordem[pego], ordem[sel]] = [ordem[sel], ordem[pego]];
             pego = -1;
             this._som('page');
-            if (ordem.every((v, i) => v === i)) { desenhar(); setTimeout(() => this._fechar('ok'), 600); this._aviso(this.tx.acertou ?? ''); return; }
+            if (ordem.every((v, i) => v === i)) { desenhar(); this._vencer(600); this._aviso(this.tx.acertou ?? ''); return; }
           }
         } else return;
         e.preventDefault();

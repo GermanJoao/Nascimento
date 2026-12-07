@@ -57,7 +57,8 @@ export const D3 = {
       // de manhã aberto (o Pai está lá embaixo); de tarde, trancado
       const temPeDeCabra = ctx.state.has('pe_de_cabra') || ctx.state.flag('pe_de_cabra_pego');
       if (ctx.hora() >= 1 && temPeDeCabra) { ctx.sfx('door_locked'); return falas(ctx, C.portaDoPoraoTrancadaDia); }
-      if (ctx.state.touch('d3_porta_porao') === 1) await falas(ctx, T.poraoAberto);
+      // "As marteladas vêm de lá" só de manhã (de tarde elas pararam: T.tarde)
+      if (ctx.state.touch('d3_porta_porao') === 1 && ctx.hora() < 1) await falas(ctx, T.poraoAberto);
       return ctx.useDoor();
     },
     async gr_wardrobe(ctx) {

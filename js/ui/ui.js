@@ -330,6 +330,8 @@ export class UI {
       if (ADVANCE_KEYS.includes(e.code)) { e.preventDefault(); this.dialogue.advance(); }
       return;
     }
+    // no slider de volume as setas mexem no volume (não pulam pro botão seguinte)
+    if (document.activeElement?.type === 'range' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) return;
     // navegação por teclado nos menus
     const buttons = this._visibleMenuButtons();
     if (buttons.length) {
@@ -366,6 +368,11 @@ export class UI {
 
   showTitle(hasSave) {
     $('btn-continue').disabled = !hasSave;
+    // libera o Começar/Continuar de novo (main.js trava durante a transição)
+    this.iniciando = false;
+    // o HUD do cômodo (itens, barra de barulho) não aparece por trás do título
+    this.setInventory([], false);
+    this.setNoise(0, false);
     this.hide('loading');
     this.hide('pause');
     this.hide('ending');

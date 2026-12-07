@@ -49,12 +49,14 @@ export const INTERACOES_CASA = {
     }
     if (!ctx.state.has('vara')) return falas(ctx, T.semVara);
     if (!ctx.noite()) return falas(ctx, T.deDia);
-    await falas(ctx, T.abre);
+    // "A vara engancha" antes do puzzle; "A escada desce" só se deu certo
+    await falas(ctx, T.abre.slice(0, 1));
     // PUZZLE: puxar a cordinha devagar (rápido demais = estrondo)
     const r = await puzzle(ctx, 'cordinha');
     if (r === 'ouvido') return; // barulho demais: alguém veio
     if (r !== 'ok') return falas(ctx, Z.cordinha.desistiu);
     ctx.sfx('creak');
+    await falas(ctx, T.abre.slice(1));
     ctx.state.set('alcapao_aberto');
     maeNoSotao(ctx.state);
     return ctx.useDoor();
@@ -236,7 +238,8 @@ export const INTERACOES_CASA = {
     await falas(ctx, paiLaEmbaixo(ctx.state) ? T.acha : T.acha.slice(0, 1));
     // PUZZLE: puxar o pé de cabra sem derrubar a prateleira
     const r = await puzzle(ctx, 'prateleira');
-    if (r === 'caiu') { ctx.sfx('door_locked'); return falas(ctx, Z.prateleira.caiu); }
+    // a voz "É você aí em cima?" (2ª linha) só de manhã, com o Pai lá embaixo
+    if (r === 'caiu') { ctx.sfx('door_locked'); return falas(ctx, paiLaEmbaixo(ctx.state) ? Z.prateleira.caiu : Z.prateleira.caiu.filter((_, k) => k !== 1)); }
     if (r !== 'ok') return;
     ctx.give('pe_de_cabra');
     ctx.state.set('pe_de_cabra_pego');

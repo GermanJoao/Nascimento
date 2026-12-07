@@ -46,6 +46,9 @@ export function prepararCapitulo(s, cap) {
   s.seen.paranoia = 0;
   // a chave de dar corda é só do Dia 1
   if (cap !== 'd1') s.take('key');
+  // Dia 4: depois do banho e da roupa branca, o kit de fuga fica pra trás.
+  // (Nada no Dia 4 nem na vigília usa item, então não trava nada.)
+  if (cap === 'd4' || cap === 'vigilia') s.items = [];
   s.flags.hora = 0;
   s.flags.interacoes_dia = 0;
   // de dia a porta do quarto fica destrancada; de noite, trancada

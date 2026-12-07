@@ -13,6 +13,8 @@ import { falas, porVez, virada, contarHora, conversaComEscolha, puzzle } from '.
 
 // interações no dia até o jantar acontecer sozinho (se ele não levar a vara)
 const ATE_O_JANTAR = 18;
+// passou da hora e ainda falta a vara: o aviso volta a cada tantas interações
+const LEMBRETE_A_CADA = 8;
 
 async function jantar(ctx) {
   if (ctx.state.flag('jantar_d2')) return;
@@ -78,9 +80,7 @@ export const D2 = {
     const n = contarHora(ctx, T.tarde);
     if (n < ATE_O_JANTAR) return;
     if (ctx.state.has('vara')) return jantar(ctx);
-    if (!ctx.state.flag('d2_avisou_vara')) {
-      ctx.state.set('d2_avisou_vara');
-      await falas(ctx, T.faltaAlgo);
-    }
+    // passou da hora sem a vara: lembra do que falta agora e de tantas em tantas interações
+    if ((n - ATE_O_JANTAR) % LEMBRETE_A_CADA === 0) await falas(ctx, T.faltaAlgo);
   },
 };

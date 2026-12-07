@@ -22,11 +22,17 @@ export const N3 = {
     ctx.save();
   },
 
-  // sótão sem fósforos: avisa (a caixa reserva fica no fogão da cozinha)
   async aoEntrar(ctx, roomId) {
-    if (roomId !== 'attic' || ctx.state.has('fosforos')) return;
+    if (roomId !== 'attic') return;
+    // a Mãe está aqui em cima (casa.js → maeNoSotao): ninguém mais vem pegar
+    // ele, e a barra de barulho some. A única saída é o telhado.
+    if (ctx.state.flag('mae_no_sotao')) ctx.furtivo(false);
+    // sótão sem fósforos: avisa uma vez só (a caixa reserva fica no fogão da cozinha)
+    if (ctx.state.has('fosforos') || ctx.state.flag('aviso_sotao_n3')) return;
+    ctx.state.set('aviso_sotao_n3');
     await ctx.wait(400);
-    await falas(ctx, N2.semFosforos);
+    // a 2ª linha (a caixa do fogão) só se a caixa reserva ainda está lá
+    await falas(ctx, ctx.state.flag('fosforos_fogao') ? N2.semFosforos.slice(0, 1) : N2.semFosforos);
   },
 
   interacoes: {
@@ -34,7 +40,12 @@ export const N3 = {
     async gr_dormir(ctx) { return dormir(ctx); },
   },
 
-  pego: (ctx, who) => pegoDeNoite(ctx, who),
+  pego(ctx, who) {
+    // a Clara ofereceu a fuga e deixou a porta aberta; o Pai "dorme pesado
+    // depois do remédio": nenhum dos dois pega ele. Quem pega é a Mãe.
+    if (ctx.state.flag('clara_oferta') && (who === 'pai' || who === 'clara')) who = 'mae';
+    return pegoDeNoite(ctx, who);
+  },
 };
 
 /** A Clara abre a porta e chama ele pra fugir. */

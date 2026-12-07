@@ -2,7 +2,8 @@
 //  A VIGÍLIA — a sala de baixo do porão (FINAL VERDADEIRO)
 // ============================================================================
 //  Cena sem controle:
-//    1. o Arthur acorda zonzo na frente da mesa de pedra; cultistas cantando
+//    1. o Arthur acorda zonzo, preso na mesa de pedra (fica fora de vista,
+//       como se a câmera fosse ele); cultistas cantando
 //    2. o Leo arromba a porta da frente e desce; os cultistas vão pra cima
 //       dele e a tela apaga (ele é devorado fora da câmera)
 //    3. tela preta: o nascimento; o Adão mata todos (só som, texto e
@@ -26,6 +27,8 @@ function sangueNaSala(ctx) {
   const sangue = [
     ['mancha_3', 300, 420, 0.9], ['mancha_1', 760, 560, 0.8], ['mancha_4', 1150, 400, 0.9],
     ['mancha_2', 520, 300, 0.45], ['mancha_1', 980, 320, 0.4], ['mancha_3', 640, 660, 0.7],
+    // no chão, onde o Leo e os outros estavam quando a tela apagou
+    ['mancha_4', 1150, 610, 0.6], ['mancha_2', 1000, 665, 0.5],
   ];
   for (const [k, x, y, sc] of sangue) ctx.decal(k, x, y, { scale: sc, alpha: 0.9, depth: -899 });
 }
@@ -34,6 +37,8 @@ export const VIGILIA = {
   async intro(ctx) {
     ctx.furtivo(false); // sem barra de barulho na vigília
     await ctx.tela(true, 10);
+    // ele está deitado e preso na mesa de pedra: não aparece em pé até acordar depois
+    ctx.arthurVisivel(false);
     for (const [id, [x, y, f]] of Object.entries(LUGARES)) {
       ctx.spawnNpcMudo(id, CULTISTAS.includes(id) ? 'cultista' : id, x, y, f);
     }
@@ -69,7 +74,7 @@ export const VIGILIA = {
     await ctx.wait(400);
     ctx.sfx('carne');
     ctx.shake(300, 0.004);
-    for (const id of ['leo', ...CULTISTAS, 'pai']) ctx.removeNpc(id);
+    // (ninguém some aqui: todos saem de cena juntos, no fim do escuro, mais abaixo)
     for (let i = 0; i < 3; i++) { ctx.sfx('carne'); await ctx.wait(500); }
     await ctx.cartela(T.leoEscuro, true);
 
@@ -97,10 +102,12 @@ export const VIGILIA = {
     await ctx.wait(2500);
 
     // ------------------------------------------------------- depois
-    for (const id of Object.keys(LUGARES)) ctx.removeNpc(id);
+    // ainda no escuro: o Leo, o Pai, os cultistas, a Mãe e a Clara saem de cena juntos
+    for (const id of ['leo', ...Object.keys(LUGARES)]) ctx.removeNpc(id);
     sangueNaSala(ctx);
     ctx.state.set('vigilia_acabou');
     ctx.save();
+    ctx.arthurVisivel(true);
     await ctx.tela(false, 3000);
     await falas(ctx, T.depois);
   },

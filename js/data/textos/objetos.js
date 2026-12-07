@@ -7,8 +7,12 @@
 //  TEXTOS_FASE2). Daqui pra frente, se o objeto estiver nesta lista, o jogo
 //  procura nesta ordem:
 //    1. o capítulo exato     (n1, d2, n2, d3, n3, d4, vigilia)
-//    2. 'noite' ou 'dia'     (vale pra todas as noites / todos os dias)
-//    3. nada achado → o texto do Dia 1 de novo
+//    2. na vigília sem entrada própria: a do d4 (é a mesma noite)
+//    3. 'noite' ou 'dia'     (vale pra todas as noites / todos os dias)
+//    4. nada achado → o texto do Dia 1 de novo
+//
+//  Criado-mudo: depois que ele esconde os comprimidos de noite (noite2.js →
+//  criadoMudo.vazio), de dia o jogo repete aquela fala em vez da daqui.
 //
 //  ler: 'documento'  abre o documento antes das falas (como no Dia 1)
 //

@@ -16,7 +16,7 @@
 //    ctx.npc(id), ctx.spawnNpc, ctx.walkNpc, ctx.removeNpc, ctx.walkPlayer
 // ============================================================================
 
-import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA, TEXTOS_OBJETOS } from './textos.js';
+import { TEXTOS_FASE1 as F1, TEXTOS_FASE2 as F2, TEXTOS_ITENS as ITENS, TEXTOS_SUSSURROS, DOCUMENTOS, TEXTOS_CASA, TEXTOS_OBJETOS, TEXTOS_NOITE2 } from './textos.js';
 import { PUZZLES } from './puzzles.js';
 import { PARANOIA_POR_CAPITULO } from './paranoia.js';
 // jogo completo: um roteiro por capítulo (js/data/roteiro/)
@@ -144,10 +144,12 @@ export const INTERACTIONS = {
     await falas(ctx, F2.cadeira);
   },
   async gr_door(ctx) {
-    if (ctx.state.flag('door_unlocked')) return ctx.useDoor();
+    // depois da vigília ninguém tranca mais nada
+    if (ctx.state.flag('door_unlocked') || ctx.cap() === 'vigilia') return ctx.useDoor();
     ctx.state.touch('gr_door');
     ctx.sfx('door_locked');
-    if (ctx.state.countSeen('gr_') >= 4) return EVENTS.claraVisit(ctx);
+    // a visita da Clara é só do Dia 1
+    if (ctx.cap() === 'd1' && ctx.state.countSeen('gr_') >= 4) return EVENTS.claraVisit(ctx);
     await falas(ctx, F2.portaTrancada);
   },
 
@@ -529,7 +531,8 @@ Object.assign(INTERACTIONS, {
     return EVENTS.caught(ctx, 'pai', 'livingroom');
   },
   async hw_door_clara(ctx) {
-    if (!ctx.state.flag('fase1')) return ctx.useDoor();
+    // de dia, e depois da vigília (a casa vazia), a porta só abre
+    if (!ctx.state.flag('fase1') || ctx.cap() === 'vigilia') return ctx.useDoor();
     ctx.noise(0.15);
     await falas(ctx, F1.portaDaClara);
   },
@@ -586,7 +589,8 @@ export async function PARANOIA(ctx, roomId, fase1) {
     },
     pessoa: async () => {
       // alguém da família, longe, parado olhando pra ele. Pisca e some.
-      const quem = pick(['mae', 'pai', 'clara']);
+      // (a Mãe não aparece como eco se ela está no sótão)
+      const quem = pick(['mae', 'pai', 'clara'].filter((q) => q !== 'mae' || !ctx.state.flag('mae_no_sotao')));
       if (ctx.npc(quem)) return ev.vulto();
       const lado = Math.random() < 0.5 ? -1 : 1;
       const px = Math.max(120, x + lado * 520);
@@ -661,9 +665,9 @@ const doDia1 = {
   lr_drawer: INTERACTIONS.lr_drawer,
 };
 Object.assign(INTERACTIONS, {
-  // o banheiro só fica trancado no Dia 1
+  // o banheiro só fica trancado no prólogo e no Dia 1
   async hw_door_bath(ctx) {
-    if (ctx.cap() === 'd1') return doDia1.hw_door_bath(ctx);
+    if (ctx.cap() === 'd1' || ctx.cap() === 'prologo') return doDia1.hw_door_bath(ctx);
     ctx.noise(0.05);
     return ctx.useDoor();
   },
@@ -699,10 +703,22 @@ for (const [id, V] of Object.entries(TEXTOS_OBJETOS)) {
   const doDia1 = INTERACTIONS[id];
   INTERACTIONS[id] = async (ctx) => {
     const cap = ctx.cap();
-    const linhas = V[cap] || V[ctx.noite() ? 'noite' : 'dia'];
+    // a vigília sem entrada própria usa a do Dia 4 (é a mesma noite)
+    const linhas = V[cap] || (cap === 'vigilia' && V.d4) || V[ctx.noite() ? 'noite' : 'dia'];
     if (cap === 'prologo' || cap === 'd1' || !linhas) return doDia1(ctx);
     ctx.state.touch(id);
     if (V.ler) await ctx.read(V.ler);
     await falas(ctx, linhas);
+  };
+}
+
+// Criado-mudo: se de noite ele escondeu os comprimidos (gr_criado_noite), nos
+// dias seguintes continua a mesma fala da noite, em vez dos "dois comprimidos".
+{
+  const nightstand = INTERACTIONS.gr_nightstand;
+  INTERACTIONS.gr_nightstand = async (ctx) => {
+    if (ctx.noite() || !ctx.state.flag('escondeu_comprimidos')) return nightstand(ctx);
+    ctx.state.touch('gr_nightstand');
+    await falas(ctx, TEXTOS_NOITE2.criadoMudo.vazio);
   };
 }

@@ -72,6 +72,9 @@ export class Personagem {
    * @param face   1 = olhando para a direita, -1 = para a esquerda
    */
   constructor(scene, id, x, y, face = 1) {
+    // personagem que não existe em personagens.js: avisa no console e usa a
+    // silhueta do cultista, em vez de quebrar a cena
+    if (!PERSONAGENS[id]) { console.warn('personagem inexistente:', id); id = 'cultista'; }
     this.scene = scene;
     this.id = id;
     this.dados = PERSONAGENS[id];

@@ -66,10 +66,16 @@ export class GameState {
     if (!raw) return false;
     try {
       const d = JSON.parse(raw);
+      // confere o tipo de cada parte; o que vier errado não entra (main.js ainda
+      // confere se o capítulo e o cômodo existem antes de abrir)
+      if (!d || typeof d !== 'object' || typeof d.room !== 'string') return false;
+      const objeto = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+      const lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+      const pos = d.pos && Number.isFinite(d.pos.x) && Number.isFinite(d.pos.y) ? d.pos : null;
       this.reset();
-      Object.assign(this, { room: d.room, pos: d.pos, flags: d.flags || {}, items: d.items || [], docs: d.docs || [], seen: d.seen || {} });
+      Object.assign(this, { room: d.room, pos, flags: objeto(d.flags), items: lista(d.items), docs: lista(d.docs), seen: objeto(d.seen) });
       // jogo salvo antes dos capítulos existirem: deduz pelo que já tinha
-      this.cap = d.cap || (this.flags.fase1 ? 'prologo' : 'd1');
+      this.cap = typeof d.cap === 'string' ? d.cap : (this.flags.fase1 ? 'prologo' : 'd1');
       return true;
     } catch (e) {
       return false;
@@ -80,7 +86,7 @@ export class GameState {
   static hasSave() {
     const raw = safeStorage((s) => s.getItem(SAVE_KEY));
     if (!raw) return false;
-    try { return !!JSON.parse(raw).room; } catch { return false; }
+    try { return typeof JSON.parse(raw)?.room === 'string'; } catch { return false; }
   }
   static clearSave() { safeStorage((s) => s.removeItem(SAVE_KEY)); }
 

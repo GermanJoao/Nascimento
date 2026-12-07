@@ -60,7 +60,9 @@ class Dialogue {
       const portraitKey = mood ? `${who}:${mood}` : who;
       const isNarr = who === 'narr';
       const isThought = who === 'pensa';
-      const pKey = isThought ? (mood ? `arthur:${mood}` : 'arthur') : portraitKey;
+      let pKey = isThought ? (mood ? `arthur:${mood}` : 'arthur') : portraitKey;
+      // Arthur de camisa branca (Dia 4 e vigília): o retrato dela vale pra todos os humores
+      if (this.ui?.roupaArthur && pKey.split(':')[0] === 'arthur' && PORTRAITS[`arthur:${this.ui.roupaArthur}`]) pKey = `arthur:${this.ui.roupaArthur}`;
 
       this.el.classList.remove('hidden', 'done', 'narration', 'thought', 'no-portrait');
       if (isNarr) this.el.classList.add('narration');
@@ -126,8 +128,11 @@ class Dialogue {
   }
 
   _pick(i) {
+    // clique/tecla repetido depois que a escolha já foi feita: ignora
+    if (!this.choiceResolve) return;
+    i = Math.max(0, i);
     this.choiceMode = false;
-    this.choiceBox.remove();
+    this.choiceBox?.remove();
     this.choiceBox = null;
     this.ui.audio?.play('interact');
     const r = this.choiceResolve;
@@ -185,6 +190,8 @@ class Reader {
   }
 
   open(doc) {
+    // documento que não existe: não abre nada (e não trava o jogo)
+    if (!doc) return Promise.resolve();
     return new Promise((resolve) => {
       this.doc = doc;
       this.page = 0;
@@ -334,16 +341,22 @@ export class UI {
   // ---------------------------------------------------------------- telas
   show(id) {
     $(id).classList.add('visible');
-    this.screenOpen = ['title', 'ending', 'loading'].some((s) => $(s).classList.contains('visible'));
-    document.body.classList.toggle('screen-open', this.screenOpen);
+    this._atualizarTelas();
     const first = this._visibleMenuButtons()[0];
     if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
   }
 
   hide(id) {
     $(id).classList.remove('visible');
-    this.screenOpen = ['title', 'ending', 'loading'].some((s) => $(s).classList.contains('visible'));
-    document.body.classList.toggle('screen-open', this.screenOpen);
+    this._atualizarTelas();
+  }
+
+  // screenOpen = título/final/carregando na frente. A classe screen-open (que
+  // esconde os botões de toque) também vale com a pausa aberta.
+  _atualizarTelas() {
+    const aberta = (s) => $(s)?.classList.contains('visible');
+    this.screenOpen = ['title', 'ending', 'loading'].some(aberta);
+    document.body.classList.toggle('screen-open', this.screenOpen || aberta('pause'));
   }
 
   setLoading(p) { $('loading-fill').style.width = `${Math.round(p * 100)}%`; }
@@ -400,10 +413,13 @@ export class UI {
     return new Promise((r) => setTimeout(r, ms));
   }
 
+  // o aviso de erro some com um clique (antes ficava na tela a sessão inteira)
   error(msg) {
     const el = $('error');
     el.classList.remove('hidden');
     el.textContent = msg;
+    el.title = 'clique para fechar';
+    el.onclick = () => el.classList.add('hidden');
   }
 
   // ------------------------------------------------------- Fase 1 (HUD)
@@ -411,8 +427,9 @@ export class UI {
   setInventory(items, visible = true) {
     const el = $('inventory');
     el.classList.toggle('hidden', !visible);
-    const slots = 5;
-    let html = items.slice(0, slots).map((id) => `<img src="assets/interface/itens/${ITEM_ICONS[id] || id}.png" alt="${id}" title="${ITEM_NAMES[id] || id}">`).join('');
+    // 5 espaços; se ele carregar mais que isso, aparecem todos (nada some do HUD)
+    const slots = Math.max(5, items.length);
+    let html = items.map((id) => `<img src="assets/interface/itens/${ITEM_ICONS[id] || id}.png" alt="${id}" title="${ITEM_NAMES[id] || id}" onerror="this.style.visibility='hidden'">`).join('');
     for (let i = items.length; i < slots; i++) html += '<div class="slot"></div>';
     el.innerHTML = html;
   }

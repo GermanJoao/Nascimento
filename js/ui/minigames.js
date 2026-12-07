@@ -245,8 +245,9 @@ export class Minigames {
         else if (ACAO.includes(e.code)) {
           e.preventDefault();
           if (h % 12 === hora % 12 && m === minuto) return this._fechar('ok');
-          this._aviso(T.relogio?.errou || '', true);
-          aoErrar?.();
+          // texto do puzzle escolhido (se tiver) e, se o erro fez barulho demais, 'ouvido'
+          this._aviso(this.tx.errou ?? T.relogio?.errou ?? '', true);
+          if (aoErrar?.()) this._fechar('ouvido');
           return;
         } else return;
         e.preventDefault();
@@ -280,7 +281,7 @@ export class Minigames {
           e.preventDefault();
           if (valores.every((v, i) => v === codigo[i])) return this._fechar('ok');
           this._aviso(this.tx.errou ?? T.cadeado?.errou ?? '', true);
-          aoErrar?.();
+          if (aoErrar?.()) this._fechar('ouvido');
           return;
         } else return;
         e.preventDefault();

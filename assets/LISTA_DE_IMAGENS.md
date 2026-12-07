@@ -27,6 +27,8 @@ Poses extras seguem o mesmo esquema (ex.: o Arthur amarrado), na mesma tela e ta
 | `arthur/Arthur_OlhoAberto.png` / `Arthur_OlhoFechado.png` | Arthur em pé (1080×1080) |
 | `arthur/Arthur_Amarrado_OlhoAberto.png` / `Arthur_Amarrado_OlhoFechado.png` | Arthur sentado e amarrado no porão (1080×1080, provisório) |
 | `arthur/arthur_busto.png` | retrato do diálogo (512×561) |
+| `arthur/arthur_camisa_branca_OlhoAberto.png` / `_OlhoFechado.png` | Arthur de camisa branca (1080×1080): Dia 4 e vigília |
+| `arthur/arthur_camisa_branca_portrait.png` | retrato de camisa branca (512×560): Dia 4 e vigília |
 | `daughter/Clara_OlhoAberto.png` / `Clara_OlhoFechado.png` | Clara em pé (1080×1080, provisório) |
 | `daughter/clara_busto.png` / `clara_busto_stare.png` | retrato do diálogo (512×560); normal e olhar fixo |
 | `parents/mae_OlhoAberto.png` / `mae_OlhoFechado.png` | Mãe em pé (1080×1080) |

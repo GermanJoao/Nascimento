@@ -20,7 +20,8 @@
 //  DEPOIS (capítulos novos, mais embaixo neste arquivo)
 //    Noite 1  esconder (ronda)          Dia 2  rotina da casa
 //    Noite 2  grampo + escuridão        Dia 3  rotina + confiança da Clara
-//    Noite 3  finais (Fuga / Clara)     Dia 4  vigília
+//    Noite 3  finais (Fuga / Clara)     Dia 4  banho (respirar) + jantar (cuspir)
+//                                       Vigília  correias (não tem como vencer)
 // ============================================================================
 
 export const PUZZLES = {

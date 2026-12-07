@@ -40,6 +40,11 @@ const state = new GameState();
 // ?leve=1 / ?leve=0 no endereço força ligado/desligado, ignorando o que está salvo.
 // ?debug=1 (ou F3 durante o jogo) mostra FPS e a placa de vídeo usada
 const params = new URLSearchParams(location.search);
+// MODO TESTE: ?cap= e os atalhos do console (window.__apocrifo, __irParaCapitulo)
+// só existem rodando no próprio computador (localhost) ou com ?teste=1 no
+// endereço (as páginas tools/testar_*.html já abrem o jogo assim). No itch e
+// no GitHub Pages, sem ?teste=1, o jogador não pula capítulo nem mexe no estado.
+const modoTeste = params.get('teste') === '1' || ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const forceCanvas = params.get('renderer') === 'canvas';
 const leve = params.has('leve') ? params.get('leve') === '1' : !!settings.leve;
 document.getElementById('btn-leve').textContent = leve ? TI.titulo.modoLeveLigado : TI.titulo.modoLeveDesligado;
@@ -87,7 +92,7 @@ setInterval(() => {
 window.addEventListener('keydown', (e) => { if (e.code === 'F3') { e.preventDefault(); perfBox.hidden = !perfBox.hidden; } });
 
 Object.assign(services, { game, audio, ui, state });
-window.__apocrifo = services; // útil para depuração no console
+if (modoTeste) window.__apocrifo = services; // útil para depuração no console (só no modo teste)
 
 // ------------------------------------------------------------ navegação
 function startRoom(room, spawn, intro = false) {
@@ -136,10 +141,10 @@ async function irParaCapitulo(cap, extras = {}, lugar = null) {
   if (lugar) startRoom(lugar.room, lugar.spawn, !!lugar.intro);
   else startRoom(c.room, c.spawn, true);
 }
-window.__irParaCapitulo = irParaCapitulo;
+if (modoTeste) window.__irParaCapitulo = irParaCapitulo;
 // ?cap= só vale com um capítulo que existe; depois de usado sai da barra de
 // endereço (assim o F5 não pula de novo e não apaga o progresso)
-if (params.get('cap') && CAPITULOS[params.get('cap')]) {
+if (modoTeste && params.get('cap') && CAPITULOS[params.get('cap')]) {
   const cap = params.get('cap');
   const extras = { clara: params.get('clara') ?? undefined, mae: params.get('mae') === '1' };
   const resto = new URLSearchParams(location.search);

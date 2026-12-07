@@ -63,8 +63,11 @@ export class Npc {
 
   /** Anda até (x, y). Sem velocidade, usa a do personagem em personagens.js. */
   walkTo(x, y, speed) {
+    // se já estava andando, a caminhada anterior termina aqui (senão o roteiro
+    // que esperava por ela ficaria parado pra sempre)
+    this.walking?.resolve();
     return new Promise((resolve) => {
-      this.walking = { x, y, speed: speed || PERSONAGENS[this.type].velocidade || 120, resolve };
+      this.walking = { x, y, speed: speed || PERSONAGENS[this.type]?.velocidade || 120, resolve };
     });
   }
 

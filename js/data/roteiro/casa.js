@@ -7,7 +7,7 @@
 //  Os textos estão em textos/casa.js.
 // ============================================================================
 
-import { TEXTOS_CASA as C, TEXTOS_NOITE2 as N2, TEXTOS_DIA2 as D2, TEXTOS_DIA3 as D3, TEXTOS_NOITE3 as N3, TEXTOS_PUZZLES as Z } from '../textos.js';
+import { TEXTOS_CASA as C, TEXTOS_NOITE1 as N1, TEXTOS_NOITE2 as N2, TEXTOS_DIA2 as D2, TEXTOS_DIA3 as D3, TEXTOS_NOITE3 as N3, TEXTOS_PUZZLES as Z } from '../textos.js';
 import { falas, porVez, final, puzzle } from './comum.js';
 import { ondeEsta } from '../rotina.js';
 import { PUZZLES } from '../puzzles.js';
@@ -15,10 +15,16 @@ import { PUZZLES } from '../puzzles.js';
 /**
  * Easter egg da Mãe: na Noite 3, se ele falou com ela todos os dias e já tem
  * tudo pra fugir, ela está no sótão. (Dias em puzzles.js → finais.)
+ * Chamado só na hora de subir (logo antes de entrar no sótão). Daí pra frente
+ * é sem volta: entrar já conta como ter visto (viu_mae), o alçapão não deixa
+ * descer, ninguém vem pegar ele lá em cima (n3.js) e a única saída é o
+ * telhado (final Fuga, variante comAMae).
  */
 function maeNoSotao(s) {
   if (s.cap !== 'n3' || !s.has('pe_de_cabra') || !s.has('lencois')) return;
-  if (PUZZLES.finais.diasFalandoComAMae.every((d) => s.flag(`falou_mae_${d}`))) s.set('mae_no_sotao');
+  if (!PUZZLES.finais.diasFalandoComAMae.every((d) => s.flag(`falou_mae_${d}`))) return;
+  s.set('mae_no_sotao');
+  s.set('viu_mae');
 }
 
 const B = C.banheiro;
@@ -28,7 +34,8 @@ const S = C.sotao;
 export const INTERACOES_CASA = {
   // ------------------------------------------------------------- corredor
   async hw_door_pais(ctx) {
-    if (ctx.cap() === 'd1') { ctx.sfx('door_locked'); return falas(ctx, C.portaPaisTrancada); }
+    // Dia 1 e depois da vigília (ninguém mais ronca do outro lado): trancada
+    if (ctx.cap() === 'd1' || ctx.cap() === 'vigilia') { ctx.sfx('door_locked'); return falas(ctx, C.portaPaisTrancada); }
     if (ctx.noite()) { ctx.sfx('door_locked'); ctx.noise(0.1); return falas(ctx, C.portaPaisNoite); }
     return ctx.useDoor();
   },
@@ -50,7 +57,20 @@ export const INTERACOES_CASA = {
 
   // ------------------------------------------------------------- banheiro
   async ba_espelho(ctx) { ctx.state.touch('ba_espelho'); await falas(ctx, B.espelho); },
-  async ba_armario(ctx) { ctx.state.touch('ba_armario'); await falas(ctx, B.armario); },
+  async ba_armario(ctx) {
+    ctx.state.touch('ba_armario');
+    // não pegou o grampo na Noite 1: ele continua aqui no armarinho
+    // (sem a ronda da Mãe, que é só da Noite 1 — ver n1.js)
+    if (['d2', 'n2', 'd3', 'n3'].includes(ctx.cap()) && !ctx.state.flag('grampo_pego') && !ctx.state.has('grampo')) {
+      await falas(ctx, N1.achaGrampo);
+      ctx.give('grampo');
+      ctx.state.set('grampo_pego');
+      ctx.sfx('item');
+      ctx.toast(ctx.textoItem('grampo'));
+      return;
+    }
+    await falas(ctx, B.armario);
+  },
   async ba_ralo(ctx) {
     if (ctx.state.times('ba_ralo') === 1) ctx.sfx('squelch');
     await porVez(ctx, 'ba_ralo', B.ralo);
@@ -119,7 +139,12 @@ export const INTERACOES_CASA = {
     if (n === 1) return falas(ctx, S.caixas);
     // PUZZLE (opcional): cortar a fita da caixa BEBÊ 2
     const T = Z.fita;
-    if (ctx.state.flag('fita_cortada')) return falas(ctx, T.depois);
+    if (ctx.state.flag('fita_cortada')) {
+      await falas(ctx, T.depois);
+      // a pista do baú continua nas tampas enquanto o baú estiver trancado
+      if (!ctx.state.flag('bau_aberto')) await falas(ctx, S.caixas.slice(-1));
+      return;
+    }
     if (await ctx.choose(T.pergunta[0], T.pergunta[1], T.opcoes) !== 0) return falas(ctx, S.caixas.slice(-1));
     const r = await puzzle(ctx, 'fita');
     if (r === 'ouvido') return;
@@ -133,7 +158,8 @@ export const INTERACOES_CASA = {
       await falas(ctx, Z.bau.trancado);
       const r = await puzzle(ctx, 'bau', { aoErrar: () => ctx.noise(0.04) });
       if (r === 'ouvido') return;
-      if (r !== 'ok') return falas(ctx, Z.bau.desistiu);
+      // "Eu já vi esses desenhos…" só se ele já olhou as caixas (onde fica a pista)
+      if (r !== 'ok') return ctx.state.times('at_caixas') > 0 ? falas(ctx, Z.bau.desistiu) : undefined;
       ctx.sfx('unlock');
       ctx.state.set('bau_aberto');
       await falas(ctx, Z.bau.abriu);
@@ -158,7 +184,10 @@ export const INTERACOES_CASA = {
   },
   async at_claraboia(ctx) {
     const T = S.claraboia;
+    // conta que ele viu a claraboia (o aviso do Dia 3 sobre os pregos depende disso)
+    ctx.state.touch('at_claraboia');
     if (!ctx.state.has('pe_de_cabra')) return falas(ctx, T.semFerramenta);
+    const jaAberta = ctx.state.flag('claraboia_aberta');
     // PUZZLE: arrancar os pregos (cada erro faz barulho)
     if (!ctx.state.flag('claraboia_aberta')) {
       const r = await puzzle(ctx, 'pregos');
@@ -169,12 +198,14 @@ export const INTERACOES_CASA = {
       if (!ctx.state.has('lencois')) return falas(ctx, T.semLencol);
     } else if (!ctx.state.has('lencois')) return falas(ctx, T.aberta);
     // FINAL: FUGA — PUZZLE: descer pelos lençóis no vento
-    await falas(ctx, N3.sai);
+    // (tentando de novo: os pregos já saíram, então pula a 1ª linha)
+    await falas(ctx, jaAberta ? N3.sai.slice(1) : N3.sai);
     const r = await puzzle(ctx, 'descer');
     if (r === 'caiu') { ctx.sfx('door_locked'); ctx.noise(0.3); return falas(ctx, Z.descer.caiu); }
     if (r !== 'ok') return falas(ctx, Z.descer.desistiu);
     ctx.sfx('creak');
-    await final(ctx, 'fuga', ctx.state.flag('viu_mae') ? 'comAMae' : 'linhas');
+    // a Mãe estava no sótão (mesmo que ele não tenha clicado nela): a polícia acha
+    await final(ctx, 'fuga', ctx.state.flag('mae_no_sotao') ? 'comAMae' : 'linhas');
   },
   async at_mae(ctx) {
     ctx.state.set('viu_mae');
@@ -183,7 +214,7 @@ export const INTERACOES_CASA = {
   },
   async at_alcapao(ctx) {
     // depois de ver a Mãe ele não volta pra cama: só resta o telhado
-    if (ctx.state.flag('viu_mae')) return falas(ctx, N3.naoVolta);
+    if (ctx.state.flag('viu_mae') || ctx.state.flag('mae_no_sotao')) return falas(ctx, N3.naoVolta);
     ctx.noise(0.05);
     return ctx.useDoor();
   },
@@ -196,7 +227,8 @@ export const INTERACOES_CASA = {
   async bs_ferramentas(ctx) {
     const T = D3.ferramentas;
     if (ctx.state.has('pe_de_cabra') || ctx.state.flag('pe_de_cabra_pego')) return falas(ctx, T.depois);
-    await falas(ctx, T.acha);
+    // "Ele tá lá embaixo" (2ª linha) só de manhã, quando o Pai está mesmo lá embaixo
+    await falas(ctx, paiLaEmbaixo(ctx.state) ? T.acha : T.acha.slice(0, 1));
     // PUZZLE: puxar o pé de cabra sem derrubar a prateleira
     const r = await puzzle(ctx, 'prateleira');
     if (r === 'caiu') { ctx.sfx('door_locked'); return falas(ctx, Z.prateleira.caiu); }
@@ -208,8 +240,9 @@ export const INTERACOES_CASA = {
     ctx.save();
   },
   async bs_buraco(ctx) {
-    // de dia o Pai está lá embaixo e não deixa
-    if (ctx.cap() === 'd3') {
+    // Dia 3 de manhã o Pai está lá embaixo e não deixa. De tarde ele está na
+    // sala (rotina.js): a escada fica livre.
+    if (ctx.cap() === 'd3' && paiLaEmbaixo(ctx.state)) {
       ctx.state.touch('bs_buraco');
       ctx.sfx('step_wood');
       ctx.spawnNpc('pai', 'pai', 975, 545, 1);
@@ -225,7 +258,8 @@ export const INTERACOES_CASA = {
   // ------------------------------------------------- reservas de noite
   async gr_criado_noite(ctx) {
     const T = N2.criadoMudo;
-    if (ctx.state.has('grampo')) return falas(ctx, T.vazio);
+    // "Escondi os comprimidos.": daí pra frente o criado-mudo de dia usa essa fala (story.js)
+    if (ctx.state.has('grampo')) { ctx.state.set('escondeu_comprimidos'); return falas(ctx, T.vazio); }
     await falas(ctx, T.acha);
     ctx.give('grampo');
     ctx.sfx('item');

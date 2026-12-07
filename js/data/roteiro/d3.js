@@ -6,7 +6,7 @@
 //  A conversa grande com a Clara: com confiança alta, ela vai ajudar.
 //  Tarde: o Pai sobe e tranca o porão (só depois que o Arthur pegou o pé de
 //  cabra; antes disso ele esquece aberto, pra não travar o jogo).
-//  Jantar quando ele tiver os dois itens e falado com a Clara, ou depois de
+//  Jantar (só de tarde) quando ele tiver os dois itens e falado com a Clara, ou depois de
 //  fazer muita coisa — mas NUNCA sem os dois itens (sem eles não tem fuga):
 //  aí aparece um aviso (T.faltaAlgo) e o dia continua → Noite 3.
 //  Textos: textos/dia3.js
@@ -16,12 +16,23 @@ import { TEXTOS_DIA3 as T, TEXTOS_CASA as C, JANTARES, TEXTOS_PUZZLES as Z } fro
 import { falas, porVez, virada, contarHora, conversaComEscolha, puzzle, mudarConfianca } from './comum.js';
 
 const ATE_O_JANTAR = 18;
+// passou da hora e ainda faltam itens: o aviso volta a cada tantas interações
+const LEMBRETE_A_CADA = 8;
 
 async function jantar(ctx) {
   if (ctx.state.flag('jantar_d3')) return;
   ctx.state.set('jantar_d3');
   await falas(ctx, T.chamaJantar);
   await virada(ctx, 'n3', { jantar: JANTARES.d3 });
+}
+
+/** A Clara vê a foto montada: +1 de confiança (uma vez só). */
+async function claraVeFoto(ctx) {
+  ctx.state.set('foto_clara_viu');
+  const agora = mudarConfianca(ctx, 1);
+  await falas(ctx, Z.foto.claraViu);
+  // já tinham conversado e foi a foto que fez ela decidir
+  if (agora) await falas(ctx, T.conversaClara.oferece);
 }
 
 export const D3 = {
@@ -65,31 +76,33 @@ export const D3 = {
     },
     // PUZZLE: a foto rasgada na gaveta da Clara (+1 de confiança se ela vir)
     async cr_desk(ctx) {
-      if (ctx.state.flag('foto_montada')) { ctx.state.touch('cr_desk'); return ctx.read('clara_diary'); }
       const F = Z.foto;
+      if (ctx.state.flag('foto_montada')) {
+        // montou com ela fora do quarto: ela ainda pode ver depois (o +1 não se perde)
+        if (ctx.npc('clara') && !ctx.state.flag('foto_clara_viu')) return claraVeFoto(ctx);
+        ctx.state.touch('cr_desk');
+        return ctx.read('clara_diary');
+      }
       await falas(ctx, F.acha);
       const r = await puzzle(ctx, 'foto');
       if (r !== 'ok') return falas(ctx, F.desistiu);
       ctx.state.set('foto_montada');
       ctx.sfx('page');
-      await falas(ctx, F.montou);
-      if (ctx.npc('clara')) {
-        const agora = mudarConfianca(ctx, 1);
-        await falas(ctx, F.claraViu);
-        // já tinham conversado e foi a foto que fez ela decidir
-        if (agora) await falas(ctx, T.conversaClara.oferece);
-      }
+      // "a mesma foto do corredor" (1ª linha) só se ele já viu a foto do corredor
+      await falas(ctx, ctx.state.times('hw_photo_old') > 0 ? F.montou : F.montou.slice(1));
+      if (ctx.npc('clara')) await claraVeFoto(ctx);
     },
     async talk_clara(ctx) {
       const R = T.conversaClara;
       if (ctx.state.times('d3_clara') > 0) {
         return falas(ctx, ctx.state.flag('clara_oferta') ? R.depois : R.fria);
       }
-      ctx.state.set('falou_clara_d3');
       // ela só cobra a promessa se prometeu (2ª conversa do Dia 2)
       const prometeu = ctx.state.times('d2_clara') >= 2;
       const conversa = prometeu ? R : { ...R, inicio: [R.semPromessa, ...R.inicio.slice(1)] };
       await conversaComEscolha(ctx, 'd3_clara', conversa);
+      // marca a conversa só depois de FEITA
+      ctx.state.set('falou_clara_d3');
       // mudarConfianca(0) só confere se ela já chegou no mínimo
       if (ctx.state.flag('clara_oferta') || mudarConfianca(ctx, 0)) await falas(ctx, R.oferece);
       else await falas(ctx, R.fria);
@@ -104,10 +117,11 @@ export const D3 = {
   async depois(ctx) {
     const n = contarHora(ctx, T.tarde);
     const itens = ctx.state.has('pe_de_cabra') && ctx.state.has('lencois');
-    if (itens && (ctx.state.flag('falou_clara_d3') || n >= ATE_O_JANTAR)) return jantar(ctx);
-    // passou da hora sem os itens: avisa (uma vez) e o dia continua
-    if (n >= ATE_O_JANTAR && !ctx.state.flag('d3_avisou_itens')) {
-      ctx.state.set('d3_avisou_itens');
+    // o jantar é de noite: nunca de manhã (hora 0), mesmo com tudo pronto
+    if (itens && ctx.hora() >= 1 && (ctx.state.flag('falou_clara_d3') || n >= ATE_O_JANTAR)) return jantar(ctx);
+    // passou da hora sem os itens: avisa agora e de tantas em tantas interações.
+    // Só se ele já viu a claraboia (o aviso fala dos pregos "lá de cima").
+    if (n >= ATE_O_JANTAR && (n - ATE_O_JANTAR) % LEMBRETE_A_CADA === 0 && ctx.state.times('at_claraboia') > 0) {
       await falas(ctx, T.faltaAlgo);
     }
   },

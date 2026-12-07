@@ -7,6 +7,7 @@ import { PUZZLES } from '../data/puzzles.js';
 import { PARANOIA_POR_CAPITULO } from '../data/paranoia.js';
 import { Player } from '../entities/Player.js';
 import { Npc } from '../entities/Npc.js';
+import { ROUPA_BRANCA } from '../data/personagens.js';
 import { TEXTOS } from '../data/textos.js';
 import { services } from '../services.js';
 
@@ -27,6 +28,8 @@ export class RoomScene extends Phaser.Scene {
 
   create() {
     const { state, audio, ui } = services;
+    // cômodo que não existe (save antigo, erro de digitação em rooms.js): cai no quarto
+    if (!ROOMS[this.roomId]) { console.warn('cômodo inexistente:', this.roomId); this.roomId = 'guestroom'; this.spawn = null; }
     const base = ROOMS[this.roomId];
     // noite = furtivo (barra de barulho). fase1 fica como apelido antigo.
     this.noite = state.noite();
@@ -54,7 +57,7 @@ export class RoomScene extends Phaser.Scene {
 
     // ---------------------------------------------------------- cenário
     this._addBackground(room);
-    for (const p of room.props) {
+    for (const p of room.props || []) {
       if (p.when && !p.when(state)) continue;
       const img = this.add.image(p.x, p.y, p.key).setOrigin(0.5, 1).setDepth(p.depth ?? p.y).setScale((p.scale || 1) * refScale(this, p.key));
       if (p.flip) img.setFlipX(true);
@@ -78,7 +81,7 @@ export class RoomScene extends Phaser.Scene {
     // sombra geral translúcida (funciona em WebGL e Canvas) + luzes aditivas
     this.ambient = this.add.rectangle(0, 0, room.width, 720, 0x06030a).setOrigin(0)
       .setAlpha(room.shade ?? 0.3).setDepth(DEPTH.light);
-    this.lights = room.lights.map((l) => this._makeLight(l));
+    this.lights = (room.lights || []).map((l) => this._makeLight(l));
     this.darkness = this.add.rectangle(0, 0, room.width, 720, 0x000000).setOrigin(0).setAlpha(0).setDepth(DEPTH.dark);
     this.add.image(640, 360, 'vignette').setScrollFactor(0).setDepth(DEPTH.vignette).setDisplaySize(1280, 720);
 
@@ -96,9 +99,13 @@ export class RoomScene extends Phaser.Scene {
     }).setDepth(DEPTH.light + 1).setBlendMode(Phaser.BlendModes.ADD);
 
     // ------------------------------------------------------------ Arthur
-    const sp = this.spawn || room.start;
+    const sp = this.spawn || room.start || { x: 640, y: 600, face: 1 };
     this.player = new Player(this, sp.x, sp.y, sp.face || 1, room.floor);
     this.player.setTint(room.ambient);
+    // de camisa branca do banho do Dia 4 em diante (personagens.js → ROUPA_BRANCA)
+    const camisa = ROUPA_BRANCA.includes(state.cap);
+    this.player.setRoupa(camisa ? 'camisa' : 'normal');
+    services.ui.roupaArthur = camisa ? 'camisa' : null;
     // Arthur amarrado na cadeira do porão
     // (pose "amarrado" de personagens.js + as cordas por cima)
     if (this.roomId === 'basement' && state.flag('amarrado')) {
@@ -305,9 +312,9 @@ export class RoomScene extends Phaser.Scene {
     };
     // escondido: a única coisa possível é sair do esconderijo
     if (this.escondido) return { ...this.escondido, label: TEXTOS.interface.sairDoEsconderijo };
-    for (const it of this.room.interactables) {
-      // no escuro (sem fósforo) só as portas aparecem
-      if (this.breu && !this.lit && !it.door) continue;
+    for (const it of this.room.interactables || []) {
+      // no escuro (sem fósforo) só as portas aparecem (e o que tiver noEscuro: true)
+      if (this.breu && !this.lit && !it.door && !it.noEscuro) continue;
       if (this._active(it)) consider(it);
     }
     for (const n of Object.values(this.npcs)) {
@@ -599,6 +606,8 @@ export class RoomScene extends Phaser.Scene {
         await new Promise((r) => scene.tweens.add({ targets: scene.darkness, alpha: 0, duration: 500, onComplete: r }));
       },
       jolt: (strong) => scene.jolt(strong),
+      /** Mostra/esconde o Arthur (ex.: na vigília ele está deitado na pedra, fora de vista). */
+      arthurVisivel: (sim) => { scene.player.corpo.setVisible(sim); },
       vulto: (x, y = 530, dir = 1) => new Promise((r) => {
         const v = scene.add.image(x, y, 'vulto').setOrigin(0.5, 1).setDepth(y - 30).setAlpha(0).setScale(0.62 * refScale(scene, 'vulto'));
         scene.tweens.add({ targets: v, alpha: 0.85, duration: 120, yoyo: true, hold: 260 });
@@ -608,7 +617,7 @@ export class RoomScene extends Phaser.Scene {
         state.setCap('d1');
         ui.setNoise(0, false);
       },
-      setCap: (cap) => { state.setCap(cap); scene.noite = state.noite(); scene.furtivo = scene.noite && !state.flag('sem_barulho'); ui.setNoise(0, scene.furtivo); },
+      setCap: (cap) => { state.setCap(cap); scene.noite = state.noite(); scene.fase1 = scene.noite; scene.furtivo = scene.noite && !state.flag('sem_barulho'); ui.setNoise(0, scene.furtivo); },
       /** Liga/desliga a barra de barulho no meio da cena. */
       furtivo: (sim) => { state.set('sem_barulho', !sim); scene.furtivo = sim && scene.noite; scene.noise = 0; ui.setNoise(0, scene.furtivo); },
       flicker: async (times = 3) => {

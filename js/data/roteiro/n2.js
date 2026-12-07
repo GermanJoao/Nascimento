@@ -21,7 +21,8 @@ export const N2 = {
   async aoEntrar(ctx, roomId) {
     if (roomId !== 'attic') return;
     await ctx.wait(400);
-    if (!ctx.state.has('fosforos')) return falas(ctx, T.semFosforos);
+    // a 2ª linha (a caixa do fogão) só se a caixa reserva ainda está lá
+    if (!ctx.state.has('fosforos')) return falas(ctx, ctx.state.flag('fosforos_fogao') ? T.semFosforos.slice(0, 1) : T.semFosforos);
     if (ctx.state.touch('n2_sotao') === 1) await falas(ctx, T.sotaoEntra);
   },
 

@@ -37,7 +37,13 @@ export class Player {
   /** Amarrado na cadeira: não anda e usa os desenhos da pose "amarrado". */
   setTied(on) {
     this.tied = on;
-    this.corpo.setPose(on ? 'amarrado' : 'normal');
+    this.corpo.setPose(on ? 'amarrado' : this.roupa || 'normal');
+  }
+
+  /** Roupa em pé: 'normal' (casaco) ou 'camisa' (camisa branca). */
+  setRoupa(nome) {
+    this.roupa = nome;
+    if (!this.tied) this.corpo.setPose(nome);
   }
 
   setTint(c) { this.corpo.setTint(c); }
@@ -89,6 +95,8 @@ export class Player {
 
   /** Caminha sozinho até um ponto (usado em eventos). */
   walkTo(x, y) {
+    // a caminhada anterior (se tinha) termina aqui, pra ninguém ficar esperando pra sempre
+    this.autoTarget?.resolve();
     return new Promise((resolve) => { this.autoTarget = { x, y, resolve }; });
   }
 

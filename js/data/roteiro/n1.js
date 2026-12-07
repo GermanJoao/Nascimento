@@ -47,6 +47,8 @@ export const N1 = {
       ctx.sfx('item');
       ctx.toast(ctx.textoItem('grampo'));
       await ctx.wait(1200);
+      // SEM await de propósito: a ronda corre solta pra o jogador poder andar até
+      // o box e se esconder. Se for pego, o caught() da cena já cancela a ronda.
       rondaDaMae(ctx);
     },
   },

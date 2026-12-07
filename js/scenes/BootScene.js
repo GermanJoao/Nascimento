@@ -27,7 +27,11 @@ export class BootScene extends Phaser.Scene {
       }
     }
     // texturas CC0 (ambientCG) convertidas em camadas de desgaste — ver CREDITS.md
-    for (const t of ['sujeira_parede', 'veios_piso', 'manchas_piso']) this.load.image(`tex_${t}`, `assets/textures/${t}.png`);
+    // (opcionais: se faltar uma, o cômodo só fica sem aquela camada — RoomScene._addWear)
+    for (const t of ['sujeira_parede', 'veios_piso', 'manchas_piso']) {
+      this.optional.add(`tex_${t}`);
+      this.load.image(`tex_${t}`, `assets/textures/${t}.png`);
+    }
     for (const a of IMAGE_ASSETS) this.load.image(a.key, a.url);
   }
 

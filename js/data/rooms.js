@@ -84,7 +84,8 @@ export const ROOMS = {
       { key: 'nightstand', x: 420, y: 506, block: [90, 22] },
       { key: 'bed_guest', x: 640, y: 612, block: [410, 46] },
       { key: 'wardrobe', x: 1165, y: 500, block: [196, 20] },
-      { key: 'chair_clothes', x: 1320, y: 604, block: [80, 22] },
+      // a roupa branca dobrada na cadeira: no Dia 4 ele já está vestido com ela
+      { key: 'chair_clothes', x: 1320, y: 604, block: [80, 22], when: (s) => !['d4', 'vigilia'].includes(s.cap) },
     ],
     foreground: [{ key: 'fg_curtain', x: 1640, y: 720, scroll: 1.25 }],
     noite: {
@@ -262,7 +263,8 @@ export const ROOMS = {
       { key: 'counter', x: 560, y: 500, block: [580, 18] },
       { key: 'fridge', x: 1340, y: 500, block: [150, 18] },
       { key: 'dining_table', x: 800, y: 650, block: [440, 40] },
-      { key: 'molho_chaves', x: 228, y: 320, depth: -500, when: (s) => s.flag('fase1') && !s.has('molho') },
+      // o molho de chaves no gancho: só no prólogo (depois o Pai guarda com ele)
+      { key: 'molho_chaves', x: 228, y: 320, depth: -500, when: (s) => s.cap === 'prologo' && !s.has('molho') },
     ],
     vigia: 'mae',
     noite: {
@@ -392,7 +394,8 @@ export const ROOMS = {
       { id: 'at_alcapao', x: 210, y: 600, icon: [210, 470], door: { to: 'hallway', spawn: { x: 1215, y: 570, face: 1 } } },
       { id: 'at_caixas', fases: [1, 2], x: 470, y: 550, icon: [470, 260] },
       { id: 'at_bau', fases: [1, 2], x: 780, y: 560, icon: [780, 320] },
-      { id: 'at_claraboia', fases: [1, 2], x: 1120, y: 540, icon: [1120, 160] },
+      // noEscuro: a claraboia deixa entrar luz da lua, então dá pra achar mesmo sem fósforo
+      { id: 'at_claraboia', fases: [1, 2], noEscuro: true, x: 1120, y: 540, icon: [1120, 160] },
       { id: 'at_carne', fases: [1, 2], x: 1360, y: 540, icon: [1360, 110] },
       { id: 'at_mae', fases: [1, 2], x: 960, y: 560, icon: [960, 110], when: (s) => s.flag('mae_no_sotao') },
     ],

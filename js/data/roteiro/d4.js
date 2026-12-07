@@ -2,12 +2,12 @@
 //  DIA 4 — falta um dia
 // ============================================================================
 //  O banho (tela preta), a roupa branca. A casa aberta, as últimas conversas.
-//  Sentar à mesa da cozinha (ou fazer muita coisa) → jantar → a vigília.
+//  De tarde, sentar à mesa da cozinha (ou fazer muita coisa) → jantar → a vigília.
 //  Textos: textos/dia4.js
 // ============================================================================
 
-import { TEXTOS_DIA4 as T, JANTARES, TEXTOS_PUZZLES as Z } from '../textos.js';
-import { falas, virada, puzzle } from './comum.js';
+import { TEXTOS_DIA4 as T, TEXTOS_DIA2 as D2, JANTARES, TEXTOS_PUZZLES as Z } from '../textos.js';
+import { falas, virada, puzzle, contarHora } from './comum.js';
 
 // interações até o jantar acontecer sozinho
 const ATE_O_JANTAR = 10;
@@ -22,7 +22,10 @@ async function jantar(ctx) {
   const r = await puzzle(ctx, 'cuspir');
   if (r === 'ok') { ctx.state.set('nao_comeu'); await falas(ctx, Z.cuspir.cuspiu); }
   else await falas(ctx, Z.cuspir.comeu);
-  await virada(ctx, 'vigilia', { jantar: JANTARES.d4 });
+  // JANTARES.d4: a 1ª linha ("servido às nove") fica de fora porque a vigília
+  // já abre com "Nove horas."; a 2ª ("Só ele comeu") some se ele cuspiu.
+  const linhas = JANTARES.d4.filter((_, i) => i !== 0 && !(i === 1 && ctx.state.flag('nao_comeu')));
+  await virada(ctx, 'vigilia', { jantar: linhas });
 }
 
 export const D4 = {
@@ -46,17 +49,23 @@ export const D4 = {
 
   interacoes: {
     // 1ª vez a conversa inteira; depois, as falas curtas (…Depois)
-    async talk_clara(ctx) { await falas(ctx, ctx.state.touch('d4_clara') === 1 ? T.conversaClara : T.conversaClaraDepois); },
+    // a promessa ("Eu vou estar lá") só se eles conversaram no Dia 3
+    async talk_clara(ctx) {
+      const primeira = ctx.state.touch('d4_clara') === 1 && ctx.state.flag('falou_clara_d3');
+      await falas(ctx, primeira ? T.conversaClara : T.conversaClaraDepois);
+    },
     async talk_mae(ctx) { await falas(ctx, ctx.state.touch('d4_mae') === 1 ? T.conversaMae : T.conversaMaeDepois); },
     async talk_pai(ctx) { await falas(ctx, ctx.state.touch('d4_pai') === 1 ? T.conversaPai : T.conversaPaiDepois); },
     async lr_front_door(ctx) { ctx.sfx('door_locked'); await falas(ctx, T.portaDaFrente); },
     async kt_table(ctx) {
       await falas(ctx, T.mesa);
-      await jantar(ctx);
+      // sentar à mesa só chama o jantar depois que vira a tarde
+      if (ctx.hora() >= 1) await jantar(ctx);
     },
   },
 
   async depois(ctx) {
-    if (ctx.state.add('interacoes_dia') >= ATE_O_JANTAR) await jantar(ctx);
+    // o tempo passa como nos outros dias (o aviso da tarde é o mesmo do Dia 2)
+    if (contarHora(ctx, D2.tarde) >= ATE_O_JANTAR) await jantar(ctx);
   },
 };

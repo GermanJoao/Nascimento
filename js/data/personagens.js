@@ -109,6 +109,10 @@ export const PERSONAGENS = {
       // montado a partir das peças antigas dele. Troque pelo seu desenho.
       amarradoOlhoAberto: 'assets/characters/arthur/Arthur_Amarrado_OlhoAberto.png',
       amarradoOlhoFechado: 'assets/characters/arthur/Arthur_Amarrado_OlhoFechado.png',
+      // de camisa branca: do banho do Dia 4 em diante (vigília incluída).
+      // Os capítulos ficam em ROUPA_BRANCA (logo abaixo de PERSONAGENS).
+      camisaOlhoAberto: 'assets/characters/arthur/arthur_camisa_branca_OlhoAberto.png',
+      camisaOlhoFechado: 'assets/characters/arthur/arthur_camisa_branca_OlhoFechado.png',
     },
     olhandoPara: 'esquerda',
     velocidade: 205,
@@ -120,6 +124,8 @@ export const PERSONAGENS = {
     retratos: {
       normal: 'assets/characters/arthur/arthur_busto.png',
       worried: 'assets/characters/arthur/arthur_busto.png', // preocupado (ainda sem desenho próprio)
+      // de camisa branca (substitui o retrato nos capítulos de ROUPA_BRANCA)
+      camisa: 'assets/characters/arthur/arthur_camisa_branca_portrait.png',
     },
   },
 
@@ -234,6 +240,9 @@ export const PERSONAGENS = {
 // ----------------------------------------------------------------------------
 
 /** Altura final (em px, no meio do chão) de um personagem. */
+/** Capítulos em que o Arthur está de camisa branca (corpo e retrato). */
+export const ROUPA_BRANCA = ['d4', 'vigilia'];
+
 export function alturaDe(id) {
   const p = PERSONAGENS[id];
   const base = TAMANHOS[p.tamanho];

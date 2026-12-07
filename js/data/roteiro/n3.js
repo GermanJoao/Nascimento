@@ -28,11 +28,13 @@ export const N3 = {
     // ele, e a barra de barulho some. A única saída é o telhado.
     if (ctx.state.flag('mae_no_sotao')) ctx.furtivo(false);
     // sótão sem fósforos: avisa uma vez só (a caixa reserva fica no fogão da cozinha)
-    if (ctx.state.has('fosforos') || ctx.state.flag('aviso_sotao_n3')) return;
+    if (ctx.state.has('fosforos') || ctx.fosforoAceso() || ctx.state.flag('aviso_sotao_n3')) return;
     ctx.state.set('aviso_sotao_n3');
     await ctx.wait(400);
-    // a 2ª linha (a caixa do fogão) só se a caixa reserva ainda está lá
-    await falas(ctx, ctx.state.flag('fosforos_fogao') ? N2.semFosforos.slice(0, 1) : N2.semFosforos);
+    // a 2ª linha (a caixa do fogão) só se a caixa reserva ainda está lá E ele
+    // ainda pode descer pra buscar (com a Mãe aqui em cima não pode)
+    const podeBuscar = !ctx.state.flag('fosforos_fogao') && !ctx.state.flag('mae_no_sotao');
+    await falas(ctx, podeBuscar ? N2.semFosforos : N2.semFosforos.slice(0, 1));
   },
 
   interacoes: {

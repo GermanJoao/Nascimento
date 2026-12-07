@@ -189,8 +189,9 @@ ui.on('fullscreen', () => {
 ui.on('escape', () => {
   const rs = roomScene();
   // no meio de uma troca de cômodo/capítulo ou de um final não abre a pausa
-  // (senão "Voltar ao título" seria desfeito pela transição que continua)
-  if (!rs || rs.leaving || ui.dialogue.active || ui.reader.active) return;
+  // (senão "Voltar ao título" seria desfeito pela transição que continua).
+  // Nem durante a cartela de capítulo, que corre por timer próprio.
+  if (!rs || rs.leaving || ui.dialogue.active || ui.reader.active || ui.cartelaAberta) return;
   if (ui.pauseOpen) {
     ui.closePause();
     rs.scene.resume();

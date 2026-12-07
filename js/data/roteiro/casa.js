@@ -80,7 +80,10 @@ export const INTERACOES_CASA = {
   },
   async ba_ralo(ctx) {
     if (ctx.state.times('ba_ralo') === 1) ctx.sfx('squelch');
-    await porVez(ctx, 'ba_ralo', B.ralo);
+    // da 3ª vez em diante, enquanto o que está preso não foi puxado, vai direto
+    // pra pergunta (a fala "Não vou olhar de novo" só depois de puxar)
+    if (ctx.state.times('ba_ralo') >= 2 && !ctx.state.flag('ralo_puxado')) ctx.state.touch('ba_ralo');
+    else await porVez(ctx, 'ba_ralo', B.ralo);
     // PUZZLE (opcional): puxar o que está preso no ralo
     if (ctx.state.times('ba_ralo') >= 2 && !ctx.state.flag('ralo_puxado')) {
       const T = Z.ralo;

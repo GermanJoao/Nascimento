@@ -22,7 +22,8 @@ export const N2 = {
     if (roomId !== 'attic') return;
     await ctx.wait(400);
     // a 2ª linha (a caixa do fogão) só se a caixa reserva ainda está lá
-    if (!ctx.state.has('fosforos')) return falas(ctx, ctx.state.flag('fosforos_fogao') ? T.semFosforos.slice(0, 1) : T.semFosforos);
+    // (o último fósforo some do inventário quando acende: aceso não é "escuro total")
+    if (!ctx.state.has('fosforos') && !ctx.fosforoAceso()) return falas(ctx, ctx.state.flag('fosforos_fogao') ? T.semFosforos.slice(0, 1) : T.semFosforos);
     if (ctx.state.touch('n2_sotao') === 1) await falas(ctx, T.sotaoEntra);
   },
 

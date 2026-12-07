@@ -457,7 +457,7 @@ Object.assign(INTERACTIONS, {
   async bs_stairs(ctx) {
     const T = F1.escada;
     if (ctx.state.flag('porao_aberto')) { ctx.noise(0.08); return ctx.useDoor(); }
-    ctx.noise(0.08);
+    if (ctx.noise(0.08)) return; // barulho demais: o pego já começou
     if (ctx.state.has('jornal') && ctx.state.has('arame')) {
       const P = PUZZLES.portaPorao;
       // a chave já caiu no jornal numa tentativa anterior: volta direto pro puxar
@@ -559,14 +559,16 @@ Object.assign(INTERACTIONS, {
   },
   async hw_door_clara(ctx) {
     // de dia, e depois da vigília (a casa vazia), a porta só abre
+    // ele foi no quarto dela no d1: a Clara do d2 não diz "só a mamãe vem aqui"
+    if (ctx.cap() === 'd1') ctx.state.set('foi_quarto_clara_d1');
     if (!ctx.state.flag('fase1') || ctx.cap() === 'vigilia') return ctx.useDoor();
-    ctx.noise(0.15);
+    if (ctx.noise(0.15)) return;
     await falas(ctx, F1.portaDaClara);
   },
   async hw_door_guest(ctx) {
     if (!ctx.state.flag('fase1')) return ctx.useDoor();
     ctx.sfx('door_locked');
-    ctx.noise(0.1);
+    if (ctx.noise(0.1)) return;
     await falas(ctx, F1.portaDeHospedes);
   },
 });

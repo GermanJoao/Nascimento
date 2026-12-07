@@ -79,6 +79,9 @@ export class Minigames {
     this.tx = textos; // avisos (acertou, errou…) do texto escolhido
     return new Promise((resolve) => {
       this.resolve = resolve;
+      // cada abertura ganha um número: loops e timers de uma abertura velha
+      // (fechada com Esc) não mexem na nova (ver _vivo)
+      this.sessao = (this.sessao || 0) + 1;
       this.ativo = this[`_${nome}`](opcoes);
       clearTimeout(this.limite);
       if (opcoes.limiteSegundos) this.limite = setTimeout(() => this._fechar('tempo'), opcoes.limiteSegundos * 1000);
@@ -95,6 +98,7 @@ export class Minigames {
   _fechar(resultado) {
     const a = this.ativo;
     if (!a) return;
+    this.sessao = (this.sessao || 0) + 1; // a abertura que fechou para de valer (ver _vivo)
     this.vencendo = false;
     clearTimeout(this.timerVitoria);
     this.ativo = null;
@@ -113,13 +117,21 @@ export class Minigames {
     el.classList.toggle('ruim', ruim);
   }
 
+  /** Devolve uma função que diz se ESTA abertura do minigame ainda está aberta. */
+  _vivo() {
+    // (não olha this.ativo: ele só existe depois que o minigame termina de montar)
+    const s = this.sessao;
+    return () => this.sessao === s;
+  }
+
   /** Loop de animação (para mira e puxar). fn(dt em segundos). */
   _animar(fn) {
+    const vivo = this._vivo();
     let antes = performance.now();
     const passo = (agora) => {
       const dt = Math.min(0.05, (agora - antes) / 1000);
       antes = agora;
-      if (!this.ativo) return;
+      if (!vivo()) return;
       fn(dt);
       this.raf = requestAnimationFrame(passo);
     };
@@ -432,15 +444,18 @@ export class Minigames {
     let pos = 0;
     let mostrando = true;
     const desenharContas = () => { contas.textContent = '●'.repeat(rodada) + '○'.repeat(rodadas - rodada); };
+    const vivo = this._vivo();
     const mostrar = async () => {
+      if (!vivo()) return;
       mostrando = true;
       this._aviso(this.tx.olhe ?? '');
       await new Promise((r) => setTimeout(r, 700));
       for (let k = 0; k < tamanhoInicial + rodada; k++) {
-        if (!this.ativo) return;
+        if (!vivo()) return;
         toca(seq[k]);
         await new Promise((r) => setTimeout(r, msPorSimbolo));
       }
+      if (!vivo()) return;
       pos = 0;
       mostrando = false;
       this._aviso(this.tx.repita ?? '');
@@ -458,7 +473,7 @@ export class Minigames {
         if (i !== seq[pos]) {
           this._aviso(this.tx.errou ?? '', true);
           aoErrar?.();
-          setTimeout(() => this.ativo && mostrar(), 500);
+          setTimeout(() => vivo() && mostrar(), 500);
           mostrando = true;
           return;
         }
@@ -468,7 +483,7 @@ export class Minigames {
           desenharContas();
           if (rodada >= rodadas) { this._vencer(500); mostrando = true; return; }
           this._aviso(this.tx.acertou ?? '');
-          setTimeout(() => this.ativo && mostrar(), 600);
+          setTimeout(() => vivo() && mostrar(), 600);
           mostrando = true;
         }
       },

@@ -628,6 +628,8 @@ export class RoomScene extends Phaser.Scene {
       }),
       setCap: (cap) => { state.setCap(cap); scene.noite = state.noite(); scene.fase1 = scene.noite; scene.furtivo = scene.noite && !state.flag('sem_barulho'); ui.setNoise(0, scene.furtivo); },
       /** Liga/desliga a barra de barulho no meio da cena. */
+      /** Tem um fósforo aceso agora (cômodo escuro)? O último fósforo some do inventário ao acender. */
+      fosforoAceso: () => !!scene.breu && scene.fosforoAte > scene.time.now,
       furtivo: (sim) => { state.set('sem_barulho', !sim); scene.furtivo = sim && scene.noite; scene.noise = 0; ui.setNoise(0, scene.furtivo); },
       flicker: async (times = 3) => {
         for (let i = 0; i < times; i++) {
@@ -644,6 +646,16 @@ export class RoomScene extends Phaser.Scene {
       useDoor: async () => {
         const door = scene.current?.door;
         if (!door) return;
+        // o barulho da própria porta encheu a barra: o pego já começou, ele não sai
+        if (scene.catching) return;
+        // alguém vem vindo (ronda): sair pela porta é dar de cara com a pessoa
+        if (scene.ronda) {
+          const { opcoes } = scene.ronda;
+          scene.ronda.timer?.remove(); scene.ronda.passos?.remove(); scene.ronda = null;
+          if (opcoes.chega) await opcoes.chega(scene.ctx);
+          if (opcoes.achou) return opcoes.achou(scene.ctx);
+          return scene.caught();
+        }
         const isArch = /arch/.test(scene.current.id);
         if (!isArch) audio.play('door_open');
         // a porta fecha quando a tela termina de escurecer (sem timer solto do navegador)

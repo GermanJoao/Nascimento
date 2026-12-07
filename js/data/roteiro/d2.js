@@ -71,7 +71,12 @@ export const D2 = {
         await falas(ctx, Q.certo);
       }
     },
-    async talk_clara(ctx) { await conversaComEscolha(ctx, 'd2_clara', T.conversaClara); },
+    async talk_clara(ctx) {
+      // se ele já foi no quarto dela no d1, a 2ª linha ("Só a mamãe vem aqui") sai
+      const C = T.conversaClara;
+      const inicio = ctx.state.flag('foi_quarto_clara_d1') ? C.inicio.slice(0, 1) : C.inicio;
+      await conversaComEscolha(ctx, 'd2_clara', { ...C, inicio });
+    },
     async talk_pai(ctx) { await porVez(ctx, 'd2_pai', T.conversaPai); },
   },
 

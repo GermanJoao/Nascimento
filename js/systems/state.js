@@ -16,6 +16,7 @@ export class GameState {
   constructor() { this.reset(); }
 
   reset() {
+    this.acabou = false;       // true depois de um final (não salva mais; ver save)
     this.cap = 'prologo';      // capítulo atual (ver js/data/capitulos.js)
     this.room = 'guestroom';
     this.pos = null;           // {x, y} do Arthur ao carregar
@@ -57,6 +58,9 @@ export class GameState {
   }
 
   save() {
+    // depois de um final o jogo acabou: nada salva por cima (senão o Continuar
+    // voltaria pra antes do final). reset() (jogo novo) libera de novo.
+    if (this.acabou) return;
     const data = { cap: this.cap, room: this.room, pos: this.pos, flags: this.flags, items: this.items, docs: this.docs, seen: this.seen, t: Date.now() };
     safeStorage((s) => s.setItem(SAVE_KEY, JSON.stringify(data)));
   }

@@ -27,6 +27,8 @@
 import { TEXTOS_LUGARES } from './textos.js';
 import { npcsDoComodo } from './rotina.js';
 
+// faixa vertical onde o Arthur anda (igual em todos os cômodos). Um cômodo pode
+// ter a sua: walk: { yMin, yMax } dentro dele.
 export const WALK = { yMin: 512, yMax: 690 };
 
 export const ROOMS = {
@@ -140,7 +142,8 @@ export const ROOMS = {
       // jogo completo: porta do quarto dos pais e o alçapão do sótão
       { key: 'porta_pais', x: 345, y: 450, depth: -900 },
       { key: 'cordinha_alcapao', x: 1215, y: 236, depth: -800, when: (s) => !s.flag('alcapao_aberto') },
-      { key: 'escada_sotao', x: 1215, y: 560, depth: 400, when: (s) => s.flag('alcapao_aberto') },
+      // depth 510: na frente do relógio (498), que fica encostado na parede, e atrás do Arthur
+      { key: 'escada_sotao', x: 1215, y: 560, depth: 510, when: (s) => s.flag('alcapao_aberto') },
     ],
     foreground: [
       { key: 'fg_coatrack', x: 640, y: 760, scroll: 1.3 },

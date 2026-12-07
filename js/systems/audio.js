@@ -171,6 +171,19 @@ export class AudioManager {
       sting: () => this._sting(t),
       static: () => this._swish(t, 1.2, 4000, 0.05),
       fosforo: () => { this._swish(t, 0.18, 3000, 0.25); for (let i = 0; i < 6; i++) this._thump(t + 0.15 + i * 0.05 + Math.random() * 0.04, 2500, 0.03, 0.05, 4); },
+      // reservas: só tocam se o arquivo do som não carregou (a casa nunca fica muda)
+      door_close: () => this._thump(t, 140, 0.18, 0.35),
+      creak: () => this._creak(t),
+      book: () => this._swish(t, 0.3, 1800, 0.2),
+      arrombar: () => { this._thump(t, 90, 0.3, 0.6); this._thump(t + 0.05, 700, 0.12, 0.3, 4); },
+      bater_porta: () => this._thump(t, 110, 0.15, 0.45),
+      carne: () => this._thump(t, 300, 0.2, 0.25, 3),
+      squelch: () => this._thump(t, 400, 0.15, 0.2, 3),
+      adao: () => this._thump(t, 45, 0.9, 0.5),
+      respiracao: () => this._swish(t, 1.1, 700, 0.06),
+      uivo: () => this._tone(t, 220, 0.4, 1.6, 'triangle', 0.04),
+      grito: () => this._tone(t, 880, 0.05, 0.6, 'sawtooth', 0.03),
+      canto: () => this._tone(t, 146.8, 0.5, 2.5, 'triangle', 0.03),
     }[name];
     if (synth) synth();
   }
@@ -249,6 +262,9 @@ export class AudioManager {
       amb_choir: () => this._ambDrone([98, 146.8, 196.4, 97.2], 0.016 * vol, 'triangle', 0.15),
       amb_clock: () => this._ambClock(0.07 * vol),
       music_title: () => this._ambDrone([41.2, 61.7, 82.4, 92.5], 0.02 * vol, 'sawtooth', 0.05, 260),
+      // reservas dos ambientes que não tinham versão sintetizada
+      amb_boil: () => this._ambNoise('lowpass', 700, 0.6, 0.02 * vol, true),
+      amb_vigilia: () => this._ambDrone([73.4, 110, 146.8], 0.016 * vol, 'triangle', 0.15),
     }[name];
     if (maker) this.ambient[name] = maker();
   }

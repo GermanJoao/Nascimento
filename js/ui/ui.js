@@ -1,12 +1,14 @@
 // Interface em HTML/CSS sobreposta ao canvas:
 // diálogo, leitor de documentos, menus, avisos e transições.
 
+import { pegar } from './dom.js';
 import { PORTRAITS } from '../assets.js';
 import { PERSONAGENS } from '../data/personagens.js';
 import { TEXTOS_INTERFACE, TEXTOS_ITENS } from '../data/textos.js';
 import { Minigames } from './minigames.js';
 
-const $ = (id) => document.getElementById(id);
+// $('id'): o elemento da página; se o id faltar no HTML, não quebra (ver dom.js)
+const $ = pegar;
 
 // nomes na caixa de diálogo: vêm de personagens.js (e o da `voz` de textos.js)
 const SPEAKER_NAMES = { ...Object.fromEntries(Object.entries(PERSONAGENS).map(([id, p]) => [id, p.nome])), voz: TEXTOS_INTERFACE.nomeVoz };
@@ -294,6 +296,7 @@ export class UI {
   recentlyClosed(ms = 250) { return performance.now() - this.lastClose < ms; }
 
   _bindMenu(menu) {
+    if (!menu) return; // menu que não existe no HTML: só não liga
     menu.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn || btn.disabled) return;
@@ -420,6 +423,9 @@ export class UI {
     el.textContent = msg;
     el.title = 'clique para fechar';
     el.onclick = () => el.classList.add('hidden');
+    // e some sozinho depois de 20 s (se outro erro aparecer, o tempo recomeça)
+    clearTimeout(this._erroTimer);
+    this._erroTimer = setTimeout(() => el.classList.add('hidden'), 20000);
   }
 
   // ------------------------------------------------------- Fase 1 (HUD)

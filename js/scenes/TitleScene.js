@@ -1,6 +1,7 @@
 // Tela inicial: fachada da casa, chuva e o menu em HTML.
 import { services } from '../services.js';
 import { GameState } from '../systems/state.js';
+import { TITULO_JANELA } from '../assets.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('TitleScene'); }
@@ -14,7 +15,7 @@ export class TitleScene extends Phaser.Scene {
     this.bgScale = Math.max(1280 / src.width, 720 / src.height) * 1.04;
     this.bg.setScale(this.bgScale);
     // posição relativa (0–1) da janela acesa no desenho, para o brilho piscar em cima
-    const JANELA = { x: 0.609, y: 0.415 };
+    const JANELA = TITULO_JANELA; // (assets.js)
     const wx = 640 + (JANELA.x - 0.5) * src.width * this.bgScale;
     const wy = 360 + (JANELA.y - 0.5) * src.height * this.bgScale;
 

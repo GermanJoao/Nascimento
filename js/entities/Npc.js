@@ -53,7 +53,7 @@ export class Npc {
         andou = step;
         if (Math.abs(dx) > 1) this.face = dx < 0 ? -1 : 1;
       }
-    } else if (this.lookAtPlayer && player && Math.abs(player.x - this.x) < OLHA_PRO_ARTHUR_A) {
+    } else if (this.lookAtPlayer && player && Math.hypot(player.x - this.x, (player.y - this.y) * 1.6) < OLHA_PRO_ARTHUR_A) {
       // vira para o Arthur quando ele se aproxima
       const want = player.x < this.x ? -1 : 1;
       if (want !== this.face && Math.abs(player.x - this.x) > 30) this.face = want;

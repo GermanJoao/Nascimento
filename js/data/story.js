@@ -55,7 +55,22 @@ export const EVENTS = {
   async intro(ctx) {
     const cap = ctx.cap();
     // capítulos do jogo completo: a abertura está no roteiro do capítulo
-    if (ROTEIROS[cap]) { ctx.state.set(`intro_${cap}`); return ROTEIROS[cap].intro?.(ctx); }
+    if (ROTEIROS[cap]) {
+      // A abertura só conta como vista quando TERMINA (fechou o jogo no meio:
+      // o Continuar roda de novo). Enquanto ela acontece, introRodando (que
+      // não vai pro save) impede que ela comece duas vezes.
+      ctx.state.introRodando = cap;
+      try {
+        await ROTEIROS[cap].intro?.(ctx);
+        ctx.state.set(`intro_${cap}`);
+        // salva a marca, a não ser que a abertura tenha acabado em final (o
+        // save já foi apagado) ou em virada (o capítulo novo já salvou)
+        if (ctx.cap() === cap && ctx.state.constructor.hasSave()) ctx.save();
+      } finally {
+        if (ctx.state.introRodando === cap) ctx.state.introRodando = null;
+      }
+      return;
+    }
     if (cap === 'prologo') return EVENTS.introBasement(ctx);
     ctx.state.set('intro_done');
     await ctx.wait(600);
@@ -381,8 +396,8 @@ Object.assign(EVENTS, {
     ctx.sfx('heartbeat');
     await ctx.darken(1, 1400);
     await falas(ctx, F1.pego.apagou);
-    // vai para a Fase 2
-    ctx.setPhase2();
+    // vai para o Dia 1
+    ctx.setCap('d1');
     ctx.state.items = [];
     ctx.state.set('door_unlocked', false);
     await ctx.goto('guestroom', { x: 720, y: 660, face: 1 }, { intro: true });
@@ -647,7 +662,7 @@ export function roteiroDoCapitulo(cap) {
     async aoEntrar(ctx, roomId) {
       sinaisNaCasa(ctx, roomId);
       // carregou um jogo salvo no meio da abertura: começa ela de novo
-      if (R.intro && !ctx.state.flag(`intro_${cap}`)) return EVENTS.intro(ctx);
+      if (R.intro && !ctx.state.flag(`intro_${cap}`) && ctx.state.introRodando !== cap) return EVENTS.intro(ctx);
       await R.aoEntrar?.(ctx, roomId);
     },
   };

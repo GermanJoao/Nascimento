@@ -1,6 +1,6 @@
 // Cena de jogo: monta um cômodo a partir de js/data/rooms.js, controla o
 // Arthur, a profundidade, as luzes, as interações e os eventos da história.
-import { ROOMS } from '../data/rooms.js';
+import { ROOMS, WALK } from '../data/rooms.js';
 import { refScale } from '../assets.js';
 import { DOCS, EVENTS, INTERACTIONS, NPC_TALK, PARANOIA, afterInteraction, roteiroDoCapitulo } from '../data/story.js';
 import { PUZZLES } from '../data/puzzles.js';
@@ -43,6 +43,9 @@ export class RoomScene extends Phaser.Scene {
     this.noise = 0;
     this.catching = false;
     this.locked = 0;
+    // a cena é reaproveitada a cada cômodo: a "geração" diz de qual entrada é
+    // cada roteiro (ver runScript)
+    this.geracao = (this.geracao || 0) + 1;
     this.npcs = {};
     this.blocks = [];
     this.current = null;
@@ -103,7 +106,8 @@ export class RoomScene extends Phaser.Scene {
     this.player = new Player(this, sp.x, sp.y, sp.face || 1, room.floor);
     this.player.setTint(room.ambient);
     // de camisa branca do banho do Dia 4 em diante (personagens.js → ROUPA_BRANCA)
-    const camisa = ROUPA_BRANCA.includes(state.cap);
+    // (no começo do Dia 4 ele ainda não tomou banho: a abertura veste ele — d4.js)
+    const camisa = ROUPA_BRANCA.includes(state.cap) && !(this.runIntro && state.cap === 'd4');
     this.player.setRoupa(camisa ? 'camisa' : 'normal');
     services.ui.roupaArthur = camisa ? 'camisa' : null;
     // Arthur amarrado na cadeira do porão
@@ -112,7 +116,9 @@ export class RoomScene extends Phaser.Scene {
       this.player.setTied(true);
       this.ropes = this.add.image(sp.x, sp.y + 4, 'cordas').setOrigin(0.5, 1).setScale(0.62 * refScale(this, 'cordas')).setDepth(sp.y + 2).setTint(room.ambient);
     }
-    this.bounds = { x1: 60, x2: room.width - 60 };
+    // faixa onde dá pra andar: x pelo tamanho do cômodo; y pelo walk do cômodo
+    // (rooms.js: walk: { yMin, yMax }) ou, sem ele, pelo WALK de sempre
+    this.bounds = { x1: 60, x2: room.width - 60, yMin: room.walk?.yMin ?? WALK.yMin, yMax: room.walk?.yMax ?? WALK.yMax };
 
     // --------------------------------------------------------------- NPCs
     for (const n of this.noite ? (room.npcs || []).filter((q) => q.fase1 || q.noite) : (room.npcs || []).filter((q) => !q.noite)) {
@@ -476,7 +482,12 @@ export class RoomScene extends Phaser.Scene {
     if (!this.leaving) await this.runScript((ctx) => afterInteraction(ctx, this.roomId));
   }
 
+  // Se o cômodo trocar no meio de um roteiro (goto), os timers e tweens da
+  // cena antiga somem e o roteiro antigo fica parado de propósito (não pode
+  // continuar mexendo no cômodo novo). O cômodo novo começa com locked = 0, e
+  // um roteiro antigo que ainda termine não destrava o cômodo novo.
   async runScript(fn) {
+    const geracao = this.geracao;
     this.locked++;
     this.player.stop();
     try {
@@ -485,7 +496,7 @@ export class RoomScene extends Phaser.Scene {
       console.error('[história] erro no evento', e);
       services.ui.error(TEXTOS.interface.erroEvento.replace('{erro}', e.message));
     } finally {
-      this.locked = Math.max(0, this.locked - 1);
+      if (geracao === this.geracao) this.locked = Math.max(0, this.locked - 1);
     }
   }
 
@@ -606,6 +617,8 @@ export class RoomScene extends Phaser.Scene {
         await new Promise((r) => scene.tweens.add({ targets: scene.darkness, alpha: 0, duration: 500, onComplete: r }));
       },
       jolt: (strong) => scene.jolt(strong),
+      /** Troca a roupa do Arthur ('camisa' ou 'normal'), sprite e retrato. */
+      vestir: (nome) => { scene.player.setRoupa(nome); ui.roupaArthur = nome === 'camisa' ? 'camisa' : null; },
       /** Mostra/esconde o Arthur (ex.: na vigília ele está deitado na pedra, fora de vista). */
       arthurVisivel: (sim) => { scene.player.corpo.setVisible(sim); },
       vulto: (x, y = 530, dir = 1) => new Promise((r) => {
@@ -613,10 +626,6 @@ export class RoomScene extends Phaser.Scene {
         scene.tweens.add({ targets: v, alpha: 0.85, duration: 120, yoyo: true, hold: 260 });
         scene.tweens.add({ targets: v, x: x + dir * 260, duration: 520, onComplete: () => { v.destroy(); r(); } });
       }),
-      setPhase2: () => {
-        state.setCap('d1');
-        ui.setNoise(0, false);
-      },
       setCap: (cap) => { state.setCap(cap); scene.noite = state.noite(); scene.fase1 = scene.noite; scene.furtivo = scene.noite && !state.flag('sem_barulho'); ui.setNoise(0, scene.furtivo); },
       /** Liga/desliga a barra de barulho no meio da cena. */
       furtivo: (sim) => { state.set('sem_barulho', !sim); scene.furtivo = sim && scene.noite; scene.noise = 0; ui.setNoise(0, scene.furtivo); },
@@ -637,18 +646,20 @@ export class RoomScene extends Phaser.Scene {
         if (!door) return;
         const isArch = /arch/.test(scene.current.id);
         if (!isArch) audio.play('door_open');
-        if (!isArch) setTimeout(() => audio.play('door_close'), 650);
-        await scene.ctx.goto(door.to, door.spawn);
+        // a porta fecha quando a tela termina de escurecer (sem timer solto do navegador)
+        await scene.ctx.goto(door.to, door.spawn, { porta: !isArch });
       },
       goto: async (room, spawn, opts = {}) => {
         scene.leaving = true;
         scene.locked++;
         await ui.fade(1, opts.intro ? 1200 : 450);
+        if (opts.porta) audio.play('door_close');
         scene.scene.start('RoomScene', { room, spawn, intro: !!opts.intro });
       },
       ending: async (lines, nomeDoFinal) => {
         await ui.fade(1, 1800);
         audio.setAmbience(['amb_rain']);
+        services.state.acabou = true;
         services.state.constructor.clearSave();
         scene.scene.pause();
         await ui.ending(lines, nomeDoFinal);

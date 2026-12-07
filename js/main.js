@@ -1,4 +1,5 @@
 // Ponto de entrada: cria o jogo Phaser e conecta interface, áudio e estado.
+import { pegar } from './ui/dom.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { RoomScene } from './scenes/RoomScene.js';
@@ -24,7 +25,7 @@ for (const el of document.querySelectorAll('[data-texto-html]')) {
 }
 
 if (!window.Phaser) {
-  document.getElementById('loading-text').textContent = TI.erroPhaser;
+  pegar('loading-text').textContent = TI.erroPhaser;
   throw new Error('Phaser ausente');
 }
 
@@ -47,7 +48,7 @@ const params = new URLSearchParams(location.search);
 const modoTeste = params.get('teste') === '1' || ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const forceCanvas = params.get('renderer') === 'canvas';
 const leve = params.has('leve') ? params.get('leve') === '1' : !!settings.leve;
-document.getElementById('btn-leve').textContent = leve ? TI.titulo.modoLeveLigado : TI.titulo.modoLeveDesligado;
+pegar('btn-leve').textContent = leve ? TI.titulo.modoLeveLigado : TI.titulo.modoLeveDesligado;
 services.leve = leve;
 if (leve) document.body.classList.add('leve');
 
@@ -174,7 +175,7 @@ ui.on('continue', async () => {
 });
 
 ui.on('fullscreen', () => {
-  const el = document.getElementById('stage');
+  const el = pegar('stage');
   if (document.fullscreenElement) document.exitFullscreen?.();
   else el.requestFullscreen?.().catch(() => {});
 });
@@ -210,7 +211,7 @@ const showTouch = setupTouch();
 let touchOn = settings.touch ?? isTouchDevice();
 function applyTouch() {
   showTouch(touchOn);
-  document.getElementById('btn-touch').textContent = touchOn ? TI.titulo.toqueLigado : TI.titulo.toqueDesligado;
+  pegar('btn-touch').textContent = touchOn ? TI.titulo.toqueLigado : TI.titulo.toqueDesligado;
 }
 applyTouch();
 ui.on('touch', () => {

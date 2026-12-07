@@ -12,6 +12,8 @@ const KEYS = {
   Escape: { key: 'Escape', keyCode: 27 },
 };
 
+import { pegar } from './dom.js';
+
 function send(type, code) {
   const k = KEYS[code];
   const ev = new KeyboardEvent(type, { code, key: k.key, bubbles: true, cancelable: true, shiftKey: code === 'ShiftLeft' && type === 'keydown' });
@@ -23,7 +25,7 @@ function send(type, code) {
 
 /** Liga os botões de #touch. Devolve uma função para mostrar/esconder. */
 export function setupTouch() {
-  const root = document.getElementById('touch');
+  const root = pegar('touch');
   const held = new Set();
 
   const release = (code) => {

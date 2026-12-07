@@ -72,3 +72,8 @@ export function refScale(scene, key) {
   const src = scene.textures.get(key).getSourceImage();
   return src.height ? ref[1] / src.height : 1;
 }
+
+// Tela de título: onde fica a janela acesa dentro de title_bg, em fração da
+// imagem (0 = esquerda/topo, 1 = direita/base). SE A ARTE DO TÍTULO MUDAR,
+// ajuste aqui (abra o PNG, veja o centro da janela e divida pela largura/altura).
+export const TITULO_JANELA = { x: 0.609, y: 0.415 };

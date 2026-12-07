@@ -244,7 +244,8 @@ export const PERSONAGENS = {
 export const ROUPA_BRANCA = ['d4', 'vigilia'];
 
 export function alturaDe(id) {
-  const p = PERSONAGENS[id];
+  // personagem que não existe: usa a altura do cultista (não quebra)
+  const p = PERSONAGENS[id] || PERSONAGENS.cultista;
   const base = TAMANHOS[p.tamanho];
   if (base === undefined) {
     console.warn(`[personagens] ${id}: tamanho "${p.tamanho}" não existe em TAMANHOS. Usando "jovem".`);

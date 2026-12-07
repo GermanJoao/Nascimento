@@ -41,12 +41,14 @@ export const CAPITULOS = {
 export function prepararCapitulo(s, cap) {
   s.setCap(cap);
   // fosforos_fogao: a caixa reserva do fogão volta a cada noite
-  for (const f of ['ending', 'pai_moved', 'fora_mae', 'fora_pai', 'fora_clara', 'alcapao_aberto', 'porta_quarto_aberta', 'claraboia_aberta', 'fosforos_fogao']) delete s.flags[f];
+  // sem_barulho: quem desliga a barra (sótão da Mãe, vigília) liga de novo no capítulo seguinte
+  for (const f of ['ending', 'pai_moved', 'fora_mae', 'fora_pai', 'fora_clara', 'alcapao_aberto', 'porta_quarto_aberta', 'claraboia_aberta', 'fosforos_fogao', 'sem_barulho']) delete s.flags[f];
   // a paranoia acelera dentro de cada capítulo (paranoia.js); a conta recomeça aqui
   s.seen.paranoia = 0;
   // a chave de dar corda é só do Dia 1
   if (cap !== 'd1') s.take('key');
-  // Dia 4: depois do banho e da roupa branca, o kit de fuga fica pra trás.
+  // Dia 4: o banho é a primeira coisa do dia (abertura do d4); com a roupa
+  // branca, o kit de fuga fica pra trás.
   // (Nada no Dia 4 nem na vigília usa item, então não trava nada.)
   if (cap === 'd4' || cap === 'vigilia') s.items = [];
   s.flags.hora = 0;

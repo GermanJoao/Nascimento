@@ -88,6 +88,18 @@ body.touch-on:not(.screen-open) #touch { display: block; }
 #touch .t-small { width: 9cqw; height: 4.4cqw; border-radius: 2.2cqw; font-size: 1.3cqw; }
 .touch-actions [data-key="ShiftLeft"] { right: 11cqw; bottom: 0; }
 .touch-actions [data-key="Escape"] { right: 0; top: 0; }
+/* celular em pé: o jogo fica pequeno (16:9) e os botões ficariam minúsculos;
+   aqui eles têm um tamanho mínimo pro dedo (≈ 40–52 px) */
+@media (orientation: portrait) {
+  #touch button { width: max(7.5cqw, 40px); height: max(7.5cqw, 40px); font-size: max(2.2cqw, 14px); }
+  .touch-pad { width: max(23cqw, 122px); height: max(23cqw, 122px); }
+  .t-up, .t-down { left: calc(50% - max(3.75cqw, 20px)); }
+  .t-left, .t-right { top: calc(50% - max(3.75cqw, 20px)); }
+  .touch-actions { width: max(22cqw, 120px); height: max(23cqw, 122px); }
+  #touch .t-e { width: max(10cqw, 52px); height: max(10cqw, 52px); font-size: max(3.4cqw, 20px); }
+  #touch .t-small { width: max(9cqw, 56px); height: max(4.4cqw, 28px); font-size: max(1.3cqw, 11px); }
+  .touch-actions [data-key="ShiftLeft"] { right: max(11cqw, 60px); }
+}
 
 /* granulado de filme */
 #grain {

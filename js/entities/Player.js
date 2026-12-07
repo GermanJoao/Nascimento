@@ -80,7 +80,7 @@ export class Player {
     const vy = (iy / len) * speed * PROFUNDIDADE_MAIS_LENTA * dt;
 
     let nx = Phaser.Math.Clamp(this.x + vx, bounds.x1, bounds.x2);
-    let ny = Phaser.Math.Clamp(this.y + vy, WALK.yMin, WALK.yMax);
+    let ny = Phaser.Math.Clamp(this.y + vy, bounds.yMin ?? WALK.yMin, bounds.yMax ?? WALK.yMax);
     // resolve cada eixo separadamente para deslizar pelas bordas
     if (this._collides(this.feetRect(nx, this.y), blocks)) nx = this.x;
     if (this._collides(this.feetRect(nx, ny), blocks)) ny = this.y;

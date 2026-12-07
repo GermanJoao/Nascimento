@@ -41,7 +41,12 @@ export const INTERACOES_CASA = {
   },
   async hw_alcapao(ctx) {
     const T = C.alcapao;
-    if (ctx.state.flag('alcapao_aberto')) { ctx.noise(0.05); maeNoSotao(ctx.state); return ctx.useDoor(); }
+    if (ctx.state.flag('alcapao_aberto')) {
+      // o barulho chamou alguém: ele é pego aqui embaixo e não sobe
+      if (ctx.noise(0.05)) return;
+      maeNoSotao(ctx.state);
+      return ctx.useDoor();
+    }
     if (!ctx.state.has('vara')) return falas(ctx, T.semVara);
     if (!ctx.noite()) return falas(ctx, T.deDia);
     await falas(ctx, T.abre);

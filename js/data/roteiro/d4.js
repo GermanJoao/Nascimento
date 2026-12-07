@@ -37,6 +37,8 @@ export const D4 = {
     const r = await puzzle(ctx, 'respirarBanho', { aoSerOuvido: () => { ctx.sfx('squelch'); return false; } });
     await falas(ctx, r === 'ok' ? Z.respirarBanho.aguentou : Z.respirarBanho.engasgou);
     await ctx.cartela(T.banho.slice(2), true);
+    ctx.vestir('camisa'); // "vestiu nele uma roupa branca de algodão"
+
     await ctx.tela(false, 600);
     ctx.spawnNpcMudo('mae', 'mae', 1000, 600, -1);
     await ctx.wait(500);

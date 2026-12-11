@@ -207,7 +207,7 @@ ui.on('resume', () => {
 });
 
 ui.on('docs', () => ui.toggleDocList());
-ui.on('leonardo', () => window.open('https://germanjoao.github.io/leonardo/', '_blank', 'noopener'));
+ui.on('leonardo', () => window.open('https://leonardo.germanojoao.workers.dev/', '_blank', 'noopener'));
 ui.on('readDoc', (id) => DOCS[id] && ui.reader.open(DOCS[id]));
 ui.on('title', goToTitle);
 ui.on('volume', (v) => {

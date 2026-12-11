@@ -54,30 +54,44 @@ async function porVez(ctx, id, { vezes }) {
 export const EVENTS = {
   async intro(ctx) {
     const cap = ctx.cap();
-    // capítulos do jogo completo: a abertura está no roteiro do capítulo
-    if (ROTEIROS[cap]) {
-      // A abertura só conta como vista quando TERMINA (fechou o jogo no meio:
-      // o Continuar roda de novo). Enquanto ela acontece, introRodando (que
-      // não vai pro save) impede que ela comece duas vezes.
-      ctx.state.introRodando = cap;
-      try {
-        await ROTEIROS[cap].intro?.(ctx);
-        ctx.state.set(`intro_${cap}`);
-        // salva a marca, a não ser que a abertura tenha acabado em final (o
-        // save já foi apagado) ou em virada (o capítulo novo já salvou)
-        if (ctx.cap() === cap && ctx.state.constructor.hasSave()) ctx.save();
-      } finally {
-        if (ctx.state.introRodando === cap) ctx.state.introRodando = null;
+    // A abertura só conta como vista quando TERMINA (fechou o jogo no meio:
+    // o Continuar roda de novo, ver introPendente). Enquanto ela acontece,
+    // introRodando (que não vai pro save) impede que ela comece duas vezes.
+    ctx.state.introRodando = cap;
+    try {
+      // capítulos do jogo completo: a abertura está no roteiro do capítulo
+      if (ROTEIROS[cap]) await ROTEIROS[cap].intro?.(ctx);
+      else if (cap === 'prologo') await EVENTS.introBasement(ctx);
+      else {
+        await ctx.wait(600);
+        await falas(ctx, F2.acorda);
+        await falas(ctx, F2.acordaPeguPor[ctx.state.flags.pego_por]);
+        await falas(ctx, F2.acordaFim);
+        ctx.hint(true);
+        ctx.state.set('intro_done');
       }
-      return;
+      ctx.state.set(`intro_${cap}`);
+      // salva a marca, a não ser que a abertura tenha acabado em final (o
+      // save já foi apagado) ou em virada (o capítulo novo já salvou)
+      if (ctx.cap() === cap && ctx.state.constructor.hasSave()) ctx.save();
+    } finally {
+      if (ctx.state.introRodando === cap) ctx.state.introRodando = null;
     }
-    if (cap === 'prologo') return EVENTS.introBasement(ctx);
-    ctx.state.set('intro_done');
-    await ctx.wait(600);
-    await falas(ctx, F2.acorda);
-    await falas(ctx, F2.acordaPeguPor[ctx.state.flags.pego_por]);
-    await falas(ctx, F2.acordaFim);
-    ctx.hint(true);
+  },
+
+  /**
+   * Prólogo e Dia 1 (que não têm roteiro em roteiro/): o jogo foi salvo no meio
+   * da abertura? Então o Continuar roda ela de novo. (Os outros capítulos fazem
+   * isso no aoEntrar, ver roteiroDoCapitulo.)
+   */
+  introPendente(state) {
+    const cap = state.cap;
+    if (state.introRodando === cap || state.flag(`intro_${cap}`)) return false;
+    // prólogo: só enquanto ainda está amarrado (save antigo, sem a marca, que já soltou: não repete)
+    if (cap === 'prologo') return state.flag('amarrado');
+    // Dia 1: save antigo tem intro_done
+    if (cap === 'd1') return !state.flag('intro_done');
+    return false;
   },
 
   /** A Clara destranca a porta do quarto de hóspedes. */

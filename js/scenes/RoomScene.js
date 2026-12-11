@@ -161,7 +161,12 @@ export class RoomScene extends Phaser.Scene {
 
     this.ctx = this.makeContext();
     if (this.runIntro) this.runScript(EVENTS.intro);
-    else { const ao = roteiroDoCapitulo(state.cap)?.aoEntrar; if (ao) this.runScript((ctx) => ao(ctx, this.roomId)); }
+    else {
+      const ao = roteiroDoCapitulo(state.cap)?.aoEntrar;
+      if (ao) this.runScript((ctx) => ao(ctx, this.roomId));
+      // prólogo/Dia 1 salvos no meio da abertura: roda ela de novo
+      else if (EVENTS.introPendente(state)) this.runScript(EVENTS.intro);
+    }
   }
 
   // ===================================================================
@@ -417,15 +422,19 @@ export class RoomScene extends Phaser.Scene {
     ui.toast(opcoes.aviso || TEXTOS.interface.alguemVindo, seg * 1000);
     const passos = this.time.addEvent({ delay: 520, repeat: Math.floor((seg * 1000) / 520) - 1, callback: () => audio.play('step_wood') });
     this.ronda = { opcoes, passos };
-    this.ronda.timer = this.time.delayedCall(seg * 1000, () => {
+    const chegar = () => {
       if (!this.ronda) return;
+      // no meio de um minigame, fala ou outro roteiro: ela espera um pouquinho
+      // (dois roteiros com diálogo ao mesmo tempo travam a cena)
+      if (services.ui.isBusy() || this.locked > 0) { this.ronda.timer = this.time.delayedCall(200, chegar); return; }
       this.ronda = null;
       this.runScript(async (ctx) => {
         if (opcoes.chega) await opcoes.chega(ctx);
         if (this.escondido) await opcoes.passou?.(ctx);
         else await opcoes.achou?.(ctx);
       });
-    });
+    };
+    this.ronda.timer = this.time.delayedCall(seg * 1000, chegar);
   }
 
   // ----------------------------------------------------------- paranoia
